@@ -79,6 +79,11 @@ _CODES = [
     ErrorCode("PORTFOLIO_LIMIT_REACHED", 409, "You already have the most portfolio items allowed."),
     ErrorCode("PORTFOLIO_INCOMPLETE", 422, "A portfolio item needs at least one photo before it can be approved."),
     ErrorCode("UNKNOWN_TEMPLATE", 422, "One or more project slugs do not match a published project."),
+    # Finished products (phase 13)
+    ErrorCode("PRODUCT_CATEGORY_NOT_ALLOWED", 422, "Finished products cannot be listed in this category."),
+    ErrorCode("PRODUCT_INCOMPLETE", 422, "The product is missing details needed for review."),
+    ErrorCode("PRODUCT_NOT_EDITABLE", 409, "This product cannot be edited in its current status."),
+    ErrorCode("CRAFTSMAN_NOT_APPROVED", 409, "The craftsman profile is not approved, so this product cannot go live."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings

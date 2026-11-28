@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.routes import admin, auth, craftsmen, listings, me, meta, plans, profiles, projects, reference
+from app.api.routes import admin, auth, craftsmen, listings, me, meta, plans, products, profiles, projects, reference
 
 api_router = APIRouter()
 api_router.include_router(meta.router)
@@ -9,10 +9,12 @@ api_router.include_router(me.router)
 api_router.include_router(profiles.sellers)
 api_router.include_router(profiles.craftsmen)
 api_router.include_router(craftsmen.me)  # before /craftsmen/{craftsman_id}
+api_router.include_router(products.mine)
 api_router.include_router(craftsmen.public)
 api_router.include_router(reference.router)
 api_router.include_router(listings.router)
 api_router.include_router(listings.mine)
+api_router.include_router(products.router)
 api_router.include_router(projects.router)
 api_router.include_router(plans.router)
 api_router.include_router(admin.router)

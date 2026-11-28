@@ -38,6 +38,7 @@ class Product(TimestampMixin, Base):
         gist_index("products", "location"),
         Index("ix_products_search_vector", "search_vector", postgresql_using="gin"),
         Index("ix_products_active_category", "category_id", postgresql_where=text("status = 'active'")),
+        Index("ix_products_status_submitted", "status", "submitted_at"),  # admin review queue
     )
 
     id: Mapped[int] = pk()
@@ -58,7 +59,10 @@ class Product(TimestampMixin, Base):
     delivery_available: Mapped[bool] = mapped_column(Boolean, server_default="false", nullable=False)
     location: Mapped[Any | None] = mapped_column(point())  # copied from the workshop pin
     status: Mapped[str] = mapped_column(String(20), server_default="draft", nullable=False)
-    rejection_reason: Mapped[str | None] = mapped_column(Text)
+    rejection_reason: Mapped[str | None] = mapped_column(Text)  # reject or admin removal, shown to the craftsman
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # admin queue order
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     rating_avg: Mapped[float | None] = mapped_column(Numeric(3, 2))
     rating_count: Mapped[int] = mapped_column(Integer, server_default="0", nullable=False)
