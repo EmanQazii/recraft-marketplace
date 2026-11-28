@@ -22,3 +22,14 @@ def get_current_user(
     if not user.is_active:
         raise AppError("ACCOUNT_SUSPENDED")
     return user
+
+
+def get_optional_user(
+    creds: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """For public endpoints that do more for a signed-in user. No token means anonymous;
+    a bad or expired token is still an error, so the client knows to refresh."""
+    if creds is None:
+        return None
+    return get_current_user(creds, db)

@@ -35,3 +35,13 @@ jobs:
       - run: ruff check .
       - run: alembic upgrade head
       - run: pytest
+
+  docker:
+    # The deploy image must build (task 2.9); it is not pushed anywhere.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t recraft-api:ci backend
+      - run: docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example config --quiet
+        env:
+          POSTGRES_PASSWORD: ci-only

@@ -1,13 +1,15 @@
-"""Seller listing management (tasks 1.4, 1.5, 2.5). Public search and detail arrive in phase 6.
+"""Listings: public search and detail (task 2.3) and seller management (tasks 1.4, 1.5, 2.5).
 
 Starting or changing work needs an approved seller profile. A suspended seller may still
 archive or mark listings sold out, and see their own listings (C24).
 """
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, get_optional_user
 from app.api.guards import require_capability
 from app.core.config import get_settings
 from app.core.errors import AppError
@@ -15,13 +17,35 @@ from app.db.session import get_db
 from app.models import SellerProfile, User
 from app.schemas.common import Page, PageParams
 from app.schemas.listings import ListingIn, ListingOut, ListingStatus
+from app.schemas.search import ListingDetail, ListingSearchPage, SearchParams
 from app.services import listings as svc
+from app.services import search as search_svc
 
 router = APIRouter(prefix="/listings", tags=["listings"])
 mine = APIRouter(prefix="/sellers/me/listings", tags=["listings"])
 
 seller_active = require_capability("seller")
 seller_any = require_capability("seller", allow_suspended=True)
+
+
+@router.get("", response_model=ListingSearchPage)
+def search_listings(params: Annotated[SearchParams, Query()], user: User | None = Depends(get_optional_user),
+                    db: Session = Depends(get_db)):
+    """Public search. Anyone may call it; with a token, distances default to the buyer's saved pin.
+    Shows active listings from approved sellers (sold-out ones too with in_stock=false)."""
+    return search_svc.search(db, user, params)
+
+
+@router.get("/{listing_id}", response_model=ListingDetail)
+def listing_detail(listing_id: int,
+                   lat: Annotated[float | None, Query(ge=-90, le=90)] = None,
+                   lng: Annotated[float | None, Query(ge=-180, le=180)] = None,
+                   user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
+    """Listing with all photos and the seller card. Records a view unless the owner is looking.
+    The owner and admins can also open a listing that is not public yet."""
+    if (lat is None) != (lng is None):
+        raise AppError("VALIDATION_ERROR", details={"reason": "Give both lat and lng, or neither"})
+    return search_svc.detail(db, user, listing_id, lat, lng)
 
 
 @router.post("", response_model=ListingOut, status_code=status.HTTP_201_CREATED)

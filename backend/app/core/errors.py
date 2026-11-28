@@ -67,6 +67,8 @@ _CODES = [
     ErrorCode("IMAGE_LIMIT_REACHED", 409, "This item already has the most images allowed."),
     ErrorCode("PRIMARY_IMAGE_EXISTS", 409, "This item already has a primary image."),
     ErrorCode("SELLER_NOT_APPROVED", 409, "The seller profile is not approved, so this listing cannot go live."),
+    # Search (phase 6)
+    ErrorCode("LOCATION_REQUIRED", 422, "A location is needed: pass lat and lng, or save a pin in your preferences."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings

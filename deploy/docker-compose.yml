@@ -1,0 +1,54 @@
+# Minimal production stack (task 2.9): PostGIS, the API and Caddy in front.
+#   cd deploy && cp .env.example .env   (fill it in)
+#   docker compose up -d --build
+# See deploy/README.md.
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-recraft}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-recraft}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-recraft} -d ${POSTGRES_DB:-recraft}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # No ports: the database is reachable only from the api container.
+
+  api:
+    build: ../backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-recraft}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-recraft}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - media:/app/media  # uploads when STORAGE_BACKEND=local
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  media:
+  caddy_data:
+  caddy_config:

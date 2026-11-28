@@ -1,0 +1,10 @@
+# SITE_ADDRESS=":80" serves plain HTTP on the server IP (first deployment).
+# SITE_ADDRESS="api.example.com" makes Caddy fetch and renew an HTTPS certificate itself;
+# the domain's DNS must point at this server and ports 80 and 443 must be open.
+{$SITE_ADDRESS} {
+	encode gzip
+	request_body {
+		max_size 10MB
+	}
+	reverse_proxy api:8000
+}

@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -41,6 +42,15 @@ class Settings(BaseSettings):
     image_max_px: int = 1600  # longest side of the stored main image
     image_thumb_px: int = 400  # longest side of the thumbnail
     image_max_per_item: int = 8
+
+    @model_validator(mode="after")
+    def _production_safety(self) -> "Settings":
+        """Production refuses to start with a placeholder or short JWT secret (task 2.9)."""
+        if self.app_env == "production" and (
+            len(self.jwt_secret_key) < 32 or self.jwt_secret_key.startswith("change-me")
+        ):
+            raise ValueError("JWT_SECRET_KEY must be a random value of at least 32 characters in production")
+        return self
 
 
 @lru_cache
