@@ -234,6 +234,33 @@
         ]
       }
     },
+    "/api/v1/me/capabilities": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Capabilities",
+        "description": "Drives the client: chips, locked features and their reasons (C22). The server still\nenforces every permission through the shared guards.",
+        "operationId": "capabilities_api_v1_me_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapabilitiesOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/preferences": {
       "get": {
         "tags": [
@@ -303,6 +330,286 @@
           }
         ]
       }
+    },
+    "/api/v1/sellers/me": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Get Seller",
+        "operationId": "get_seller_api_v1_sellers_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerProfileOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Update Seller",
+        "operationId": "update_seller_api_v1_sellers_me_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SellerProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Create Seller",
+        "operationId": "create_seller_api_v1_sellers_me_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SellerProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/sellers/me/submit": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Submit Seller",
+        "operationId": "submit_seller_api_v1_sellers_me_submit_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerProfileOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/craftsmen/me": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Get Craftsman",
+        "operationId": "get_craftsman_api_v1_craftsmen_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CraftsmanProfileOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Update Craftsman",
+        "operationId": "update_craftsman_api_v1_craftsmen_me_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CraftsmanProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CraftsmanProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Create Craftsman",
+        "operationId": "create_craftsman_api_v1_craftsmen_me_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CraftsmanProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CraftsmanProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/craftsmen/me/submit": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Submit Craftsman",
+        "operationId": "submit_craftsman_api_v1_craftsmen_me_submit_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CraftsmanProfileOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -322,6 +629,384 @@
           "tokens"
         ],
         "title": "AuthOut"
+      },
+      "CapabilitiesOut": {
+        "properties": {
+          "is_admin": {
+            "type": "boolean",
+            "title": "Is Admin"
+          },
+          "seller": {
+            "$ref": "#/components/schemas/ProfileCapOut"
+          },
+          "craftsman": {
+            "$ref": "#/components/schemas/ProfileCapOut"
+          },
+          "features": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FeatureOut"
+            },
+            "type": "object",
+            "title": "Features"
+          },
+          "activity_chips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Activity Chips"
+          },
+          "studio_chips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Studio Chips"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_admin",
+          "seller",
+          "craftsman",
+          "features",
+          "activity_chips",
+          "studio_chips"
+        ],
+        "title": "CapabilitiesOut"
+      },
+      "CraftsmanProfileIn": {
+        "properties": {
+          "offers_delivery": {
+            "type": "boolean",
+            "title": "Offers Delivery",
+            "default": false
+          },
+          "delivery_radius_km": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 500.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Radius Km"
+          },
+          "delivery_base_fee": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Base Fee"
+          },
+          "delivery_fee_per_km": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Fee Per Km"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pickup pin (seller) or workshop pin (craftsman)"
+          },
+          "address_text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address Text"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Display Name"
+          },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          },
+          "years_experience": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 80.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years Experience"
+          },
+          "is_available": {
+            "type": "boolean",
+            "title": "Is Available",
+            "default": true
+          },
+          "skill_category_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Skill Category Ids",
+            "description": "Template category ids (C10)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "display_name"
+        ],
+        "title": "CraftsmanProfileIn"
+      },
+      "CraftsmanProfileOut": {
+        "properties": {
+          "offers_delivery": {
+            "type": "boolean",
+            "title": "Offers Delivery",
+            "default": false
+          },
+          "delivery_radius_km": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 500.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Radius Km"
+          },
+          "delivery_base_fee": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Base Fee"
+          },
+          "delivery_fee_per_km": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Fee Per Km"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "address_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address Text"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "suspended_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspended Reason"
+          },
+          "missing_for_approval": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing For Approval",
+            "description": "What still blocks submission; empty when ready"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          },
+          "years_experience": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years Experience"
+          },
+          "is_available": {
+            "type": "boolean",
+            "title": "Is Available"
+          },
+          "skill_category_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Skill Category Ids",
+            "default": []
+          },
+          "rating_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Avg"
+          },
+          "rating_count": {
+            "type": "integer",
+            "title": "Rating Count",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "display_name",
+          "is_available"
+        ],
+        "title": "CraftsmanProfileOut"
       },
       "ErrorCodeOut": {
         "properties": {
@@ -345,6 +1030,31 @@
           "message"
         ],
         "title": "ErrorCodeOut"
+      },
+      "FeatureOut": {
+        "properties": {
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "One-line reason when the feature is locked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "allowed"
+        ],
+        "title": "FeatureOut"
       },
       "HTTPValidationError": {
         "properties": {
@@ -591,6 +1301,45 @@
         "type": "object",
         "title": "PreferencesOut"
       },
+      "ProfileCapOut": {
+        "properties": {
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status",
+            "description": "null, draft, pending, approved, rejected or suspended"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "May start new work"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile_id",
+          "status",
+          "active"
+        ],
+        "title": "ProfileCapOut"
+      },
       "RefreshIn": {
         "properties": {
           "refresh_token": {
@@ -639,6 +1388,249 @@
           "password"
         ],
         "title": "RegisterIn"
+      },
+      "SellerProfileIn": {
+        "properties": {
+          "offers_delivery": {
+            "type": "boolean",
+            "title": "Offers Delivery",
+            "default": false
+          },
+          "delivery_radius_km": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 500.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Radius Km"
+          },
+          "delivery_base_fee": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Base Fee"
+          },
+          "delivery_fee_per_km": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Fee Per Km"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pickup pin (seller) or workshop pin (craftsman)"
+          },
+          "address_text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address Text"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "business_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Business Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_name"
+        ],
+        "title": "SellerProfileIn"
+      },
+      "SellerProfileOut": {
+        "properties": {
+          "offers_delivery": {
+            "type": "boolean",
+            "title": "Offers Delivery",
+            "default": false
+          },
+          "delivery_radius_km": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 500.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Radius Km"
+          },
+          "delivery_base_fee": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Base Fee"
+          },
+          "delivery_fee_per_km": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Fee Per Km"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "address_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address Text"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "suspended_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspended Reason"
+          },
+          "missing_for_approval": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing For Approval",
+            "description": "What still blocks submission; empty when ready"
+          },
+          "business_name": {
+            "type": "string",
+            "title": "Business Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "business_name"
+        ],
+        "title": "SellerProfileOut"
       },
       "TokenPair": {
         "properties": {

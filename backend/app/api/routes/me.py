@@ -8,6 +8,8 @@ from app.db.session import get_db
 from app.models import BuyerPreferences, User
 from app.schemas.auth import UserOut
 from app.schemas.preferences import PreferencesIn, PreferencesOut
+from app.schemas.profiles import CapabilitiesOut, FeatureOut, ProfileCapOut
+from app.services.capabilities import capabilities_for
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -29,6 +31,21 @@ def _load(db: Session, user_id: int) -> PreferencesOut:
 @router.get("", response_model=UserOut)
 def me(user: User = Depends(get_current_user)) -> User:
     return user
+
+
+@router.get("/capabilities", response_model=CapabilitiesOut)
+def capabilities(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> CapabilitiesOut:
+    """Drives the client: chips, locked features and their reasons (C22). The server still
+    enforces every permission through the shared guards."""
+    caps = capabilities_for(db, user)
+    return CapabilitiesOut(
+        is_admin=caps.is_admin,
+        seller=ProfileCapOut(**vars(caps.profiles["seller"]), active=caps.profiles["seller"].active),
+        craftsman=ProfileCapOut(**vars(caps.profiles["craftsman"]), active=caps.profiles["craftsman"].active),
+        features={k: FeatureOut(allowed=a, reason=r) for k, (a, r) in caps.features.items()},
+        activity_chips=caps.activity_chips,
+        studio_chips=caps.studio_chips,
+    )
 
 
 @router.get("/preferences", response_model=PreferencesOut)

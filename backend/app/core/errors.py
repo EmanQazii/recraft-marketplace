@@ -41,6 +41,19 @@ _CODES = [
     ErrorCode("ACCOUNT_SUSPENDED", 403, "This account is suspended."),
     ErrorCode("EMAIL_TAKEN", 409, "An account with this email already exists."),
     ErrorCode("FORBIDDEN", 403, "You do not have permission for this action."),
+    # Capabilities and shared guards (phase 3, C21 to C24)
+    ErrorCode("CAPABILITY_REQUIRED", 403, "This action needs an approved seller or craftsman profile."),
+    ErrorCode("CAPABILITY_PENDING", 403, "Your profile is waiting for admin approval."),
+    ErrorCode("PROFILE_SUSPENDED", 403, "This profile is suspended. You can still finish or cancel open work."),
+    ErrorCode("ADMIN_NOT_ALLOWED", 403, "Admin accounts cannot buy, sell, quote or review."),
+    ErrorCode("NOT_OWNER", 403, "This record belongs to someone else."),
+    ErrorCode("NOT_A_PARTY", 403, "You are not a party to this record."),
+    ErrorCode("SELF_DEALING", 403, "You cannot buy, request or review your own items or services."),
+    # Profiles
+    ErrorCode("PROFILE_EXISTS", 409, "You already have this profile."),
+    ErrorCode("PROFILE_NOT_FOUND", 404, "You have not created this profile yet."),
+    ErrorCode("PROFILE_INCOMPLETE", 422, "The profile is missing details needed for approval."),
+    ErrorCode("UNKNOWN_CATEGORY", 422, "One or more category ids do not exist."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings
