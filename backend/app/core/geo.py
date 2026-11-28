@@ -1,5 +1,7 @@
 """Location pins as PostGIS geography(Point, 4326) (DB5). The API always speaks lat/lng."""
 
+import math
+
 from geoalchemy2 import Geometry
 from geoalchemy2.elements import WKTElement
 from pydantic import BaseModel, Field
@@ -25,3 +27,14 @@ def lat_lng(column):
 
 def pin_or_none(lat: float | None, lng: float | None) -> Pin | None:
     return None if lat is None or lng is None else Pin(lat=lat, lng=lng)
+
+
+EARTH_RADIUS_KM = 6371.0088
+
+
+def haversine_km(a: Pin, b: Pin) -> float:
+    """Straight-line distance in km (O4). Always shown as an estimate, never a road distance."""
+    lat1, lat2 = math.radians(a.lat), math.radians(b.lat)
+    dlat, dlng = lat2 - lat1, math.radians(b.lng - a.lng)
+    h = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlng / 2) ** 2
+    return 2 * EARTH_RADIUS_KM * math.asin(min(1.0, math.sqrt(h)))

@@ -6,6 +6,11 @@ listing ids as the candidate set, so other listings in the test database never a
 
 Prices (P1.2): plywood 1100, blockboard 1400, kikar 300, sheesham 1200, deodar 950. The tile
 listing is not in P1.2; its price is a development value for the tile templates.
+
+Stock chosen for the engine cases (section 10): five 18 mm grade B half-sheets at the near
+seller give T2 (x6 needs 3 sheets) and T3 (x11 needs all 5 plus the blockboard sheet); the
+small 18 mm sheet is grade C, so it can supply the batten but never the grade B shelf board
+(T5), and the 12 mm sheet is the thickness mismatch of T6.
 """
 
 from dataclasses import dataclass
@@ -55,8 +60,8 @@ SELLERS = (
 )
 
 LISTINGS = (
-    FixtureListing("ply18_half", "near", "plywood", 18, 1220, 610, 1, "B", 1100, delivery=True),
-    FixtureListing("ply18_small", "mid", "plywood", 18, 900, 600, 1, "A", 1100),
+    FixtureListing("ply18_half", "near", "plywood", 18, 1220, 610, 5, "B", 1100, delivery=True),
+    FixtureListing("ply18_small", "mid", "plywood", 18, 900, 600, 1, "C", 1100),
     FixtureListing("ply12_half", "far", "plywood", 12, 1220, 610, 1, "B", 1100, delivery=True),
     FixtureListing("block18", "mid", "blockboard", 18, 1220, 800, 1, "B", 1400),
     FixtureListing("kikar25_long", "near", "kikar", 25, 900, 150, 4, "B", 300, delivery=True),
@@ -95,10 +100,14 @@ def create_engine_listings(db: Session) -> dict[str, int]:
     out: dict[str, int] = {}
     for f in LISTINGS:
         title = f"Engine fixture {f.key}"
-        existing = db.scalar(select(Listing.id).where(Listing.seller_id == seller_ids[f.seller],
-                                                      Listing.title == title))
-        if existing is not None:
-            out[f.key] = existing
+        existing = db.scalar(select(Listing).where(Listing.seller_id == seller_ids[f.seller],
+                                                   Listing.title == title))
+        if existing is not None:  # keep an older copy of the fixture in step with this file
+            for attr, value in (("quantity", f.quantity), ("grade", f.grade), ("price", f.price),
+                                ("status", "active")):
+                if getattr(existing, attr) != value:
+                    setattr(existing, attr, value)
+            out[f.key] = existing.id
             continue
         s = pins[f.seller]
         row = Listing(

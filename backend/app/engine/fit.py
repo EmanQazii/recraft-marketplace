@@ -221,6 +221,19 @@ class TileGridStrategy:
         # Round before ceil so 10 x 1.1 is 11, not 12 from float error.
         return math.ceil(round(count * (1 + self.breakage / 100), 6))
 
+    def with_allowance(self, pieces: Sequence[Piece]) -> list[Piece]:
+        """The pieces plus the breakage allowance, per part size. Sourcing adds the allowance
+        once up front and then fits with exact(), so a second listing or the new-purchase
+        price never adds it again to what is left over."""
+        groups: dict[Piece, int] = {}
+        for p in sorted(pieces, key=_sort_key):
+            groups[p] = groups.get(p, 0) + 1
+        return [p for p, n in groups.items() for _ in range(self.pieces_needed(n))]
+
+    def exact(self) -> "TileGridStrategy":
+        """The same grid with no breakage allowance."""
+        return TileGridStrategy(self.kerf, self.edge, 0)
+
     def per_tile(self, piece: Piece, length: int, width: int) -> tuple[int, int, bool]:
         """(columns, rows, rotated) for the better orientation; (0, 0, False) if it never fits."""
         best = (0, 0, False)
@@ -278,3 +291,25 @@ def strategy_for(kind: str, *, kerf_mm: int, edge_allowance_mm: int, breakage_pe
     if kind == "tile":
         return TileGridStrategy(kerf_mm, edge_allowance_mm, breakage_percent)
     return RowPackerStrategy(kerf_mm, edge_allowance_mm)
+
+
+@dataclass(frozen=True)
+class FitSettings:
+    """Engine settings read from system_settings by the plan service (never constants)."""
+
+    kerf_mm: int = 3
+    edge_allowance_mm: int = 10
+    breakage_percent: float = 10
+    thickness_tolerance_mm: int = 1
+
+    def strategy(self, kind: str) -> FitStrategy:
+        return strategy_for(kind, kerf_mm=self.kerf_mm, edge_allowance_mm=self.edge_allowance_mm,
+                            breakage_percent=self.breakage_percent)
+
+    def sourcing(self, kind: str, pieces: Sequence[Piece]) -> tuple[FitStrategy, list[Piece]]:
+        """The strategy and piece list sourcing works with: tiles get the breakage allowance
+        added once, then fit exactly (see TileGridStrategy.with_allowance)."""
+        strategy = self.strategy(kind)
+        if isinstance(strategy, TileGridStrategy):
+            return strategy.exact(), strategy.with_allowance(pieces)
+        return strategy, list(pieces)

@@ -4,29 +4,18 @@ The engine modules never touch the database; the plan service (phase 9) calls th
 and passes the results in.
 """
 
-from dataclasses import dataclass
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.engine.fit import FitStrategy, strategy_for
+from app.engine.fit import FitSettings
 from app.engine.parts import ParameterDef, ParameterError, PartDef, PartRequirement, generate_parts, part_def
 from app.models import MaterialCategory, Template, TemplatePart
 from app.services.settings import get_setting
 
-
-@dataclass(frozen=True)
-class FitSettings:
-    kerf_mm: int
-    edge_allowance_mm: int
-    breakage_percent: float
-    thickness_tolerance_mm: int
-
-    def strategy(self, kind: str) -> FitStrategy:
-        return strategy_for(kind, kerf_mm=self.kerf_mm, edge_allowance_mm=self.edge_allowance_mm,
-                            breakage_percent=self.breakage_percent)
+__all__ = ["FitSettings", "build_parts", "fit_settings", "published_template", "template_definitions"]
 
 
 def fit_settings(db: Session) -> FitSettings:
