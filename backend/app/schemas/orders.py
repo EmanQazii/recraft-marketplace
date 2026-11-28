@@ -148,6 +148,26 @@ class OrderOut(BaseModel):
     items: list[OrderItemOut]
     history: list[HistoryOut]
     contact: ContactOut
+    actions: list[str] = Field(description="What you can do next on this order; the server still checks each one")
+
+
+class OrderActionIn(BaseModel):
+    """reason is required to reject, and to cancel once an order is confirmed (logged in the
+    history and shown to the other party)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    reason: str | None = Field(default=None, max_length=500)
+
+
+class ReviseFeeIn(BaseModel):
+    """O3: a new delivery fee for a placed order. The buyer has fee_revision_hold_hours to
+    accept or decline; then the order expires and the stock is released."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    fee: int = Field(ge=0, le=1_000_000, description="Whole rupees")
+    reason: str | None = Field(default=None, max_length=500)
 
 
 class PlacementOut(BaseModel):

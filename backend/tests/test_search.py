@@ -288,7 +288,8 @@ def test_pagination(client, live):
 def _views(db, listing_id):
     db.expire_all()
     return list(db.scalars(select(ListingEvent).where(ListingEvent.listing_id == listing_id,
-                                                      ListingEvent.event_type == "view")))
+                                                      ListingEvent.event_type == "view")
+                          .order_by(ListingEvent.id)))
 
 
 def test_detail_records_views_but_not_the_owners(client, db, seller, live):

@@ -92,6 +92,10 @@ _CODES = [
     ErrorCode("OPEN_ORDER_EXISTS", 409, "You already have an open order for this item."),
     ErrorCode("NOTHING_TO_ORDER", 422, "This plan uses no marketplace listings, so there is nothing to order."),
     ErrorCode("DELIVERY_NOT_AVAILABLE", 422, "This delivery method is not available for this order."),
+    # Order lifecycle (phase 15)
+    ErrorCode("ORDER_EXPIRED", 409, "This order passed its deadline and has expired. Its stock was released."),
+    ErrorCode("FEE_NOT_REVISABLE", 409, "The delivery fee of this order cannot be revised."),
+    ErrorCode("REASON_REQUIRED", 422, "Give a reason for this action."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings

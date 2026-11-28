@@ -16,7 +16,7 @@ Placement runs in one transaction:
    write the first status history row and set the placed expiry.
 
 The provider is the seller for material orders and the craftsman for product orders; the
-payer is the buyer (C33). The status flow after placement is phase 15.
+payer is the buyer (C33). The status flow after placement is in order_flow.
 """
 
 from collections import defaultdict
@@ -55,6 +55,7 @@ from app.schemas.orders import (
 )
 from app.schemas.plans import DestinationIn, plan_result
 from app.services import listings as listing_svc
+from app.services import order_flow
 from app.services import products as product_svc
 from app.services.planner import compute_plan, savings_visible
 from app.services.plans import resolve_destination, saved_pin
@@ -400,6 +401,7 @@ def order_out(db: Session, viewer: User, order: Order) -> OrderOut:
         updated_at=order.updated_at, items=list(items), history=list(history),
         contact=dict(name=other_name, phone=other.phone if visible else None, phone_visible=visible,
                      note=None if visible else PHONE_HIDDEN_NOTE),
+        actions=order_flow.available_actions(db, viewer, order),
     )
 
 

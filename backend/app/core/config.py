@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     image_thumb_px: int = 400  # longest side of the thumbnail
     image_max_per_item: int = 8
 
+    # Background jobs (task 5.7): the order expiry sweep. Off in tests.
+    scheduler_enabled: bool = True
+    expiry_sweep_minutes: int = 5
+
     @model_validator(mode="after")
     def _production_safety(self) -> "Settings":
         """Production refuses to start with a placeholder or short JWT secret (task 2.9)."""
