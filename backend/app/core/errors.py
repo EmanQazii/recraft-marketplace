@@ -49,6 +49,9 @@ _CODES = [
     ErrorCode("NOT_OWNER", 403, "This record belongs to someone else."),
     ErrorCode("NOT_A_PARTY", 403, "You are not a party to this record."),
     ErrorCode("SELF_DEALING", 403, "You cannot buy, request or review your own items or services."),
+    # Admin (phase 4)
+    ErrorCode("ADMIN_REQUIRED", 403, "This action needs an admin account."),
+    ErrorCode("CANNOT_TARGET_SELF", 409, "Admins cannot run this action on their own account."),
     # Profiles
     ErrorCode("PROFILE_EXISTS", 409, "You already have this profile."),
     ErrorCode("PROFILE_NOT_FOUND", 404, "You have not created this profile yet."),
@@ -58,6 +61,7 @@ _CODES = [
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings
     ErrorCode("SETTING_NOT_FOUND", 404, "No system setting with this key exists."),
+    ErrorCode("SETTING_VALUE_INVALID", 422, "The new value must keep the current type and cannot be negative."),
 ]
 
 ERROR_CODES: dict[str, ErrorCode] = {c.code: c for c in _CODES}

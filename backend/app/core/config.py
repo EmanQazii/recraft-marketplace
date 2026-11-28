@@ -15,7 +15,8 @@ class Settings(BaseSettings):
     database_url: str
     test_database_url: str | None = None
 
-    cors_origins: list[str] = ["http://localhost:3000"]
+    # 3000: Next.js public pages; 3001: the web admin dashboard
+    cors_origins: list[str] = ["http://localhost:3000", "http://localhost:3001"]
 
     jwt_secret_key: str
     jwt_algorithm: str = "HS256"

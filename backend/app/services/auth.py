@@ -70,7 +70,7 @@ def login(db: Session, email: str, password: str) -> tuple[User, TokenPair]:
     return user, tokens
 
 
-def _revoke_all(db: Session, user_id: int) -> None:
+def revoke_all_tokens(db: Session, user_id: int) -> None:
     db.execute(
         update(RefreshToken)
         .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
@@ -88,7 +88,7 @@ def refresh(db: Session, raw_token: str) -> TokenPair:
         raise AppError("REFRESH_TOKEN_INVALID")
     if row.revoked_at is not None:
         if row.replaced_by_id is not None:  # reuse of a rotated token
-            _revoke_all(db, row.user_id)
+            revoke_all_tokens(db, row.user_id)
             db.commit()
         raise AppError("REFRESH_TOKEN_INVALID")
     if row.expires_at <= _now():

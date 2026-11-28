@@ -1,6 +1,7 @@
 """The shared guards (C23), built once and used by every endpoint.
 
     require_buyer               any signed-in, non-admin account (buyer side of the table)
+    require_admin               an admin account; every /admin route uses it (phase 4)
     require_capability(kind)    an approved seller or craftsman profile, for starting new work
     require_capability(kind, allow_suspended=True)
                                 also lets a suspended profile finish or cancel open work (C24)
@@ -27,6 +28,12 @@ from app.services.capabilities import load_profile, locked_reason
 def require_buyer(user: User = Depends(get_current_user)) -> User:
     if user.is_admin:
         raise AppError("ADMIN_NOT_ALLOWED")
+    return user
+
+
+def require_admin(user: User = Depends(get_current_user)) -> User:
+    if not user.is_admin:
+        raise AppError("ADMIN_REQUIRED")
     return user
 
 
