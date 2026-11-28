@@ -36,6 +36,10 @@ _CODES = [
     ErrorCode("UNAUTHORIZED", 401, "Authentication is required."),
     ErrorCode("INVALID_CREDENTIALS", 401, "Email or password is incorrect."),
     ErrorCode("TOKEN_EXPIRED", 401, "The access token has expired."),
+    ErrorCode("TOKEN_INVALID", 401, "The access token is invalid."),
+    ErrorCode("REFRESH_TOKEN_INVALID", 401, "The refresh token is invalid, expired or already used."),
+    ErrorCode("ACCOUNT_SUSPENDED", 403, "This account is suspended."),
+    ErrorCode("EMAIL_TAKEN", 409, "An account with this email already exists."),
     ErrorCode("FORBIDDEN", 403, "You do not have permission for this action."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),

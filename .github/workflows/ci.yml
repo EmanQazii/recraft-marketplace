@@ -23,6 +23,7 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql+psycopg://recraft:recraft@localhost:5432/recraft
+      JWT_SECRET_KEY: ci-only-secret-not-used-anywhere-else-0123456789
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
