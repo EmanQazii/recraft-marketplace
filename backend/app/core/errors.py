@@ -84,6 +84,14 @@ _CODES = [
     ErrorCode("PRODUCT_INCOMPLETE", 422, "The product is missing details needed for review."),
     ErrorCode("PRODUCT_NOT_EDITABLE", 409, "This product cannot be edited in its current status."),
     ErrorCode("CRAFTSMAN_NOT_APPROVED", 409, "The craftsman profile is not approved, so this product cannot go live."),
+    # Order placement (phase 14)
+    ErrorCode("STALE_PLAN", 409, "Stock or prices changed since this plan was made. Review the updated plan."),
+    ErrorCode("ITEM_UNAVAILABLE", 409, "This item is no longer available in the quantity asked for."),
+    ErrorCode("PRICE_CHANGED", 409, "The price changed since you last looked. Review the new price."),
+    ErrorCode("ORDER_LIMIT_REACHED", 409, "You have reached the limit of open orders."),
+    ErrorCode("OPEN_ORDER_EXISTS", 409, "You already have an open order for this item."),
+    ErrorCode("NOTHING_TO_ORDER", 422, "This plan uses no marketplace listings, so there is nothing to order."),
+    ErrorCode("DELIVERY_NOT_AVAILABLE", 422, "This delivery method is not available for this order."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings

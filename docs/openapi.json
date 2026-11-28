@@ -4297,6 +4297,211 @@
         }
       }
     },
+    "/api/v1/orders": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Place Order",
+        "description": "Reserves the stock at once. A plan is recomputed against current stock and prices; if\nanything changed the answer is 409 STALE_PLAN with the updated plan in details.plan, and\nnothing is reserved (E5). One order per seller, all in one group. Each order is placed\nand expires after order_expiry_placed_hours unless the provider acts.\n\nLimits (O1): at most max_open_orders_per_buyer open orders (1 after noshow_limit orders\nexpired after confirmation), and one open order per listing or product. Orders linked to\na job do not count (C36).",
+        "operationId": "place_order_api_v1_orders_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceOrderIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__schemas__orders__PlacementOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "My Orders",
+        "description": "buying: orders you placed; selling: orders to your seller profile; crafting: product\norders to your craftsman profile. Newest first. open=true keeps only open orders.",
+        "operationId": "my_orders_api_v1_orders_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "buying",
+                "selling",
+                "crafting"
+              ],
+              "type": "string",
+              "default": "buying",
+              "title": "Role"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placed",
+                  "fee_revised",
+                  "confirmed",
+                  "ready",
+                  "out_for_delivery",
+                  "completed",
+                  "rejected",
+                  "cancelled",
+                  "expired",
+                  "disputed",
+                  "settled"
+                ],
+                "type": "string"
+              },
+              "title": "Status"
+            }
+          },
+          {
+            "name": "open",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Open"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_OrderOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{order_id}": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Order Detail",
+        "description": "The buyer, the provider or an admin. Items are the snapshot taken at placement.",
+        "operationId": "order_detail_api_v1_orders__order_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/approvals": {
       "get": {
         "tags": [
@@ -7746,6 +7951,49 @@
         ],
         "title": "CapabilitiesOut"
       },
+      "ContactOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "phone_visible": {
+            "type": "boolean",
+            "title": "Phone Visible"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "phone",
+          "phone_visible",
+          "note"
+        ],
+        "title": "ContactOut",
+        "description": "The other party. phone is null until the order is confirmed (D4)."
+      },
       "ConvertIn": {
         "properties": {
           "value": {
@@ -8815,6 +9063,80 @@
           "database"
         ],
         "title": "HealthOut"
+      },
+      "HistoryOut": {
+        "properties": {
+          "from_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "placed",
+                  "fee_revised",
+                  "confirmed",
+                  "ready",
+                  "out_for_delivery",
+                  "completed",
+                  "rejected",
+                  "cancelled",
+                  "expired",
+                  "disputed",
+                  "settled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Status"
+          },
+          "to_status": {
+            "type": "string",
+            "enum": [
+              "placed",
+              "fee_revised",
+              "confirmed",
+              "ready",
+              "out_for_delivery",
+              "completed",
+              "rejected",
+              "cancelled",
+              "expired",
+              "disputed",
+              "settled"
+            ],
+            "title": "To Status"
+          },
+          "actor_type": {
+            "type": "string",
+            "title": "Actor Type"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from_status",
+          "to_status",
+          "actor_type",
+          "note",
+          "created_at"
+        ],
+        "title": "HistoryOut"
       },
       "ImageOut": {
         "properties": {
@@ -9992,6 +10314,419 @@
         "title": "NoteIn",
         "description": "Optional note for approve, unsuspend and activate."
       },
+      "OrderItemOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "listing_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Id"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "type": "integer",
+            "title": "Unit Price"
+          },
+          "line_total": {
+            "type": "integer",
+            "title": "Line Total"
+          },
+          "length_mm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length Mm"
+          },
+          "width_mm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width Mm"
+          },
+          "thickness_mm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thickness Mm"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "B",
+                  "C"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "listing_id",
+          "product_id",
+          "title",
+          "quantity",
+          "unit_price",
+          "line_total",
+          "length_mm",
+          "width_mm",
+          "thickness_mm",
+          "grade"
+        ],
+        "title": "OrderItemOut"
+      },
+      "OrderOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "group_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Id"
+          },
+          "order_type": {
+            "type": "string",
+            "enum": [
+              "material",
+              "product"
+            ],
+            "title": "Order Type"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "placed",
+              "fee_revised",
+              "confirmed",
+              "ready",
+              "out_for_delivery",
+              "completed",
+              "rejected",
+              "cancelled",
+              "expired",
+              "disputed",
+              "settled"
+            ],
+            "title": "Status"
+          },
+          "delivery_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "out_for_delivery",
+              "delivered",
+              "on_hold",
+              "cancelled"
+            ],
+            "title": "Delivery Status",
+            "description": "Derived from status (section 8)"
+          },
+          "my_role": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "provider",
+              "admin"
+            ],
+            "title": "My Role"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/ProviderOut"
+          },
+          "buyer_id": {
+            "type": "integer",
+            "title": "Buyer Id"
+          },
+          "payer_id": {
+            "type": "integer",
+            "title": "Payer Id"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "delivery_method": {
+            "type": "string",
+            "enum": [
+              "pickup",
+              "seller_delivery",
+              "platform_arranged"
+            ],
+            "title": "Delivery Method"
+          },
+          "suggested_fee": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Fee",
+            "description": "The estimate shown at placement; null when none was made"
+          },
+          "delivery_fee": {
+            "type": "integer",
+            "title": "Delivery Fee"
+          },
+          "is_arranged": {
+            "type": "boolean",
+            "title": "Is Arranged",
+            "description": "Platform-arranged transport is booked, not just estimated"
+          },
+          "ship_to_location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ship_to_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ship To Address"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km",
+            "description": "Straight-line, provider pin to ship-to pin (O4)"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "items_total": {
+            "type": "integer",
+            "title": "Items Total"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At",
+            "description": "When the order expires if nobody acts"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "buyer_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buyer Note"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryOut"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "contact": {
+            "$ref": "#/components/schemas/ContactOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "group_id",
+          "order_type",
+          "status",
+          "delivery_status",
+          "my_role",
+          "provider",
+          "buyer_id",
+          "payer_id",
+          "job_id",
+          "delivery_method",
+          "suggested_fee",
+          "delivery_fee",
+          "is_arranged",
+          "ship_to_location",
+          "ship_to_address",
+          "distance_km",
+          "weight_kg",
+          "items_total",
+          "total",
+          "expires_at",
+          "confirmed_at",
+          "completed_at",
+          "closed_at",
+          "cancel_reason",
+          "buyer_note",
+          "created_at",
+          "updated_at",
+          "items",
+          "history",
+          "contact"
+        ],
+        "title": "OrderOut"
+      },
       "OwnerOut": {
         "properties": {
           "id": {
@@ -10281,6 +11016,38 @@
         ],
         "title": "Page[ListingOut]"
       },
+      "Page_OrderOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows matching the filters, ignoring limit and offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[OrderOut]"
+      },
       "Page_PriceBaselineOut_": {
         "properties": {
           "items": {
@@ -10545,43 +11312,107 @@
         ],
         "title": "Pin"
       },
-      "PlacementOut": {
+      "PlaceOrderIn": {
         "properties": {
-          "part_key": {
+          "plan_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Id"
+          },
+          "listing_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Id"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "description": "Listing or product orders only",
+            "default": 1
+          },
+          "expected_unit_price": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Unit Price"
+          },
+          "delivery_method": {
             "type": "string",
-            "title": "Part Key"
+            "enum": [
+              "pickup",
+              "seller_delivery",
+              "platform_arranged"
+            ],
+            "title": "Delivery Method",
+            "default": "pickup"
           },
-          "x": {
-            "type": "integer",
-            "title": "X"
+          "delivery_by_seller": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "pickup",
+                "seller_delivery",
+                "platform_arranged"
+              ]
+            },
+            "type": "object",
+            "title": "Delivery By Seller",
+            "description": "Plan orders: a different method for some sellers, by seller id"
           },
-          "y": {
-            "type": "integer",
-            "title": "Y"
+          "ship_to": {
+            "$ref": "#/components/schemas/ShipToIn"
           },
-          "length_mm": {
-            "type": "integer",
-            "title": "Length Mm"
-          },
-          "width_mm": {
-            "type": "integer",
-            "title": "Width Mm"
-          },
-          "rotated": {
-            "type": "boolean",
-            "title": "Rotated"
+          "buyer_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buyer Note"
           }
         },
+        "additionalProperties": false,
         "type": "object",
-        "required": [
-          "part_key",
-          "x",
-          "y",
-          "length_mm",
-          "width_mm",
-          "rotated"
-        ],
-        "title": "PlacementOut"
+        "title": "PlaceOrderIn",
+        "description": "Exactly one of plan_id, listing_id or product_id.\n\nplan_id: a saved plan (POST /plans). It is recomputed against current stock and prices;\nif anything changed the answer is 409 STALE_PLAN with the updated plan (E5). One order is\nmade per seller, all under one group.\nlisting_id or product_id: one item, with quantity. Send expected_unit_price (the price you\nwere shown) to be told if it changed."
       },
       "PlanRequest": {
         "properties": {
@@ -12947,6 +13778,45 @@
         ],
         "title": "ProjectForMe"
       },
+      "ProviderOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "seller",
+              "craftsman"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "city"
+        ],
+        "title": "ProviderOut"
+      },
       "PublicPortfolioItem": {
         "properties": {
           "id": {
@@ -13297,7 +14167,7 @@
           },
           "placements": {
             "items": {
-              "$ref": "#/components/schemas/PlacementOut"
+              "$ref": "#/components/schemas/app__schemas__plans__PlacementOut"
             },
             "type": "array",
             "title": "Placements"
@@ -13983,6 +14853,37 @@
         ],
         "title": "SettingOut"
       },
+      "ShipToIn": {
+        "properties": {
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults to the plan's destination, then your saved pin"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address",
+            "description": "Street, area and landmarks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ShipToIn"
+      },
       "SizeParseIn": {
         "properties": {
           "text": {
@@ -14425,6 +15326,46 @@
         ],
         "title": "WhatCanIBuildPage"
       },
+      "app__schemas__orders__PlacementOut": {
+        "properties": {
+          "group_id": {
+            "type": "integer",
+            "title": "Group Id"
+          },
+          "plan_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Id"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OrderOut"
+            },
+            "type": "array",
+            "title": "Orders"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Sum of the orders' totals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_id",
+          "plan_id",
+          "orders",
+          "total"
+        ],
+        "title": "PlacementOut",
+        "description": "One placement: a group of independent orders, one per provider (O2)."
+      },
       "app__schemas__plans__ExtraOut": {
         "properties": {
           "name": {
@@ -14499,6 +15440,44 @@
           "price_is_estimate"
         ],
         "title": "ExtraOut"
+      },
+      "app__schemas__plans__PlacementOut": {
+        "properties": {
+          "part_key": {
+            "type": "string",
+            "title": "Part Key"
+          },
+          "x": {
+            "type": "integer",
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "title": "Y"
+          },
+          "length_mm": {
+            "type": "integer",
+            "title": "Length Mm"
+          },
+          "width_mm": {
+            "type": "integer",
+            "title": "Width Mm"
+          },
+          "rotated": {
+            "type": "boolean",
+            "title": "Rotated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_key",
+          "x",
+          "y",
+          "length_mm",
+          "width_mm",
+          "rotated"
+        ],
+        "title": "PlacementOut"
       },
       "app__schemas__templates__ExtraOut": {
         "properties": {
