@@ -7,8 +7,8 @@ sub-module adds one area; later phases add listings, templates, disputes and mor
 from fastapi import APIRouter, Depends
 
 from app.api.guards import require_admin
-from app.api.routes.admin import logs, profiles, settings, users
+from app.api.routes.admin import listings, logs, profiles, settings, users
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
-for module in (profiles, users, logs, settings):
+for module in (profiles, listings, users, logs, settings):
     router.include_router(module.router)

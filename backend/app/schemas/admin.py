@@ -3,6 +3,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas.listings import ListingOut
 from app.schemas.profiles import CraftsmanProfileOut, SellerProfileOut
 
 ProfileKind = Literal["seller", "craftsman"]
@@ -93,3 +94,34 @@ class SettingOut(BaseModel):
 
 class SettingIn(BaseModel):
     value: Any = Field(description="Must have the same JSON type as the current value")
+
+
+class SellerBriefOut(BaseModel):
+    id: int
+    business_name: str
+    status: str
+    city: str | None
+    user_id: int
+    user_email: str
+    user_full_name: str
+
+
+class AdminListingOut(BaseModel):
+    listing: ListingOut
+    seller: SellerBriefOut
+
+
+class ListingEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int | None
+    event_type: str
+    from_status: str | None
+    to_status: str | None
+    data: dict | None
+    created_at: datetime
+
+
+class AdminListingDetailOut(AdminListingOut):
+    events: list[ListingEventOut] = Field(description="Status changes and edits, newest first (max 50)")

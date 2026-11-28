@@ -68,6 +68,7 @@ class Listing(TimestampMixin, Base):
         CheckConstraint("weight_override_kg IS NULL OR weight_override_kg > 0", name="weight_positive"),
         gist_index("listings", "location"),
         Index("ix_listings_search_vector", "search_vector", postgresql_using="gin"),
+        Index("ix_listings_status_submitted", "status", "submitted_at"),  # admin review queue
         # Engine candidate lookup and public search touch active listings only.
         Index(
             "ix_listings_active_type_thickness", "material_type_id", "thickness_mm",
@@ -96,7 +97,10 @@ class Listing(TimestampMixin, Base):
     delivery_available: Mapped[bool] = mapped_column(Boolean, server_default="false", nullable=False)
     location: Mapped[Any | None] = mapped_column(point())  # copied from the seller pickup pin
     status: Mapped[str] = mapped_column(String(20), server_default="draft", nullable=False)
-    rejection_reason: Mapped[str | None] = mapped_column(Text)
+    rejection_reason: Mapped[str | None] = mapped_column(Text)  # reject or admin removal, shown to the seller
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # admin queue order
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     is_seeded: Mapped[bool] = mapped_column(Boolean, server_default="false", nullable=False)
     search_vector: Mapped[Any] = mapped_column(TSVECTOR, Computed(_LISTING_TSV, persisted=True))

@@ -4,6 +4,7 @@ The dev database is never touched. Set TEST_DATABASE_URL to override the test UR
 """
 
 import os
+import tempfile
 
 import psycopg
 import pytest
@@ -20,6 +21,10 @@ TEST_URL = _base.test_database_url or _dev.set(database=f"{_dev.database}_test")
 # Point the app at the test database before app.db.session is imported.
 os.environ["DATABASE_URL"] = TEST_URL
 os.environ["APP_ENV"] = "test"
+# Uploaded test images go to a throwaway folder, never backend/media.
+os.environ["STORAGE_BACKEND"] = "local"
+os.environ["MEDIA_ROOT"] = tempfile.mkdtemp(prefix="recraft-media-")
+os.environ["MEDIA_BASE_URL"] = "http://testserver/media"
 get_settings.cache_clear()
 
 

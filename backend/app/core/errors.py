@@ -57,6 +57,16 @@ _CODES = [
     ErrorCode("PROFILE_NOT_FOUND", 404, "You have not created this profile yet."),
     ErrorCode("PROFILE_INCOMPLETE", 422, "The profile is missing details needed for approval."),
     ErrorCode("UNKNOWN_CATEGORY", 422, "One or more category ids do not exist."),
+    # Listings and images (phase 5)
+    ErrorCode("UNKNOWN_MATERIAL_TYPE", 422, "This material type does not exist."),
+    ErrorCode("UNIT_PARSE_ERROR", 422, "This size could not be read. Use e.g. 18mm, 3/4 in or 8x4 ft."),
+    ErrorCode("LISTING_INCOMPLETE", 422, "The listing is missing details needed for review."),
+    ErrorCode("LISTING_NOT_EDITABLE", 409, "This listing cannot be edited in its current status."),
+    ErrorCode("IMAGE_INVALID", 422, "The file is not a supported image (JPEG, PNG or WebP)."),
+    ErrorCode("IMAGE_TOO_LARGE", 413, "The image file is too large."),
+    ErrorCode("IMAGE_LIMIT_REACHED", 409, "This item already has the most images allowed."),
+    ErrorCode("PRIMARY_IMAGE_EXISTS", 409, "This item already has a primary image."),
+    ErrorCode("SELLER_NOT_APPROVED", 409, "The seller profile is not approved, so this listing cannot go live."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings
