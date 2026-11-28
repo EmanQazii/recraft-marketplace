@@ -96,6 +96,13 @@ _CODES = [
     ErrorCode("ORDER_EXPIRED", 409, "This order passed its deadline and has expired. Its stock was released."),
     ErrorCode("FEE_NOT_REVISABLE", 409, "The delivery fee of this order cannot be revised."),
     ErrorCode("REASON_REQUIRED", 422, "Give a reason for this action."),
+    # Phase 16: platform-arranged transport and disputes
+    ErrorCode("TRANSPORT_FEE_PENDING", 409, "The admin has not set the transport fee for this order yet."),
+    ErrorCode("TRANSPORT_NOT_ARRANGED", 409, "Transport for this order has not been arranged yet."),
+    ErrorCode("TRANSPORT_NOT_EDITABLE", 409, "This transport record cannot be changed in its current state."),
+    ErrorCode("DISPUTE_WINDOW_CLOSED", 409, "The time to dispute this order has passed."),
+    ErrorCode("DISPUTE_EXISTS", 409, "This order has already been disputed."),
+    ErrorCode("DISPUTE_NOT_OPEN", 409, "This dispute has already been resolved."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings

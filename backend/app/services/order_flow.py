@@ -14,6 +14,15 @@ The sweep claims due orders one at a time with FOR UPDATE SKIP LOCKED, so severa
 can run it at once; each order is rechecked and expired in its own transaction. An action on
 an order that is past its expiry but not yet swept expires it on the spot and answers 409
 ORDER_EXPIRED, so correctness never waits for the sweep.
+
+Disputes (5.10, C32): either party may dispute an order that is ready or out for delivery,
+or completed less than dispute_window_days ago. An order is disputed at most once. The admin
+resolves it to completed, cancelled (stock back only with restore_stock) or settled.
+
+Platform-arranged delivery (5.11, C43): the admin sets the final fee from the transport
+queue, through the same fee_revised step as a provider revision, so the buyer has
+fee_revision_hold_hours to accept. The provider cannot confirm such an order before the fee
+is set, nor send it out before the transport is arranged.
 """
 
 from collections import defaultdict
@@ -24,7 +33,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models import CraftsmanProfile, Listing, Order, OrderItem, OrderStatusHistory, Product, SellerProfile, User
+from app.models import (
+    CraftsmanProfile,
+    Dispute,
+    Listing,
+    Order,
+    OrderItem,
+    OrderStatusHistory,
+    Product,
+    SellerProfile,
+    TransportArrangement,
+    User,
+)
 from app.models.orders import OPEN_ORDER_STATUS
 from app.services import listings as listing_svc
 from app.services import products as product_svc
@@ -63,7 +83,7 @@ TRANSITIONS: dict[tuple[str, str], Move] = {
     ("ready", "cancelled"): _m(BUYER, PROVIDER, restores=True),
     ("out_for_delivery", "completed"): _m(PROVIDER),
     ("out_for_delivery", "cancelled"): _m(PROVIDER, restores=True),  # delivery failed
-    # Disputes (C32): the endpoints arrive with task 5.10 in phase 16.
+    # Disputes (C32, task 5.10).
     ("ready", "disputed"): _m(BUYER, PROVIDER),
     ("out_for_delivery", "disputed"): _m(BUYER, PROVIDER),
     ("completed", "disputed"): _m(BUYER, PROVIDER),  # within dispute_window_days
@@ -101,6 +121,10 @@ BUYER_ACTIONS: dict[str, tuple[tuple[str, ...], str]] = {
 }
 # A suspended provider can still finish or cancel open work, but not take on more (C24).
 SUSPENDED_BLOCKED = ("confirm", "revise_fee")
+DISPUTABLE = ("ready", "out_for_delivery", "completed")  # completed only inside the window
+# The transport record follows the order when it closes (5.11).
+TRANSPORT_ON_CLOSE = {"completed": "delivered", "rejected": "cancelled", "cancelled": "cancelled",
+                      "expired": "cancelled"}
 
 
 def _now() -> datetime:
@@ -123,17 +147,26 @@ def move(db: Session, order: Order, to: str, actor: str, actor_id: int | None, *
     order.expires_at = now + timedelta(hours=int(get_setting(db, hours_key))) if hours_key else None
     if to == "confirmed":
         order.confirmed_at = now  # phones are shared from here on (D4)
-    if to == "completed":
-        order.completed_at = now
-    if to not in OPEN_ORDER_STATUS:
-        order.closed_at = now
+    if to == "completed" and order.completed_at is None:
+        order.completed_at = now  # a dispute resolved as completed keeps the first date
+    order.closed_at = None if to in OPEN_ORDER_STATUS else now  # a disputed order is open again
     if to in ("rejected", "cancelled") and note:
         order.cancel_reason = note
     db.add(OrderStatusHistory(order_id=order.id, from_status=before, to_status=to, actor_type=actor,
                               actor_id=actor_id, note=note))
     if (rule.restores if restore_stock is None else restore_stock):
         _restore(db, order, actor_id)
+    if order.delivery_method == "platform_arranged" and to in TRANSPORT_ON_CLOSE:
+        _close_transport(db, order, TRANSPORT_ON_CLOSE[to])
     db.flush()
+
+
+def _close_transport(db: Session, order: Order, status: str) -> None:
+    row = db.scalars(select(TransportArrangement).where(TransportArrangement.order_id == order.id)
+                     .with_for_update()).first()
+    if row is not None and row.status not in ("delivered", "cancelled"):
+        row.status = status
+        order.is_arranged = status == "delivered"
 
 
 def _restore(db: Session, order: Order, actor_id: int | None) -> None:
@@ -158,7 +191,7 @@ def _restore(db: Session, order: Order, actor_id: int | None) -> None:
                 product_svc.restore_stock(db, row, wanted[row.id])
 
 
-def _lock_order(db: Session, order_id: int) -> Order:
+def lock_order(db: Session, order_id: int) -> Order:
     order = db.scalars(select(Order).where(Order.id == order_id).with_for_update()
                        .execution_options(populate_existing=True)).first()
     if order is None:
@@ -192,7 +225,8 @@ def available_actions(db: Session, viewer: User, order: Order) -> list[str]:
     if viewer.is_admin:
         return []
     if viewer.id == order.buyer_id:
-        return [a for a, (src, _) in BUYER_ACTIONS.items() if order.status in src]
+        out = [a for a, (src, _) in BUYER_ACTIONS.items() if order.status in src]
+        return out + (["dispute"] if _dispute_blocker(db, order, _now()) is None else [])
     provider_id, profile_status = provider_user_id(db, order)
     if viewer.id != provider_id:
         return []
@@ -206,16 +240,34 @@ def available_actions(db: Session, viewer: User, order: Order) -> list[str]:
             continue
         if action == "revise_fee" and order.delivery_method != "seller_delivery":
             continue
+        if action in ("confirm", "out_for_delivery") and _transport_blocker(db, order, action) is not None:
+            continue
         out.append(action)
-    return out
+    return out + (["dispute"] if _dispute_blocker(db, order, _now()) is None else [])
+
+
+def transport_of(db: Session, order: Order) -> TransportArrangement | None:
+    if order.delivery_method != "platform_arranged":
+        return None
+    return db.scalars(select(TransportArrangement).where(TransportArrangement.order_id == order.id)).first()
+
+
+def _transport_blocker(db: Session, order: Order, action: str) -> str | None:
+    """Platform-arranged orders wait for the admin: the fee before confirming (C43), booked
+    transport before going out for delivery."""
+    if order.delivery_method != "platform_arranged":
+        return None
+    if action == "confirm":
+        transport = transport_of(db, order)
+        if transport is None or transport.final_fee is None:
+            return "TRANSPORT_FEE_PENDING"
+    if action == "out_for_delivery" and not order.is_arranged:
+        return "TRANSPORT_NOT_ARRANGED"
+    return None
 
 
 def _check_action(db: Session, order: Order, now: datetime, actions: dict, action: str) -> str:
-    if _overdue(order, now):
-        deadline = order.expires_at
-        _expire(db, order, now)
-        db.commit()
-        raise AppError("ORDER_EXPIRED", details={"order_id": order.id, "expired_at": deadline.isoformat()})
+    _expire_if_overdue(db, order, now)
     src, to = actions[action]
     if order.status not in src:
         raise AppError("ILLEGAL_TRANSITION", details={"from": order.status, "action": action})
@@ -233,7 +285,7 @@ def provider_action(db: Session, user: User, order_id: int, action: str, *, reas
     """Only the user who owns the order's seller or craftsman profile. confirm and revise_fee
     are blocked while that profile is suspended; finishing or cancelling open work is not."""
     now = _now()
-    order = _lock_order(db, order_id)
+    order = lock_order(db, order_id)
     provider_id, profile_status = provider_user_id(db, order)
     if user.id != provider_id:
         raise AppError("NOT_A_PARTY")
@@ -249,6 +301,8 @@ def provider_action(db: Session, user: User, order_id: int, action: str, *, reas
     if action == "out_for_delivery" and order.delivery_method not in DELIVERY_METHODS_SHIPPED:
         raise AppError("ILLEGAL_TRANSITION", details={
             "from": order.status, "action": action, "reason": "Pickup orders are marked ready, not sent out."})
+    if action in ("confirm", "out_for_delivery") and (blocker := _transport_blocker(db, order, action)):
+        raise AppError(blocker, details={"order_id": order.id})
     if action == "revise_fee":
         _revise_fee(order, fee)
     move(db, order, to, PROVIDER, user.id, note=reason, now=now)
@@ -258,8 +312,8 @@ def provider_action(db: Session, user: User, order_id: int, action: str, *, reas
 
 def _revise_fee(order: Order, fee: int | None) -> None:
     """O3: only while placed, only for provider delivery (the admin prices platform-arranged
-    transport, phase 16; pickup is always free). The buyer then has fee_revision_hold_hours
-    to accept or decline."""
+    transport through admin_set_fee; pickup is always free). The buyer then has
+    fee_revision_hold_hours to accept or decline."""
     if order.delivery_method != "seller_delivery":
         raise AppError("FEE_NOT_REVISABLE", details={"delivery_method": order.delivery_method})
     if fee is None:
@@ -267,9 +321,46 @@ def _revise_fee(order: Order, fee: int | None) -> None:
     if fee == order.delivery_fee:
         raise AppError("FEE_NOT_REVISABLE", details={"reason": "The new fee is the same as the current fee.",
                                                      "delivery_fee": fee})
+    _set_fee(order, fee)
+
+
+def _set_fee(order: Order, fee: int) -> None:
     order.previous_fee = order.delivery_fee
     order.delivery_fee = fee
     order.total = order.items_total + fee
+
+
+def _expire_if_overdue(db: Session, order: Order, now: datetime) -> None:
+    """Lazy expiry: an overdue order expires, commits and answers ORDER_EXPIRED."""
+    if _overdue(order, now):
+        deadline = order.expires_at
+        _expire(db, order, now)
+        db.commit()
+        raise AppError("ORDER_EXPIRED", details={"order_id": order.id, "expired_at": deadline.isoformat()})
+
+
+def lock_for_admin(db: Session, order_id: int, now: datetime) -> Order:
+    """The order row, locked, with lazy expiry applied, for admin actions that change it."""
+    order = lock_order(db, order_id)
+    _expire_if_overdue(db, order, now)
+    return order
+
+
+def admin_set_fee(db: Session, admin: User, order: Order, fee: int, note: str | None, now: datetime) -> bool:
+    """C43: the admin's final fee for a platform-arranged order. Only while placed (O3). A fee
+    that differs from the current one moves the order to fee_revised, and the buyer has
+    fee_revision_hold_hours to accept or decline; the same fee is recorded without a move.
+    Returns whether the order moved. The caller holds the order lock and commits."""
+    if order.delivery_method != "platform_arranged":
+        raise AppError("FEE_NOT_REVISABLE", details={"delivery_method": order.delivery_method})
+    if order.status != "placed":
+        raise AppError("FEE_NOT_REVISABLE", details={
+            "status": order.status, "reason": "The fee can only be set while the order is placed (O3)."})
+    if fee == order.delivery_fee:
+        return False
+    _set_fee(order, fee)
+    move(db, order, "fee_revised", ADMIN, admin.id, note=note or f"Transport fee set to Rs {fee:,}", now=now)
+    return True
 
 
 # ---------- buyer actions (5.6) ----------
@@ -277,7 +368,7 @@ def _revise_fee(order: Order, fee: int | None) -> None:
 def buyer_action(db: Session, user: User, order_id: int, action: str, *, reason: str | None = None) -> Order:
     """Only the order's buyer. Declining a revised fee cancels the order and restores stock."""
     now = _now()
-    order = _lock_order(db, order_id)
+    order = lock_order(db, order_id)
     if user.id != order.buyer_id:
         raise AppError("NOT_A_PARTY")
     to = _check_action(db, order, now, BUYER_ACTIONS, action)
@@ -288,6 +379,67 @@ def buyer_action(db: Session, user: User, order_id: int, action: str, *, reason:
         reason = reason or "Buyer declined the revised delivery fee"
     move(db, order, to, BUYER, user.id, note=reason, now=now)
     db.commit()
+    return order
+
+
+# ---------- disputes (5.10, C32) ----------
+
+def dispute_until(db: Session, order: Order) -> datetime | None:
+    """When the dispute window of a completed order closes."""
+    if order.completed_at is None:
+        return None
+    return order.completed_at + timedelta(days=int(get_setting(db, "dispute_window_days")))
+
+
+def _dispute_blocker(db: Session, order: Order, now: datetime) -> str | None:
+    """None when the order can be disputed now, else the error code."""
+    if order.status not in DISPUTABLE or _overdue(order, now):
+        return "ILLEGAL_TRANSITION"
+    if db.scalar(select(Dispute.id).where(Dispute.order_id == order.id).limit(1)) is not None:
+        return "DISPUTE_EXISTS"
+    if order.status == "completed":
+        until = dispute_until(db, order)
+        if until is None or now >= until:
+            return "DISPUTE_WINDOW_CLOSED"
+    return None
+
+
+def raise_dispute(db: Session, user: User, order_id: int, reason: str) -> Order:
+    """The buyer or the provider (a suspended provider too: it is about existing work). The
+    order goes on hold (disputed) until the admin decides; nothing expires meanwhile."""
+    now = _now()
+    order = lock_order(db, order_id)
+    provider_id, _ = provider_user_id(db, order)
+    if user.id == order.buyer_id:
+        actor = BUYER
+    elif user.id == provider_id:
+        actor = PROVIDER
+    else:
+        raise AppError("NOT_A_PARTY")
+    _expire_if_overdue(db, order, now)
+    blocker = _dispute_blocker(db, order, now)
+    if blocker == "DISPUTE_WINDOW_CLOSED":
+        raise AppError(blocker, details={"order_id": order.id, "closed_at": dispute_until(db, order).isoformat()})
+    if blocker is not None:
+        raise AppError(blocker, details={"order_id": order.id, "from": order.status, "action": "dispute"})
+    reason = _clean(reason)
+    if not reason:
+        raise AppError("REASON_REQUIRED", details={"action": "dispute"})
+    db.add(Dispute(order_id=order.id, raised_by=user.id, reason=reason))
+    move(db, order, "disputed", actor, user.id, note=reason, now=now)
+    db.commit()
+    return order
+
+
+def resolve_order_dispute(db: Session, admin: User, dispute: Dispute, outcome: str, note: str,
+                          restore_stock: bool, now: datetime) -> Order:
+    """disputed -> completed, cancelled or settled (C32). Stock goes back only for cancelled
+    with restore_stock. The caller holds the dispute lock, logs the action and commits."""
+    order = lock_order(db, dispute.order_id)
+    if order.status != "disputed":
+        raise AppError("ILLEGAL_TRANSITION", details={"from": order.status, "to": outcome, "actor": ADMIN})
+    move(db, order, outcome, ADMIN, admin.id, note=note, restore_stock=restore_stock and outcome == "cancelled",
+         now=now)
     return order
 
 

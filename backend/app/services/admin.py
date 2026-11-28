@@ -19,7 +19,7 @@ from app.core.errors import AppError
 from app.models import AdminLog, CraftsmanProfile, PortfolioItem, SellerProfile, SystemSetting, User
 from app.schemas.admin import AdminProfileOut, ApprovalItemOut, OwnerOut
 from app.schemas.common import PageParams, paginate
-from app.services import profiles
+from app.services import delivery, profiles
 from app.services.admin_log import log_admin_action
 from app.services.auth import revoke_all_tokens
 
@@ -210,6 +210,10 @@ def _check_value(current: Any, new: Any) -> None:
         raise AppError("SETTING_VALUE_INVALID", details={"expected": f"non-negative {expected}", "got": new})
 
 
+# Settings with structure beyond their JSON type get a deeper check.
+SETTING_VALIDATORS = {"transport_classes": delivery.validate_transport_classes}
+
+
 def get_setting_row(db: Session, key: str) -> SystemSetting:
     row = db.get(SystemSetting, key)
     if row is None:
@@ -222,6 +226,8 @@ def update_setting(db: Session, admin: User, key: str, value: Any) -> SystemSett
     if row is None:
         raise AppError("SETTING_NOT_FOUND", details={"key": key})
     _check_value(row.value, value)
+    if key in SETTING_VALIDATORS:
+        SETTING_VALIDATORS[key](value)
     old = row.value
     row.value = value
     log_admin_action(db, admin, "setting.update", "system_setting", None, None,

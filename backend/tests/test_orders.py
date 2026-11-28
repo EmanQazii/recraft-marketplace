@@ -211,7 +211,12 @@ def test_listing_order_checks(client, db, admin, sellers):
               delivery_method="platform_arranged", ship_to={"location": NEAR, "address": " House 4,  Gulgasht "})
     assert r.status_code == 201, r.text
     o = r.json()["orders"][0]
-    assert o["delivery_fee"] == 0 and o["suggested_fee"] is None and o["is_arranged"] is False
+    # 5.3: the formula's estimate is suggested; the fee stays 0 until the admin sets it (C43).
+    # 1220 mm sheets are too long for a motorbike, so the class is the loader rickshaw.
+    assert o["delivery_fee"] == 0 and o["is_arranged"] is False and o["transport_class"] == "loader_rickshaw"
+    assert o["suggested_fee"] == int((400 + 35 * o["distance_km"]) / 10 + 0.5) * 10  # base + per km, to Rs 10
+    assert o["transport"] == {"status": "pending", "final_fee": None, "transporter_name": None,
+                              "transporter_phone": None}
     assert o["ship_to_address"] == "House 4, Gulgasht" and o["items"][0]["quantity"] == 2
     assert db.scalar(select(TransportArrangement.status).where(TransportArrangement.order_id == o["id"])) == "pending"
     assert stock(db, Listing, listing["id"]) == (1, "active")

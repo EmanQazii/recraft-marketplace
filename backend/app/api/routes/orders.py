@@ -3,7 +3,8 @@ limits (5.8), and the status flow (5.4 to 5.6, section 8).
 
 Provider (the seller, or the craftsman for product orders): confirm, reject, revise-fee,
 ready (pickup), out-for-delivery (delivery), complete (cash received), cancel.
-Buyer: accept-fee, decline-fee, cancel. Each answers the updated order. A move that the
+Buyer: accept-fee, decline-fee, cancel. Either party: dispute (5.10). Each answers the
+updated order. A move that the
 state machine does not allow is 409 ILLEGAL_TRANSITION; an order past its deadline is 409
 ORDER_EXPIRED (it expires there and then, and its stock is released).
 
@@ -20,6 +21,7 @@ from app.db.session import get_db
 from app.models import Order, User
 from app.schemas.common import Page, PageParams
 from app.schemas.orders import (
+    DisputeIn,
     OrderActionIn,
     OrderOut,
     OrderRole,
@@ -73,7 +75,8 @@ def _provider(db: Session, user: User, order_id: int, action: str, body: OrderAc
 @router.post("/{order_id}/confirm", response_model=OrderOut)
 def confirm(order_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """placed -> confirmed. Phone numbers are shared from here (D4). The order then expires
-    after order_expiry_confirmed_hours unless it moves on. Not while your profile is suspended."""
+    after order_expiry_confirmed_hours unless it moves on. Not while your profile is suspended.
+    Platform-arranged orders wait for the admin's fee first: 409 TRANSPORT_FEE_PENDING."""
     return _provider(db, user, order_id, "confirm")
 
 
@@ -104,7 +107,8 @@ def mark_ready(order_id: int, user: User = Depends(get_current_user), db: Sessio
 
 @router.post("/{order_id}/out-for-delivery", response_model=OrderOut)
 def out_for_delivery(order_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """confirmed -> out_for_delivery. Delivery orders only."""
+    """confirmed -> out_for_delivery. Delivery orders only. Platform-arranged orders need the
+    transport arranged by the admin first: 409 TRANSPORT_NOT_ARRANGED."""
     return _provider(db, user, order_id, "out_for_delivery")
 
 
@@ -142,3 +146,14 @@ def cancel(order_id: int, body: OrderActionIn | None = None, user: User = Depend
     if order is not None and order.buyer_id == user.id:
         return svc.order_out(db, user, flow.buyer_action(db, user, order_id, "cancel", reason=reason))
     return svc.order_out(db, user, flow.provider_action(db, user, order_id, "cancel", reason=reason))
+
+
+# ---------- disputes (5.10) ----------
+
+@router.post("/{order_id}/dispute", response_model=OrderOut)
+def dispute(order_id: int, body: DisputeIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """The buyer or the provider: ready or out_for_delivery -> disputed, or completed ->
+    disputed within dispute_window_days of completion (C32). The order is on hold until the
+    admin decides (completed, cancelled or settled). An order is disputed at most once: 409
+    DISPUTE_EXISTS. After the window: 409 DISPUTE_WINDOW_CLOSED."""
+    return svc.order_out(db, user, flow.raise_dispute(db, user, order_id, body.reason))

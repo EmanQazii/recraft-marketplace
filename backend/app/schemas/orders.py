@@ -116,6 +116,30 @@ class ContactOut(BaseModel):
     note: str | None
 
 
+class DisputeBriefOut(BaseModel):
+    """The order's dispute, if it has one (an order is disputed at most once, C32)."""
+
+    id: int
+    status: Literal["open", "resolved"]
+    raised_by: Literal["buyer", "provider"]
+    reason: str
+    outcome: Literal["completed", "cancelled", "settled"] | None
+    resolution_note: str | None
+    restore_stock: bool
+    created_at: datetime
+    resolved_at: datetime | None
+
+
+class OrderTransportOut(BaseModel):
+    """Platform-arranged orders only (5.11). The transporter's phone is shown once the
+    transport is arranged and the order is confirmed (D4)."""
+
+    status: Literal["pending", "arranged", "in_transit", "delivered", "cancelled"]
+    final_fee: int | None = Field(description="Set by the admin; null while the fee is pending")
+    transporter_name: str | None
+    transporter_phone: str | None
+
+
 class OrderOut(BaseModel):
     id: int
     group_id: int | None
@@ -131,6 +155,8 @@ class OrderOut(BaseModel):
     suggested_fee: int | None = Field(description="The estimate shown at placement; null when none was made")
     delivery_fee: int
     is_arranged: bool = Field(description="Platform-arranged transport is booked, not just estimated")
+    transport_class: str | None = Field(description="Vehicle class from the weight and length rules (O6)")
+    transport: OrderTransportOut | None = Field(description="Platform-arranged orders only")
     ship_to_location: Pin | None
     ship_to_address: str | None
     distance_km: float | None = Field(description="Straight-line, provider pin to ship-to pin (O4)")
@@ -143,6 +169,8 @@ class OrderOut(BaseModel):
     closed_at: datetime | None
     cancel_reason: str | None
     buyer_note: str | None
+    dispute_until: datetime | None = Field(description="Completed orders: the dispute window closes then (C32)")
+    dispute: DisputeBriefOut | None
     created_at: datetime
     updated_at: datetime
     items: list[OrderItemOut]
@@ -168,6 +196,37 @@ class ReviseFeeIn(BaseModel):
 
     fee: int = Field(ge=0, le=1_000_000, description="Whole rupees")
     reason: str | None = Field(default=None, max_length=500)
+
+
+class DisputeIn(BaseModel):
+    """What went wrong. Shown to the other party and the admin, and kept in the history."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    reason: str = Field(min_length=3, max_length=1000)
+
+
+class DeliveryOptionOut(BaseModel):
+    method: DeliveryMethod
+    available: bool
+    fee: int | None = Field(description="Whole rupees; null when it cannot be estimated (reason says why)")
+    reason: str
+    breakdown: dict[str, int] | None = Field(default=None, description="Platform arranged: how the fee adds up")
+
+
+class DeliveryEstimateOut(BaseModel):
+    """C26: delivery fees shown before ordering. Every figure is a straight-line estimate."""
+
+    listing_id: int | None
+    product_id: int | None
+    quantity: int
+    has_pin: bool = Field(description="False: ask the buyer to add a location pin")
+    distance_km: float | None
+    weight_kg: float | None
+    longest_mm: int | None
+    transport_class: str | None
+    options: list[DeliveryOptionOut]
+    note: str
 
 
 class PlacementOut(BaseModel):

@@ -4,6 +4,7 @@ from app.api.routes import (
     admin,
     auth,
     craftsmen,
+    delivery,
     listings,
     me,
     meta,
@@ -31,4 +32,5 @@ api_router.include_router(products.router)
 api_router.include_router(projects.router)
 api_router.include_router(plans.router)
 api_router.include_router(orders.router)
+api_router.include_router(delivery.router)
 api_router.include_router(admin.router)

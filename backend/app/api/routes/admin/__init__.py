@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends
 
 from app.api.guards import require_admin
 from app.api.routes.admin import (
+    disputes,
     listing_links,
     listings,
     logs,
@@ -17,10 +18,11 @@ from app.api.routes.admin import (
     profiles,
     settings,
     templates,
+    transport,
     users,
 )
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 for module in (profiles, portfolio, listings, products, listing_links, templates, price_baselines, users, logs,
-               settings):
+               settings, disputes, transport):
     router.include_router(module.router)

@@ -43,6 +43,7 @@ class Dispute(TimestampMixin, Base):
               postgresql_where=text("status = 'open' AND order_id IS NOT NULL")),
         Index("uq_disputes_open_job", "job_id", unique=True,
               postgresql_where=text("status = 'open' AND job_id IS NOT NULL")),
+        Index("ix_disputes_status_created", "status", "created_at"),  # admin queue (5.10)
     )
 
     id: Mapped[int] = pk()

@@ -231,7 +231,8 @@ def test_pickup_flow_to_completion(client, db, placed):
     assert out["status"] == "ready" and near(out["expires_at"], 48) and out["delivery_status"] == "confirmed"
     out = act(client, seller, o["id"], "complete").json()
     assert out["status"] == "completed" and out["delivery_status"] == "delivered"
-    assert out["completed_at"] and out["closed_at"] and out["expires_at"] is None and out["actions"] == []
+    assert out["completed_at"] and out["closed_at"] and out["expires_at"] is None
+    assert out["actions"] == ["dispute"] and out["dispute_until"]  # for dispute_window_days (C32)
     assert stock(db, Listing, listing["id"]) == (0, "sold_out")  # sold for good
     assert [h[1] for h in history(db, o["id"])] == ["placed", "confirmed", "ready", "completed"]
     assert code(act(client, buyer, o["id"], "cancel", reason="late")) == "ILLEGAL_TRANSITION"
@@ -243,7 +244,7 @@ def test_delivery_flow_and_failed_delivery(client, db, placed):
     assert code(act(client, seller, o["id"], "ready")) == "ILLEGAL_TRANSITION"  # delivery order
     out = act(client, seller, o["id"], "out-for-delivery").json()
     assert out["status"] == "out_for_delivery" and out["expires_at"] is None
-    assert out["actions"] == ["complete", "cancel"]
+    assert out["actions"] == ["complete", "cancel", "dispute"]
     r = act(client, buyer, o["id"], "cancel", reason="Changed my mind")
     assert r.status_code == 409 and code(r) == "ILLEGAL_TRANSITION"  # only the provider, once it is on the road
     assert code(act(client, seller, o["id"], "cancel")) == "REASON_REQUIRED"

@@ -4508,7 +4508,7 @@
           "orders"
         ],
         "summary": "Confirm",
-        "description": "placed -> confirmed. Phone numbers are shared from here (D4). The order then expires\nafter order_expiry_confirmed_hours unless it moves on. Not while your profile is suspended.",
+        "description": "placed -> confirmed. Phone numbers are shared from here (D4). The order then expires\nafter order_expiry_confirmed_hours unless it moves on. Not while your profile is suspended.\nPlatform-arranged orders wait for the admin's fee first: 409 TRANSPORT_FEE_PENDING.",
         "operationId": "confirm_api_v1_orders__order_id__confirm_post",
         "security": [
           {
@@ -4727,7 +4727,7 @@
           "orders"
         ],
         "summary": "Out For Delivery",
-        "description": "confirmed -> out_for_delivery. Delivery orders only.",
+        "description": "confirmed -> out_for_delivery. Delivery orders only. Platform-arranged orders need the\ntransport arranged by the admin first: 409 TRANSPORT_NOT_ARRANGED.",
         "operationId": "out_for_delivery_api_v1_orders__order_id__out_for_delivery_post",
         "security": [
           {
@@ -4978,6 +4978,185 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{order_id}/dispute": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Dispute",
+        "description": "The buyer or the provider: ready or out_for_delivery -> disputed, or completed ->\ndisputed within dispute_window_days of completion (C32). The order is on hold until the\nadmin decides (completed, cancelled or settled). An order is disputed at most once: 409\nDISPUTE_EXISTS. After the window: 409 DISPUTE_WINDOW_CLOSED.",
+        "operationId": "dispute_api_v1_orders__order_id__dispute_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/delivery/estimate": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Estimate",
+        "description": "Exactly one of listing_id or product_id. The ship-to pin is lat and lng, else your\nsaved pin. Each method comes with its fee or the reason it is not offered: pickup is free,\nseller delivery is the provider's base fee plus fee per km inside their radius, and\nplatform arranged is the transport formula (class by weight and length, plus loading and\nlong-distance surcharges). Without a pin has_pin is false and the page should ask for one.",
+        "operationId": "estimate_api_v1_delivery_estimate_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "listing_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Listing Id"
+            }
+          },
+          {
+            "name": "product_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Product Id"
+            }
+          },
+          {
+            "name": "quantity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 1,
+              "title": "Quantity"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryEstimateOut"
                 }
               }
             }
@@ -7541,6 +7720,428 @@
           }
         }
       }
+    },
+    "/api/v1/admin/disputes": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Dispute Queue",
+        "description": "open (default) is oldest first; resolved is the most recent decision first.",
+        "operationId": "dispute_queue_api_v1_admin_disputes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "open",
+                "resolved"
+              ],
+              "type": "string",
+              "default": "open",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "subject",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "order",
+                    "job"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subject"
+            }
+          },
+          {
+            "name": "order_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_DisputeOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/disputes/{dispute_id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Dispute Detail",
+        "description": "With the full order and its status history, the evidence for the decision.",
+        "operationId": "dispute_detail_api_v1_admin_disputes__dispute_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dispute_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dispute Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/disputes/{dispute_id}/resolve": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Resolve",
+        "description": "disputed -> completed, cancelled or settled, with a note for both parties. Stock goes\nback on sale only for cancelled with restore_stock. Logged. 409 DISPUTE_NOT_OPEN if it was\nalready resolved.",
+        "operationId": "resolve_api_v1_admin_disputes__dispute_id__resolve_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dispute_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dispute Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeResolveIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/transport": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Transport Queue",
+        "description": "Default: every open row (pending, arranged, in_transit), oldest first.",
+        "operationId": "transport_queue_api_v1_admin_transport_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "pending",
+                  "arranged",
+                  "in_transit",
+                  "delivered",
+                  "cancelled"
+                ],
+                "type": "string"
+              },
+              "title": "Status"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Buyer name, transporter name or drop-off address",
+              "title": "Q"
+            },
+            "description": "Buyer name, transporter name or drop-off address"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_TransportOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/transport/{order_id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Transport Detail",
+        "description": "With the formula re-run under today's settings, and the full order.",
+        "operationId": "transport_detail_api_v1_admin_transport__order_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransportDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Update Transport",
+        "description": "Record the arrangement and set the final fee (C43). A new fee moves a placed order to\nfee_revised; the buyer has fee_revision_hold_hours to accept or decline (T32). Logged.",
+        "operationId": "update_transport_api_v1_admin_transport__order_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransportUpdateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransportDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9228,6 +9829,167 @@
         "title": "CraftsmanPublic",
         "description": "GET /craftsmen/{id}. The workshop pin itself is never shown, only the distance."
       },
+      "DeliveryEstimateOut": {
+        "properties": {
+          "listing_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Id"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "has_pin": {
+            "type": "boolean",
+            "title": "Has Pin",
+            "description": "False: ask the buyer to add a location pin"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "longest_mm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longest Mm"
+          },
+          "transport_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport Class"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryOptionOut"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "listing_id",
+          "product_id",
+          "quantity",
+          "has_pin",
+          "distance_km",
+          "weight_kg",
+          "longest_mm",
+          "transport_class",
+          "options",
+          "note"
+        ],
+        "title": "DeliveryEstimateOut",
+        "description": "C26: delivery fees shown before ordering. Every figure is a straight-line estimate."
+      },
+      "DeliveryOptionOut": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "pickup",
+              "seller_delivery",
+              "platform_arranged"
+            ],
+            "title": "Method"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee",
+            "description": "Whole rupees; null when it cannot be estimated (reason says why)"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "breakdown": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breakdown",
+            "description": "Platform arranged: how the fee adds up"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "available",
+          "fee",
+          "reason"
+        ],
+        "title": "DeliveryOptionOut"
+      },
       "DeliveryOut": {
         "properties": {
           "seller_id": {
@@ -9437,6 +10199,503 @@
           "distance_note"
         ],
         "title": "DirectoryPage"
+      },
+      "DisputeBriefOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "resolved"
+            ],
+            "title": "Status"
+          },
+          "raised_by": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "provider"
+            ],
+            "title": "Raised By"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "completed",
+                  "cancelled",
+                  "settled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note"
+          },
+          "restore_stock": {
+            "type": "boolean",
+            "title": "Restore Stock"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "raised_by",
+          "reason",
+          "outcome",
+          "resolution_note",
+          "restore_stock",
+          "created_at",
+          "resolved_at"
+        ],
+        "title": "DisputeBriefOut",
+        "description": "The order's dispute, if it has one (an order is disputed at most once, C32)."
+      },
+      "DisputeDetailOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "subject": {
+            "type": "string",
+            "enum": [
+              "order",
+              "job"
+            ],
+            "title": "Subject"
+          },
+          "order_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Id"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "resolved"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "raised_by": {
+            "$ref": "#/components/schemas/PartyOut"
+          },
+          "other_party": {
+            "$ref": "#/components/schemas/PartyOut"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "completed",
+                  "cancelled",
+                  "settled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note"
+          },
+          "restore_stock": {
+            "type": "boolean",
+            "title": "Restore Stock"
+          },
+          "resolved_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "order": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DisputeOrderSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "order_detail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrderOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "subject",
+          "order_id",
+          "job_id",
+          "status",
+          "reason",
+          "raised_by",
+          "other_party",
+          "outcome",
+          "resolution_note",
+          "restore_stock",
+          "resolved_by",
+          "created_at",
+          "resolved_at",
+          "order",
+          "order_detail"
+        ],
+        "title": "DisputeDetailOut",
+        "description": "The order with its full status history, the evidence the admin decides from."
+      },
+      "DisputeIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "DisputeIn",
+        "description": "What went wrong. Shown to the other party and the admin, and kept in the history."
+      },
+      "DisputeOrderSummaryOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "order_type": {
+            "type": "string",
+            "title": "Order Type"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "delivery_method": {
+            "type": "string",
+            "title": "Delivery Method"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "provider_name": {
+            "type": "string",
+            "title": "Provider Name"
+          },
+          "buyer_name": {
+            "type": "string",
+            "title": "Buyer Name"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "order_type",
+          "status",
+          "delivery_method",
+          "total",
+          "provider_name",
+          "buyer_name",
+          "completed_at"
+        ],
+        "title": "DisputeOrderSummaryOut"
+      },
+      "DisputeOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "subject": {
+            "type": "string",
+            "enum": [
+              "order",
+              "job"
+            ],
+            "title": "Subject"
+          },
+          "order_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Id"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "resolved"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "raised_by": {
+            "$ref": "#/components/schemas/PartyOut"
+          },
+          "other_party": {
+            "$ref": "#/components/schemas/PartyOut"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "completed",
+                  "cancelled",
+                  "settled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note"
+          },
+          "restore_stock": {
+            "type": "boolean",
+            "title": "Restore Stock"
+          },
+          "resolved_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "order": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DisputeOrderSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "subject",
+          "order_id",
+          "job_id",
+          "status",
+          "reason",
+          "raised_by",
+          "other_party",
+          "outcome",
+          "resolution_note",
+          "restore_stock",
+          "resolved_by",
+          "created_at",
+          "resolved_at",
+          "order"
+        ],
+        "title": "DisputeOut"
+      },
+      "DisputeResolveIn": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "cancelled",
+              "settled"
+            ],
+            "title": "Outcome"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Note",
+            "description": "Shown to both parties and logged"
+          },
+          "restore_stock": {
+            "type": "boolean",
+            "title": "Restore Stock",
+            "description": "cancelled only",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "outcome",
+          "note"
+        ],
+        "title": "DisputeResolveIn",
+        "description": "completed: the work stands. cancelled: the order is called off; set restore_stock to put\nthe items back on sale. settled: the parties agreed something else, described in note.\nNo money moves through the platform (C7)."
       },
       "ErrorCodeOut": {
         "properties": {
@@ -11053,6 +12312,29 @@
             "title": "Is Arranged",
             "description": "Platform-arranged transport is booked, not just estimated"
           },
+          "transport_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport Class",
+            "description": "Vehicle class from the weight and length rules (O6)"
+          },
+          "transport": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrderTransportOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Platform-arranged orders only"
+          },
           "ship_to_location": {
             "anyOf": [
               {
@@ -11176,6 +12458,29 @@
             ],
             "title": "Buyer Note"
           },
+          "dispute_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispute Until",
+            "description": "Completed orders: the dispute window closes then (C32)"
+          },
+          "dispute": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DisputeBriefOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -11228,6 +12533,8 @@
           "suggested_fee",
           "delivery_fee",
           "is_arranged",
+          "transport_class",
+          "transport",
           "ship_to_location",
           "ship_to_address",
           "distance_km",
@@ -11240,6 +12547,8 @@
           "closed_at",
           "cancel_reason",
           "buyer_note",
+          "dispute_until",
+          "dispute",
           "created_at",
           "updated_at",
           "items",
@@ -11248,6 +12557,64 @@
           "actions"
         ],
         "title": "OrderOut"
+      },
+      "OrderTransportOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "arranged",
+              "in_transit",
+              "delivered",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "final_fee": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Fee",
+            "description": "Set by the admin; null while the fee is pending"
+          },
+          "transporter_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transporter Name"
+          },
+          "transporter_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transporter Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "final_fee",
+          "transporter_name",
+          "transporter_phone"
+        ],
+        "title": "OrderTransportOut",
+        "description": "Platform-arranged orders only (5.11). The transporter's phone is shown once the\ntransport is arranged and the order is confirmed (D4)."
       },
       "OwnerOut": {
         "properties": {
@@ -11506,6 +12873,38 @@
         ],
         "title": "Page[ApprovalItemOut]"
       },
+      "Page_DisputeOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DisputeOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows matching the filters, ignoring limit and offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[DisputeOut]"
+      },
       "Page_ListingOut_": {
         "properties": {
           "items": {
@@ -11666,6 +13065,38 @@
         ],
         "title": "Page[ProjectCard]"
       },
+      "Page_TransportOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TransportOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows matching the filters, ignoring limit and offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[TransportOut]"
+      },
       "ParameterOut": {
         "properties": {
           "key": {
@@ -11811,6 +13242,40 @@
           "default_width_mm"
         ],
         "title": "PartOut"
+      },
+      "PartyOut": {
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "provider",
+              "customer",
+              "craftsman"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "name",
+          "phone",
+          "role"
+        ],
+        "title": "PartyOut"
       },
       "Pin": {
         "properties": {
@@ -15722,6 +17187,586 @@
           "expires_in"
         ],
         "title": "TokenPair"
+      },
+      "TransportDetailOut": {
+        "properties": {
+          "order_id": {
+            "type": "integer",
+            "title": "Order Id"
+          },
+          "order_type": {
+            "type": "string",
+            "title": "Order Type"
+          },
+          "order_status": {
+            "type": "string",
+            "title": "Order Status"
+          },
+          "order_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Expires At"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "arranged",
+              "in_transit",
+              "delivered",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "is_arranged": {
+            "type": "boolean",
+            "title": "Is Arranged"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/TransportPartyOut"
+          },
+          "buyer": {
+            "$ref": "#/components/schemas/TransportPartyOut"
+          },
+          "pickup_location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The item's pin, else the provider's pin"
+          },
+          "dropoff_location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dropoff_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dropoff Address"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "transport_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport Class"
+          },
+          "suggested_fee": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Fee",
+            "description": "The formula estimate stored at placement (5.3)"
+          },
+          "delivery_fee": {
+            "type": "integer",
+            "title": "Delivery Fee",
+            "description": "The fee on the order now"
+          },
+          "final_fee": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Fee"
+          },
+          "transporter_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transporter Name"
+          },
+          "transporter_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transporter Phone"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "estimate_now": {
+            "$ref": "#/components/schemas/TransportEstimateOut",
+            "description": "The formula under today's settings"
+          },
+          "order": {
+            "$ref": "#/components/schemas/OrderOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "order_type",
+          "order_status",
+          "order_expires_at",
+          "status",
+          "is_arranged",
+          "provider",
+          "buyer",
+          "pickup_location",
+          "dropoff_location",
+          "dropoff_address",
+          "distance_km",
+          "weight_kg",
+          "transport_class",
+          "suggested_fee",
+          "delivery_fee",
+          "final_fee",
+          "transporter_name",
+          "transporter_phone",
+          "notes",
+          "created_at",
+          "updated_at",
+          "estimate_now",
+          "order"
+        ],
+        "title": "TransportDetailOut"
+      },
+      "TransportEstimateOut": {
+        "properties": {
+          "transport_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport Class"
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "breakdown": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Breakdown"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transport_class",
+          "fee",
+          "reason",
+          "breakdown"
+        ],
+        "title": "TransportEstimateOut"
+      },
+      "TransportOut": {
+        "properties": {
+          "order_id": {
+            "type": "integer",
+            "title": "Order Id"
+          },
+          "order_type": {
+            "type": "string",
+            "title": "Order Type"
+          },
+          "order_status": {
+            "type": "string",
+            "title": "Order Status"
+          },
+          "order_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Expires At"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "arranged",
+              "in_transit",
+              "delivered",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "is_arranged": {
+            "type": "boolean",
+            "title": "Is Arranged"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/TransportPartyOut"
+          },
+          "buyer": {
+            "$ref": "#/components/schemas/TransportPartyOut"
+          },
+          "pickup_location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The item's pin, else the provider's pin"
+          },
+          "dropoff_location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dropoff_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dropoff Address"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "transport_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport Class"
+          },
+          "suggested_fee": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Fee",
+            "description": "The formula estimate stored at placement (5.3)"
+          },
+          "delivery_fee": {
+            "type": "integer",
+            "title": "Delivery Fee",
+            "description": "The fee on the order now"
+          },
+          "final_fee": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Fee"
+          },
+          "transporter_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transporter Name"
+          },
+          "transporter_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transporter Phone"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "order_type",
+          "order_status",
+          "order_expires_at",
+          "status",
+          "is_arranged",
+          "provider",
+          "buyer",
+          "pickup_location",
+          "dropoff_location",
+          "dropoff_address",
+          "distance_km",
+          "weight_kg",
+          "transport_class",
+          "suggested_fee",
+          "delivery_fee",
+          "final_fee",
+          "transporter_name",
+          "transporter_phone",
+          "notes",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TransportOut"
+      },
+      "TransportPartyOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "phone"
+        ],
+        "title": "TransportPartyOut"
+      },
+      "TransportUpdateIn": {
+        "properties": {
+          "final_fee": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Fee"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "arranged",
+                  "in_transit",
+                  "delivered"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "transporter_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transporter Name"
+          },
+          "transporter_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transporter Phone"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Shown to the buyer with a new fee"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TransportUpdateIn",
+        "description": "Every field is optional; send what changed.\n\nfinal_fee: only while the order is placed. A fee different from the order's current fee\nmoves it to fee_revised and the buyer has fee_revision_hold_hours to accept (C43, O3).\nstatus: pending -> arranged (needs the transporter's name and phone, and a confirmed\norder) -> in_transit -> delivered. arranged can go back to pending while the order is\nstill confirmed. cancelled is set automatically when the order closes."
       },
       "UnitLayoutOut": {
         "properties": {
