@@ -7,7 +7,7 @@ from app.engine.formula import MAX_LENGTH, FormulaError, compile_formula
 P = {"W", "D", "H"}
 
 
-@pytest.mark.parametrize(("text", "params", "mm"), [
+VALID = [
     ("W", {"W": 800}, 800),
     ("W - 40", {"W": 800}, 760),
     ("(W - 2 * 18) / 2", {"W": 600}, 282),
@@ -17,7 +17,21 @@ P = {"W", "D", "H"}
     ("250", {}, 250),
     (300, {}, 300),
     ("H*0.5+ 12.5", {"H": 451}, 238),
-])
+    ("W - 2 * 18", {"W": 600}, 564),
+    ("(W - 40) / 2", {"W": 1000}, 480),
+    ("--W", {"W": 50}, 50),
+    ("+W - 0.4", {"W": 100}, 100),  # 99.6 rounds to 100
+    ("W * D / 1000", {"W": 800, "D": 250}, 200),
+    ("(H - 18) * 2 + (W - 36)", {"H": 400, "W": 500}, 1228),
+    ("3 * D + 10", {"D": 150}, 460),
+    ("W / 2 - (D - 100) / 4", {"W": 800, "D": 300}, 350),
+    ("1e3 - W", {"W": 400}, 600),
+    ("((W))", {"W": 77}, 77),
+    ("W - D - H", {"W": 1000, "D": 200, "H": 300}, 500),
+]
+
+
+@pytest.mark.parametrize(("text", "params", "mm"), VALID)
 def test_valid_formulas(text, params, mm):
     assert compile_formula(text, P).evaluate_mm(params) == mm
 
@@ -34,6 +48,21 @@ def test_names_are_collected():
 def test_rejected_formulas(text):
     with pytest.raises(FormulaError):
         compile_formula(text, P)
+
+
+@pytest.mark.parametrize("text", [
+    "import os", "W; import os", "W;", "W; D", "W\nimport os", "__import__('os').system('ls')",
+    "exec('1')", "eval('W')", "open('x')", "W.__class__", "().__class__.__bases__", "globals()", "W := 1",
+])
+def test_t11_import_and_semicolon_are_rejected_at_validation(text):
+    """T11: anything beyond one arithmetic expression is rejected before evaluation."""
+    with pytest.raises(FormulaError):
+        compile_formula(text, P)
+
+
+def test_twenty_valid_formulas():
+    """Exit check for 3.1: 20 valid formulas evaluate correctly (the parametrised cases above)."""
+    assert len(VALID) >= 20
 
 
 def test_length_limit_is_120():

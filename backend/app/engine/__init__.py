@@ -1,2 +1,5 @@
-"""Plan engine (section 7). Phase 7 adds the formula parser the template validator needs;
-the fitting, pricing and ranking stages arrive in phases 8 to 10."""
+"""Plan engine (section 7). Pure functions over plain data, no database access.
+
+formula: E8 formula grammar. parts: parameter checks and part sizes (3.2). fit: the
+FitStrategy interface, RowPackerStrategy and TileGridStrategy (3.3). Candidate selection,
+plan search, pricing and ranking arrive in phases 9 and 10."""

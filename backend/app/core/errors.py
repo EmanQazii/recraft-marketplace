@@ -71,6 +71,8 @@ _CODES = [
     ErrorCode("LOCATION_REQUIRED", 422, "A location is needed: pass lat and lng, or save a pin in your preferences."),
     # Templates and price baseline (phase 7)
     ErrorCode("BASELINE_KEY_EXISTS", 409, "A price baseline item with this key already exists."),
+    # Plan engine (phase 8)
+    ErrorCode("INVALID_PARAMETERS", 422, "One or more project sizes are outside the allowed range or step."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings
