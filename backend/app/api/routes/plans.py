@@ -1,11 +1,13 @@
-"""Plan endpoints (tasks 4.4 and 4.8).
+"""Plan endpoints (tasks 4.4, 4.8 and 4.9).
 
 POST /plans/preview is stateless and writes nothing (E7); the client debounces sliders at
 300 ms. POST /plans stores one plan_run. Responses carry no savings figure while
 savings_verified is false (DB9).
 """
 
-from fastapi import APIRouter, Depends, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_optional_user
@@ -13,7 +15,9 @@ from app.api.guards import require_buyer, require_party
 from app.db.session import get_db
 from app.models import User
 from app.schemas.plans import AnyPlanResult, DestinationIn, PlanRequest, SavedPlanOut
+from app.schemas.ranking import WhatCanIBuildPage, WhatCanIBuildParams
 from app.services import plans as svc
+from app.services.what_can_i_build import what_can_i_build
 
 router = APIRouter(prefix="/plans", tags=["plans"])
 
@@ -30,6 +34,17 @@ def preview_plan(body: PlanRequest, user: User | None = Depends(get_optional_use
 def save_plan(body: PlanRequest, user: User = Depends(require_buyer), db: Session = Depends(get_db)):
     """Compute and store the plan (one plan_runs row). Invalid sizes are refused with 422."""
     return svc.save(db, user, body)
+
+
+@router.get("/what-can-i-build", response_model=WhatCanIBuildPage)
+def plans_what_can_i_build(p: Annotated[WhatCanIBuildParams, Query()], user: User = Depends(require_buyer),
+                           db: Session = Depends(get_db)):
+    """Published projects you can build from active listings near your pin (section 7.5):
+    lat and lng, else your approved workshop pin, else your saved pin. Each is planned at its
+    default sizes, quantity 1, never using your own listings (C17); only feasible and possible
+    with extras results are kept, ranked with E11. An approved craftsman with a labour rate on a
+    project also gets a suggested selling price (an estimate). Declared before /{plan_id}."""
+    return what_can_i_build(db, user, p)
 
 
 @router.get("/{plan_id}", response_model=SavedPlanOut)

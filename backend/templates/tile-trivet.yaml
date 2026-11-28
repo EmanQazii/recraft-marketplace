@@ -1,0 +1,44 @@
+slug: tile-trivet
+name: Tile trivet
+category: tile-crafts
+skill: easy
+hours: 2
+tags: [trivet, tile, kitchen, gift]
+description: >
+  A square pot stand: one leftover tile set into a thin wooden frame, with felt pads so it
+  does not scratch the table.
+safety_note: >
+  Not yet reviewed by a professional. Build at your own risk. Wear eye protection and gloves
+  when cutting tiles. Let very hot pots cool a little before setting them down.
+parameters:
+  - {key: S, label: Tile size, min: 150, default: 200, max: 300, step: 50}
+parts:
+  - key: tile
+    name: Tile
+    material: tiles
+    allowed_types: [ceramic-tile, porcelain-tile, marble-tile]
+    thickness_mm: 8
+    length: S
+    width: S
+    min_condition: B
+  - key: frame
+    name: Frame strip
+    material: solid-wood
+    allowed_types: [pine, deodar]
+    thickness_mm: 18
+    length: S + 40
+    width: 30
+    quantity: 4
+    grain_along_length: true
+    min_condition: C
+steps:
+  - Cut the tile square with a tile cutter and smooth the edges.
+  - Cut the four frame strips with mitred corners.
+  - Glue the frame together around the tile and clamp it until dry.
+  - Bed the tile in tile adhesive inside the frame.
+  - Sand the frame, oil it and add felt pads underneath.
+extras:
+  - {name: Tile adhesive, baseline: tile-adhesive-kg, quantity: 0.25}
+  - {name: Wood glue, baseline: wood-glue, quantity: 1}
+  - {name: Sandpaper, baseline: sandpaper-pack, quantity: 1}
+  - {name: Felt pads, baseline: felt-pads-pack, quantity: 1}

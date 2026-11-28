@@ -1,0 +1,42 @@
+slug: key-holder
+name: Wall key holder with shelf
+category: frames
+skill: easy
+hours: 2
+tags: [key holder, wall, entrance, organiser, beginner]
+description: >
+  A wall board with a row of hooks for keys and a narrow shelf on top for post and phones.
+  A good first project for a short piece of solid wood.
+parameters:
+  - {key: L, label: Length, min: 250, default: 350, max: 600, step: 50}
+parts:
+  - key: back
+    name: Back board
+    material: solid-wood
+    allowed_types: [pine, deodar, sheesham]
+    thickness_mm: 18
+    length: L
+    width: 100
+    grain_along_length: true
+    min_condition: B
+  - key: shelf
+    name: Top shelf
+    material: solid-wood
+    allowed_types: [pine, deodar, sheesham]
+    thickness_mm: 18
+    length: L
+    width: 70
+    grain_along_length: true
+    min_condition: C
+steps:
+  - Cut the back board and the shelf.
+  - Glue and screw the shelf along the top edge of the back board.
+  - Mark the hook positions evenly along the board and drill pilot holes.
+  - Sand, finish and screw in the hooks.
+  - Fix it to the wall with wall plugs and screws.
+extras:
+  - {name: Key hooks, quantity: 5, notes: Small brass cup hooks}
+  - {name: Wall plugs and screws, baseline: wall-plugs-pack, quantity: 1}
+  - {name: Wood glue, baseline: wood-glue, quantity: 1}
+  - {name: Sandpaper, baseline: sandpaper-pack, quantity: 1}
+  - {name: Wood oil or varnish, baseline: wood-finish, quantity: 1}

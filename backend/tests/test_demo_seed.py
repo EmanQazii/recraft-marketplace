@@ -58,6 +58,7 @@ def test_seed_counts_labels_and_repeat(client, db, loaded_templates, cleanup):
     counts = _counts(db)
     assert {k: counts[k] for k in expected} == expected and counts["skills"] >= 12
     assert report.labour_rates > 0 and report.images == 122
+    assert report.links > 0  # can-become links are built, so What can I build? has templates to try
 
     # Labelled as seeded
     names = db.scalars(select(SellerProfile.business_name).join(User, User.id == SellerProfile.user_id)

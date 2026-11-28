@@ -1,0 +1,65 @@
+slug: low-stool
+name: Low step stool
+category: seating
+skill: medium
+hours: 4
+tags: [stool, seating, solid wood, kitchen]
+description: >
+  A sturdy low stool for sitting or reaching a shelf. A sheet-board seat on four solid-wood
+  legs braced by stretchers.
+parameters:
+  - {key: W, label: Seat width, min: 300, default: 350, max: 450, step: 50}
+  - {key: D, label: Seat depth, min: 250, default: 300, max: 350, step: 50}
+  - {key: H, label: Height, min: 250, default: 300, max: 450, step: 25}
+parts:
+  - key: seat
+    name: Seat
+    material: sheet-boards
+    allowed_types: [plywood, blockboard]
+    thickness_mm: 18
+    length: W
+    width: D
+    grain_along_length: true
+    min_condition: B
+  - key: leg
+    name: Leg
+    material: solid-wood
+    allowed_types: [kikar, sheesham, deodar]
+    thickness_mm: 25
+    length: H - 18
+    width: 50
+    quantity: 4
+    grain_along_length: true
+    min_condition: B
+  - key: stretcher_long
+    name: Long stretcher
+    material: solid-wood
+    allowed_types: [kikar, sheesham, deodar, pine]
+    thickness_mm: 25
+    length: W - 100
+    width: 60
+    quantity: 2
+    grain_along_length: true
+    min_condition: C
+  - key: stretcher_short
+    name: Short stretcher
+    material: solid-wood
+    allowed_types: [kikar, sheesham, deodar, pine]
+    thickness_mm: 25
+    length: D - 100
+    width: 60
+    quantity: 2
+    grain_along_length: true
+    min_condition: C
+steps:
+  - Cut the seat, legs and stretchers.
+  - Join the stretchers to the legs with glue and screws, about 80 mm above the floor.
+  - Check the frame is square and stands flat; trim a leg if it rocks.
+  - Screw the seat on from below, set in 10 mm from each edge.
+  - Round the seat edges with sandpaper and finish.
+extras:
+  - {name: Wood glue, baseline: wood-glue, quantity: 1}
+  - {name: Wood screws, baseline: screws-pack, quantity: 1}
+  - {name: Sandpaper, baseline: sandpaper-pack, quantity: 1}
+  - {name: Wood oil or varnish, baseline: wood-finish, quantity: 1}
+  - {name: Felt pads, baseline: felt-pads-pack, quantity: 1}

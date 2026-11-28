@@ -49,6 +49,7 @@ from app.models import (
     User,
 )
 from app.services.images import add_image, discard_files
+from app.services.listing_links import refresh_links
 
 DOMAIN = "seed.example.com"
 TAG = "[Seeded]"
@@ -125,6 +126,7 @@ class SeedReport:
     labour_rates: int = 0
     images: int = 0
     removed_users: int = 0
+    links: int = 0
     notes: list[str] = field(default_factory=list)
 
 
@@ -336,6 +338,7 @@ def seed(db: Session, images: bool = True) -> SeedReport:
     except Exception:
         db.rollback()
         raise
+    report.links = refresh_links(db)["links"]  # can-become links for the new listings (4.6)
     return report
 
 
@@ -359,7 +362,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Removed {r.removed_users} earlier seeded accounts.")
     print(f"Seeded {r.sellers} sellers, {r.craftsmen} craftsmen (one account is both), {r.listings} listings, "
           f"{r.products} products, {r.portfolio_items} portfolio items, {r.labour_rates} labour rates, "
-          f"{r.images} images.")
+          f"{r.images} images, {r.links} listing-project links.")
     for n in r.notes:
         print(n)
     print(f"Log in as seller1@{DOMAIN}, craftsman1@{DOMAIN} or dual@{DOMAIN}.")

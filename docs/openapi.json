@@ -2258,6 +2258,120 @@
         ]
       }
     },
+    "/api/v1/plans/what-can-i-build": {
+      "get": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Plans What Can I Build",
+        "description": "Published projects you can build from active listings near your pin (section 7.5):\nlat and lng, else your approved workshop pin, else your saved pin. Each is planned at its\ndefault sizes, quantity 1, never using your own listings (C17); only feasible and possible\nwith extras results are kept, ranked with E11. An approved craftsman with a labour rate on a\nproject also gets a suggested selling price (an estimate). Declared before /{plan_id}.",
+        "operationId": "plans_what_can_i_build_api_v1_plans_what_can_i_build_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Template category slugs",
+              "title": "Category"
+            },
+            "description": "Template category slugs"
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Overrides the workshop or saved pin; give lng too",
+              "title": "Lat"
+            },
+            "description": "Overrides the workshop or saved pin; give lng too"
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatCanIBuildPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/plans/{plan_id}": {
       "get": {
         "tags": [
@@ -4902,6 +5016,145 @@
           "file"
         ],
         "title": "Body_upload_image_api_v1_listings__listing_id__images_post"
+      },
+      "BuildableProject": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "category": {
+            "$ref": "#/components/schemas/TemplateCategoryOut"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard"
+            ],
+            "title": "Difficulty"
+          },
+          "est_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Est Hours"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "cover_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Image Url"
+          },
+          "cover_is_illustration": {
+            "type": "boolean",
+            "title": "Cover Is Illustration",
+            "description": "Show an 'illustration' label when true"
+          },
+          "part_count": {
+            "type": "integer",
+            "title": "Part Count"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "feasible",
+              "possible_with_extras",
+              "not_feasible"
+            ],
+            "title": "Verdict"
+          },
+          "over_budget": {
+            "type": "boolean",
+            "title": "Over Budget"
+          },
+          "total_cost": {
+            "type": "integer",
+            "title": "Total Cost",
+            "description": "Plan total at the default sizes, quantity 1; an estimate"
+          },
+          "seller_count": {
+            "type": "integer",
+            "title": "Seller Count"
+          },
+          "rank": {
+            "$ref": "#/components/schemas/RankScoreOut"
+          },
+          "rank_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rank Reasons"
+          },
+          "listing_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Listing Ids",
+            "description": "Nearby listings the plan uses"
+          },
+          "suggested_price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuggestedPriceOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for an approved craftsman with a labour rate on this template"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "category",
+          "difficulty",
+          "est_hours",
+          "tags",
+          "cover_image_url",
+          "cover_is_illustration",
+          "part_count",
+          "verdict",
+          "over_budget",
+          "total_cost",
+          "seller_count",
+          "rank",
+          "rank_reasons",
+          "listing_ids",
+          "suggested_price"
+        ],
+        "title": "BuildableProject"
       },
       "CapabilitiesOut": {
         "properties": {
@@ -9444,6 +9697,36 @@
         ],
         "title": "SourceOut"
       },
+      "SuggestedPriceOut": {
+        "properties": {
+          "labour_fee": {
+            "type": "integer",
+            "title": "Labour Fee"
+          },
+          "plan_total": {
+            "type": "integer",
+            "title": "Plan Total"
+          },
+          "price": {
+            "type": "integer",
+            "title": "Price",
+            "description": "plan_total + labour_fee"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "labour_fee",
+          "plan_total",
+          "price",
+          "note"
+        ],
+        "title": "SuggestedPriceOut",
+        "description": "For a craftsman with a labour rate on the template (C16, C39). Always an estimate."
+      },
       "TemplateCategoryOut": {
         "properties": {
           "id": {
@@ -9626,6 +9909,66 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WhatCanIBuildPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BuildableProject"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/DestinationOut"
+          },
+          "radius_km": {
+            "type": "number",
+            "title": "Radius Km",
+            "description": "what_can_i_build_radius_km from system settings"
+          },
+          "nearby_listings": {
+            "type": "integer",
+            "title": "Nearby Listings",
+            "description": "Active listings within the radius, not your own"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "description": "Why the list is empty or short, for example no location pin (D6)"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/RankWeightsOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset",
+          "destination",
+          "radius_km",
+          "nearby_listings",
+          "reasons",
+          "weights"
+        ],
+        "title": "WhatCanIBuildPage"
       },
       "app__schemas__plans__ExtraOut": {
         "properties": {
