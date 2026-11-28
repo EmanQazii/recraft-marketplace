@@ -1,0 +1,52 @@
+slug: plant-stand
+name: Square plant stand
+category: plant-stands
+skill: easy
+hours: 3
+tags: [plant, stand, solid wood, indoor]
+description: >
+  A square top on four solid-wood legs with stretchers near the floor. Takes a pot up to the
+  size of the top.
+parameters:
+  - {key: H, label: Height, min: 300, default: 450, max: 700, step: 50}
+  - {key: S, label: Top size, min: 250, default: 300, max: 400, step: 25}
+parts:
+  - key: top
+    name: Top
+    material: sheet-boards
+    allowed_types: [plywood, blockboard]
+    thickness_mm: 18
+    length: S
+    width: S
+    min_condition: B
+  - key: leg
+    name: Leg
+    material: solid-wood
+    allowed_types: [kikar, sheesham, deodar, pine]
+    thickness_mm: 25
+    length: H - 18
+    width: 40
+    quantity: 4
+    grain_along_length: true
+    min_condition: B
+  - key: stretcher
+    name: Stretcher
+    material: solid-wood
+    allowed_types: [kikar, sheesham, deodar, pine]
+    thickness_mm: 25
+    length: S - 80
+    width: 40
+    quantity: 4
+    grain_along_length: true
+    min_condition: C
+steps:
+  - Cut the top, the four legs and the four stretchers.
+  - Glue and screw the stretchers between the legs, 80 mm above the floor, to make a square frame.
+  - Check the frame is square by measuring both diagonals.
+  - Glue and screw the top onto the legs from above, then fill the screw holes.
+  - Sand and finish. Use a saucer under the pot so water does not reach the wood.
+extras:
+  - {name: Wood glue, baseline: wood-glue, quantity: 1}
+  - {name: Wood screws, baseline: screws-pack, quantity: 1}
+  - {name: Sandpaper, baseline: sandpaper-pack, quantity: 1}
+  - {name: Wood oil or varnish, baseline: wood-finish, quantity: 1}

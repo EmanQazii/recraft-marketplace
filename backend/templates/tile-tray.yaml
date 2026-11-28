@@ -1,0 +1,64 @@
+slug: tile-tray
+name: Tile-top tray
+category: tile-crafts
+skill: medium
+hours: 4
+tags: [tray, tile, kitchen, gift]
+description: >
+  Six square tiles set in two rows of three on a plywood base, with a low wooden rim. The
+  tile size sets the tray size.
+safety_note: >
+  Not yet reviewed by a professional. Build at your own risk. Wear eye protection and gloves
+  when cutting tiles.
+parameters:
+  - {key: T, label: Tile size, min: 100, default: 150, max: 150, step: 10}
+parts:
+  - key: base
+    name: Base
+    material: sheet-boards
+    allowed_types: [plywood]
+    thickness_mm: 12
+    length: 3 * T + 10
+    width: 2 * T + 10
+    min_condition: B
+  - key: tile
+    name: Top tile
+    material: tiles
+    allowed_types: [ceramic-tile, porcelain-tile]
+    thickness_mm: 8
+    length: T
+    width: T
+    quantity: 6
+    min_condition: B
+  - key: rim_long
+    name: Long rim
+    material: solid-wood
+    allowed_types: [pine, deodar]
+    thickness_mm: 18
+    length: 3 * T + 46
+    width: 40
+    quantity: 2
+    grain_along_length: true
+    min_condition: B
+  - key: rim_short
+    name: Short rim
+    material: solid-wood
+    allowed_types: [pine, deodar]
+    thickness_mm: 18
+    length: 2 * T + 10
+    width: 40
+    quantity: 2
+    grain_along_length: true
+    min_condition: B
+steps:
+  - Cut the base, the rim pieces and six square tiles.
+  - Glue and screw the rim around the base so its top stands about 15 mm above the base.
+  - Lay the tiles dry first, then set them in adhesive with even 2 mm gaps.
+  - Grout the gaps the next day and wipe the tiles clean.
+  - Finish the wooden rim and add felt pads underneath.
+extras:
+  - {name: Tile adhesive, baseline: tile-adhesive-kg, quantity: 1}
+  - {name: Tile grout, baseline: grout-kg, quantity: 0.5}
+  - {name: Wood glue, baseline: wood-glue, quantity: 1}
+  - {name: Wood screws, baseline: screws-pack, quantity: 1}
+  - {name: Felt pads, baseline: felt-pads-pack, quantity: 1}

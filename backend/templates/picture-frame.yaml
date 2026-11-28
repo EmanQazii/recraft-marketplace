@@ -1,0 +1,51 @@
+slug: picture-frame
+name: Picture frame
+category: frames
+skill: easy
+hours: 2
+tags: [frame, wall, decor, gift]
+description: >
+  A flat butt-jointed frame with a hardboard back. Sized from the picture you want to show.
+parameters:
+  - {key: PW, label: Picture width, min: 150, default: 300, max: 500, step: 10}
+  - {key: PH, label: Picture height, min: 150, default: 400, max: 600, step: 10}
+  - {key: B, label: Border width, min: 30, default: 50, max: 80, step: 5}
+parts:
+  - key: rail
+    name: Top and bottom rail
+    material: solid-wood
+    allowed_types: [pine, deodar, sheesham]
+    thickness_mm: 18
+    length: PW + 2 * B
+    width: B
+    quantity: 2
+    grain_along_length: true
+    min_condition: B
+  - key: stile
+    name: Side stile
+    material: solid-wood
+    allowed_types: [pine, deodar, sheesham]
+    thickness_mm: 18
+    length: PH
+    width: B
+    quantity: 2
+    grain_along_length: true
+    min_condition: B
+  - key: back
+    name: Backing board
+    material: sheet-boards
+    allowed_types: [hardboard, mdf, plywood]
+    thickness_mm: 3
+    length: PH + 10
+    width: PW + 10
+    min_condition: C
+steps:
+  - Cut the rails and stiles. The rails run across the full width, over the ends of the stiles.
+  - Glue and clamp the frame flat, then check both diagonals are equal.
+  - Cut the backing board and fix it behind the opening with small pins.
+  - Sand and finish the frame.
+  - Fit the hanger to the back, centred on the top rail.
+extras:
+  - {name: Wood glue, baseline: wood-glue, quantity: 1}
+  - {name: Picture hangers and nails, baseline: picture-hanger-pack, quantity: 1}
+  - {name: Sandpaper, baseline: sandpaper-pack, quantity: 1}

@@ -54,6 +54,8 @@ class Template(TimestampMixin, Base):
     steps: Mapped[list] = mapped_column(JSONB, server_default="[]", nullable=False)
     tags: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}", nullable=False)
     cover_image_url: Mapped[str | None] = mapped_column(String(255))
+    # AI or drawn illustration rather than a photo of a real build; labelled in the app (section 12)
+    cover_is_illustration: Mapped[bool] = mapped_column(Boolean, server_default="false", nullable=False)
     est_hours: Mapped[float | None] = mapped_column(Numeric(4, 1))
     safety_note: Mapped[str] = mapped_column(
         Text, server_default="Not yet reviewed by a professional. Build at your own risk.", nullable=False

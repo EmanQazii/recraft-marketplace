@@ -31,6 +31,7 @@ from app.services.settings import get_setting
 PUBLIC_STATUSES = ("active", "sold_out")
 _WORD = re.compile(r"\w+", re.UNICODE)
 _CFG = literal_column("'english'::regconfig")
+_SIMPLE = literal_column("'simple'::regconfig")  # unstemmed, for prefixes the stemmer rewrites
 
 
 def _escape_like(s: str) -> str:
@@ -49,12 +50,17 @@ def _prefix(words: list[str]):
 def _text_filter(words: list[str]):
     """Every word must match, as a prefix, in the listing text (GIN index) or in the material
     type name, so 'oak ply' finds an oak-coloured plywood listing. A stop word such as 'the'
-    becomes an empty query (numnode 0) and is skipped."""
+    becomes an empty English query (numnode 0) and is skipped.
+
+    Each word is tried stemmed and unstemmed: the English stemmer rewrites some prefixes
+    ('ply' becomes 'pli', which is not a prefix of 'plywood'), and the unstemmed form still
+    matches those."""
     conds = []
     for w in words:
-        wq = _prefix([w])
+        english = _prefix([w])
+        wq = english.op("||")(func.to_tsquery(_SIMPLE, f"{w}:*"))  # tsquery OR
         type_ids = select(MaterialType.id).where(func.to_tsvector(_CFG, MaterialType.name).op("@@")(wq))
-        conds.append(or_(func.numnode(wq) == 0, Listing.search_vector.op("@@")(wq),
+        conds.append(or_(func.numnode(english) == 0, Listing.search_vector.op("@@")(wq),
                          Listing.material_type_id.in_(type_ids)))
     return and_(*conds)
 

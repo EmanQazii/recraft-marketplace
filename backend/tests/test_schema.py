@@ -78,7 +78,9 @@ def test_task_2_1_settings_seeded(conn):
     assert rows["request_response_hours"] == 48
     assert rows["max_open_requests"] == 3
     assert rows["dispute_window_days"] == 3
-    assert rows["product_category_whitelist"] == []
+    # 0003 seeds an empty list; 0005 fills it with the template categories (C20).
+    assert rows["product_category_whitelist"] == ["shelves", "tables", "plant-stands", "trays", "frames", "storage",
+                                                  "tile-crafts", "seating"]
     assert rows["noshow_limit"] == 3  # P1.1 rows from 0001 still present
 
 

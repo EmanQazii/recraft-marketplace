@@ -1,0 +1,65 @@
+slug: small-table
+name: Small side table
+category: tables
+skill: medium
+hours: 5
+tags: [table, side table, solid wood, living room]
+description: >
+  A sheet-board top on a solid-wood leg and apron frame. Sized as a side table or a small
+  coffee table.
+parameters:
+  - {key: W, label: Width, min: 500, default: 600, max: 900, step: 50}
+  - {key: D, label: Depth, min: 400, default: 500, max: 700, step: 50}
+  - {key: H, label: Height, min: 400, default: 450, max: 550, step: 25}
+parts:
+  - key: top
+    name: Top
+    material: sheet-boards
+    allowed_types: [plywood, blockboard]
+    thickness_mm: 18
+    length: W
+    width: D
+    grain_along_length: true
+    min_condition: B
+  - key: leg
+    name: Leg
+    material: solid-wood
+    allowed_types: [kikar, sheesham, deodar]
+    thickness_mm: 25
+    length: H - 18
+    width: 50
+    quantity: 4
+    grain_along_length: true
+    min_condition: B
+  - key: apron_long
+    name: Long apron
+    material: solid-wood
+    allowed_types: [kikar, sheesham, deodar, pine]
+    thickness_mm: 25
+    length: W - 100
+    width: 80
+    quantity: 2
+    grain_along_length: true
+    min_condition: C
+  - key: apron_short
+    name: Short apron
+    material: solid-wood
+    allowed_types: [kikar, sheesham, deodar, pine]
+    thickness_mm: 25
+    length: D - 100
+    width: 80
+    quantity: 2
+    grain_along_length: true
+    min_condition: C
+steps:
+  - Cut the top, legs and aprons.
+  - Join the aprons to the legs with glue and screws, set 50 mm in from the top edges.
+  - Check the base is square and stands flat; trim a leg if it rocks.
+  - Fix the top from below through the aprons so no screws show on top.
+  - Sand, finish and add felt pads under the legs.
+extras:
+  - {name: Wood glue, baseline: wood-glue, quantity: 1}
+  - {name: Wood screws, baseline: screws-pack, quantity: 1}
+  - {name: Sandpaper, baseline: sandpaper-pack, quantity: 1}
+  - {name: Wood oil or varnish, baseline: wood-finish, quantity: 1}
+  - {name: Felt pads, baseline: felt-pads-pack, quantity: 1}

@@ -1,0 +1,42 @@
+slug: wall-shelf
+name: Floating wall shelf
+category: shelves
+skill: easy
+hours: 2
+tags: [shelf, wall, beginner, plywood]
+description: >
+  A single board shelf on a hidden wall batten. A good first build for a leftover strip of
+  plywood or blockboard.
+parameters:
+  - {key: W, label: Width, min: 400, default: 800, max: 1200, step: 50}
+  - {key: D, label: Depth, min: 150, default: 200, max: 300, step: 25}
+parts:
+  - key: board
+    name: Shelf board
+    material: sheet-boards
+    allowed_types: [plywood, blockboard]
+    thickness_mm: 18
+    length: W
+    width: D
+    grain_along_length: true
+    min_condition: B
+  - key: batten
+    name: Wall batten
+    material: sheet-boards
+    allowed_types: [plywood, blockboard]
+    thickness_mm: 18
+    length: W - 40
+    width: 60
+    min_condition: C
+steps:
+  - Cut the shelf board and the wall batten to size.
+  - Sand all faces and break the sharp edges.
+  - Apply oil or varnish and let it dry.
+  - Fix the batten to the wall with plugs and screws, checking it is level.
+  - Fit the brackets under the batten, rest the board on top and screw it down from below.
+extras:
+  - {name: Shelf brackets, baseline: shelf-brackets-pair, quantity: 1}
+  - {name: Wall plugs and screws, baseline: wall-plugs-pack, quantity: 1}
+  - {name: Wood screws, baseline: screws-pack, quantity: 1}
+  - {name: Sandpaper, baseline: sandpaper-pack, quantity: 1}
+  - {name: Wood oil or varnish, baseline: wood-finish, quantity: 1}

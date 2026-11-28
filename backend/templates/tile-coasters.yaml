@@ -1,0 +1,33 @@
+slug: tile-coasters
+name: Tile coasters, set of four
+category: tile-crafts
+skill: easy
+hours: 1
+tags: [coaster, tile, gift, beginner]
+description: >
+  Four square coasters cut from leftover tiles, with a cork base so they do not scratch the
+  table.
+safety_note: >
+  Not yet reviewed by a professional. Build at your own risk. Wear eye protection and gloves
+  when cutting tiles; cut edges are sharp until they are sanded.
+parameters:
+  - {key: S, label: Coaster size, min: 100, default: 100, max: 150, step: 10}
+parts:
+  - key: tile
+    name: Coaster tile
+    material: tiles
+    allowed_types: [ceramic-tile, porcelain-tile, marble-tile]
+    thickness_mm: 8
+    length: S
+    width: S
+    quantity: 4
+    min_condition: C
+steps:
+  - Mark and cut four squares with a tile cutter.
+  - Smooth the cut edges with wet sandpaper.
+  - Cut the cork sheet into four squares slightly smaller than the tiles.
+  - Glue the cork to the back of each tile and leave it under weight to dry.
+extras:
+  - {name: Cork backing sheet, baseline: cork-sheet, quantity: 1}
+  - {name: Tile adhesive, baseline: tile-adhesive-kg, quantity: 0.25}
+  - {name: Sandpaper, baseline: sandpaper-pack, quantity: 1, notes: Wet-and-dry grade for tiles}

@@ -127,6 +127,16 @@ def test_text_matches_title_description_and_material(client, db, live):
     assert search(client, q="!!! ???")["total"] == 0
 
 
+def test_prefix_that_the_stemmer_rewrites_still_matches(client, db, live):
+    """'ply' stems to 'pli' in English, which is not a prefix of 'plywood'."""
+    t = tag()
+    mdf = material_type_id(db, "mdf")
+    hit = live(title=f"{t} plywood edge", material_type_id=mdf)["id"]
+    live(title=f"{t} board", material_type_id=mdf)
+    assert ids(search(client, q=f"{t} ply")) == [hit]
+    assert hit in ids(search(client, q=f"{t} plyw"))
+
+
 def test_best_match_ranks_title_above_description(client, live):
     t = tag()
     in_desc = live(title="Sheet one", description=f"{t}")["id"]

@@ -72,3 +72,25 @@ def client():
 
     with TestClient(app, raise_server_exceptions=False) as c:
         yield c
+
+
+@pytest.fixture
+def loaded_templates(_database):
+    """The YAML templates in backend/templates/ (task 2.6). Function scoped because test_schema
+    rebuilds the database; reloading unchanged files is a quick no-op."""
+    from app.db.session import SessionLocal
+    from app.services.template_loader import load_templates
+
+    with SessionLocal() as session:
+        return load_templates(session)
+
+
+@pytest.fixture
+def engine_listings(_database):
+    """The fixed engine fixture (task 1.6): {listing key: id} for the nine dev listings.
+    Idempotent, so each use finds or recreates the same rows."""
+    from app.db.session import SessionLocal
+    from tests.engine_fixture import create_engine_listings
+
+    with SessionLocal() as session:
+        return create_engine_listings(session)

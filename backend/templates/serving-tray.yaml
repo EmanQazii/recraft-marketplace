@@ -1,0 +1,50 @@
+slug: serving-tray
+name: Serving tray
+category: trays
+skill: easy
+hours: 2
+tags: [tray, kitchen, gift, beginner]
+description: >
+  A thin sheet base with low solid-wood sides. Uses small offcuts of both materials.
+parameters:
+  - {key: L, label: Length, min: 300, default: 400, max: 500, step: 25}
+  - {key: W, label: Width, min: 200, default: 300, max: 350, step: 25}
+parts:
+  - key: base
+    name: Base
+    material: sheet-boards
+    allowed_types: [plywood, mdf]
+    thickness_mm: 6
+    length: L
+    width: W
+    min_condition: B
+  - key: side_long
+    name: Long side
+    material: solid-wood
+    allowed_types: [pine, deodar]
+    thickness_mm: 18
+    length: L
+    width: 50
+    quantity: 2
+    grain_along_length: true
+    min_condition: B
+  - key: side_short
+    name: Short side
+    material: solid-wood
+    allowed_types: [pine, deodar]
+    thickness_mm: 18
+    length: W - 36
+    width: 50
+    quantity: 2
+    grain_along_length: true
+    min_condition: B
+steps:
+  - Cut the base and the four sides.
+  - Glue the short sides between the long sides to make a rectangle, and clamp until dry.
+  - Glue and pin the base under the frame.
+  - Round the top edges of the sides and sand everything smooth.
+  - Finish with a food-safe oil if the tray will carry food directly.
+extras:
+  - {name: Wood glue, baseline: wood-glue, quantity: 1}
+  - {name: Sandpaper, baseline: sandpaper-pack, quantity: 1}
+  - {name: Wood oil, baseline: wood-finish, quantity: 1, notes: Use a food-safe oil}

@@ -33,7 +33,9 @@ jobs:
           cache-dependency-path: backend/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
+      - run: python -m scripts.validate_templates
       - run: alembic upgrade head
+      - run: python -m scripts.load_templates
       - run: pytest
 
   docker:

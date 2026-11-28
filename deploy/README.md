@@ -29,6 +29,15 @@ docker compose exec -it api python -m scripts.create_admin admin@example.com --c
     --full-name "ReCraft Admin" --phone 03001234567     # asks for the password
 ```
 
+Templates in `backend/templates/` load on every start. A reload keeps the publish status
+the admin set. To load demo data (8 sellers, 100 listings, 6 craftsmen, 10 products, all
+labelled as seeded), run the command below. A production run needs its own `SEED_PASSWORD`.
+Each run replaces the earlier seed data.
+
+```bash
+docker compose exec -e SEED_PASSWORD='choose-a-demo-password' api python -m scripts.seed_demo
+```
+
 ## HTTPS
 
 Set `SITE_ADDRESS=api.example.com` in `deploy/.env`, change `MEDIA_BASE_URL` to

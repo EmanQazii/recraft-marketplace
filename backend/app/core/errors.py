@@ -69,6 +69,8 @@ _CODES = [
     ErrorCode("SELLER_NOT_APPROVED", 409, "The seller profile is not approved, so this listing cannot go live."),
     # Search (phase 6)
     ErrorCode("LOCATION_REQUIRED", 422, "A location is needed: pass lat and lng, or save a pin in your preferences."),
+    # Templates and price baseline (phase 7)
+    ErrorCode("BASELINE_KEY_EXISTS", 409, "A price baseline item with this key already exists."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings

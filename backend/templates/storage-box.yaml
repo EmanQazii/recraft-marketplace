@@ -1,0 +1,51 @@
+slug: storage-box
+name: Open storage box
+category: storage
+skill: medium
+hours: 3
+tags: [box, storage, plywood, organiser]
+description: >
+  A simple open-top box with butt joints, for toys, shoes or tools. Built from 12 mm sheet
+  offcuts with a thin base.
+parameters:
+  - {key: L, label: Length, min: 300, default: 400, max: 600, step: 50}
+  - {key: W, label: Width, min: 200, default: 300, max: 400, step: 50}
+  - {key: H, label: Height, min: 150, default: 200, max: 350, step: 50}
+parts:
+  - key: side
+    name: Front and back
+    material: sheet-boards
+    allowed_types: [plywood]
+    thickness_mm: 12
+    length: L
+    width: H
+    quantity: 2
+    grain_along_length: true
+    min_condition: B
+  - key: end
+    name: End
+    material: sheet-boards
+    allowed_types: [plywood]
+    thickness_mm: 12
+    length: W - 24
+    width: H
+    quantity: 2
+    min_condition: B
+  - key: base
+    name: Base
+    material: sheet-boards
+    allowed_types: [plywood, mdf, hardboard]
+    thickness_mm: 6
+    length: L
+    width: W
+    min_condition: C
+steps:
+  - Cut the front, back, ends and base.
+  - Glue and screw the ends between the front and back.
+  - Check the box is square, then glue and pin the base underneath.
+  - Sand the top edges well and finish inside and out.
+extras:
+  - {name: Wood glue, baseline: wood-glue, quantity: 1}
+  - {name: Wood screws, baseline: screws-pack, quantity: 1}
+  - {name: Sandpaper, baseline: sandpaper-pack, quantity: 1}
+  - {name: Wood oil or varnish, baseline: wood-finish, quantity: 1}
