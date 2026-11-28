@@ -1,0 +1,96 @@
+"""Error code registry (P1.4).
+
+Every error code the API can return is listed in ERROR_CODES. Clients read this one
+file (or GET /api/v1/meta/error-codes) for the full list. Every error response has the shape:
+
+    {"error": {"code": "NOT_FOUND", "message": "...", "details": {...} | null}}
+
+Add new codes here when a phase introduces them; never raise a code that is not listed.
+"""
+
+from dataclasses import dataclass
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+
+@dataclass(frozen=True)
+class ErrorCode:
+    code: str
+    status: int
+    message: str
+
+
+_CODES = [
+    # Generic
+    ErrorCode("VALIDATION_ERROR", 422, "The request data is invalid."),
+    ErrorCode("BAD_REQUEST", 400, "The request could not be processed."),
+    ErrorCode("NOT_FOUND", 404, "The requested resource was not found."),
+    ErrorCode("METHOD_NOT_ALLOWED", 405, "This method is not allowed on this path."),
+    ErrorCode("CONFLICT", 409, "The request conflicts with the current state."),
+    ErrorCode("INTERNAL_ERROR", 500, "Something went wrong on the server."),
+    # Auth and access (used from the auth and capabilities phases)
+    ErrorCode("UNAUTHORIZED", 401, "Authentication is required."),
+    ErrorCode("INVALID_CREDENTIALS", 401, "Email or password is incorrect."),
+    ErrorCode("TOKEN_EXPIRED", 401, "The access token has expired."),
+    ErrorCode("FORBIDDEN", 403, "You do not have permission for this action."),
+    # State machines
+    ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
+    # System settings
+    ErrorCode("SETTING_NOT_FOUND", 404, "No system setting with this key exists."),
+]
+
+ERROR_CODES: dict[str, ErrorCode] = {c.code: c for c in _CODES}
+
+
+class AppError(Exception):
+    """Raise this from any endpoint or service. The code must be in ERROR_CODES."""
+
+    def __init__(self, code: str, message: str | None = None, details: dict[str, Any] | None = None):
+        if code not in ERROR_CODES:
+            raise ValueError(f"Unregistered error code: {code}")
+        self.code = ERROR_CODES[code]
+        self.message = message or self.code.message
+        self.details = details
+        super().__init__(self.message)
+
+
+def _body(code: str, message: str, details: Any = None) -> dict:
+    return {"error": {"code": code, "message": message, "details": details}}
+
+
+_HTTP_STATUS_TO_CODE = {
+    400: "BAD_REQUEST",
+    401: "UNAUTHORIZED",
+    403: "FORBIDDEN",
+    404: "NOT_FOUND",
+    405: "METHOD_NOT_ALLOWED",
+    409: "CONFLICT",
+}
+
+
+def register_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(AppError)
+    async def _app_error(_: Request, exc: AppError):
+        body = _body(exc.code.code, exc.message, exc.details)
+        return JSONResponse(status_code=exc.code.status, content=body)
+
+    @app.exception_handler(RequestValidationError)
+    async def _validation(_: Request, exc: RequestValidationError):
+        details = [{"loc": list(e["loc"]), "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
+        c = ERROR_CODES["VALIDATION_ERROR"]
+        return JSONResponse(status_code=c.status, content=_body(c.code, c.message, {"errors": details}))
+
+    @app.exception_handler(StarletteHTTPException)
+    async def _http(_: Request, exc: StarletteHTTPException):
+        code = _HTTP_STATUS_TO_CODE.get(exc.status_code, "INTERNAL_ERROR")
+        c = ERROR_CODES[code]
+        return JSONResponse(status_code=exc.status_code, content=_body(c.code, c.message))
+
+    @app.exception_handler(Exception)
+    async def _unhandled(_: Request, __: Exception):
+        c = ERROR_CODES["INTERNAL_ERROR"]
+        return JSONResponse(status_code=c.status, content=_body(c.code, c.message))
