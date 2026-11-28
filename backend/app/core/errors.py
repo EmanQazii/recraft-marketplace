@@ -75,6 +75,10 @@ _CODES = [
     ErrorCode("INVALID_PARAMETERS", 422, "One or more project sizes are outside the allowed range or step."),
     # Plan APIs (phase 10)
     ErrorCode("NO_WORKSHOP_PIN", 422, "This craftsman has no workshop pin, so delivery cannot be costed to it."),
+    # Craftsman layer (phase 12)
+    ErrorCode("PORTFOLIO_LIMIT_REACHED", 409, "You already have the most portfolio items allowed."),
+    ErrorCode("PORTFOLIO_INCOMPLETE", 422, "A portfolio item needs at least one photo before it can be approved."),
+    ErrorCode("UNKNOWN_TEMPLATE", 422, "One or more project slugs do not match a published project."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings

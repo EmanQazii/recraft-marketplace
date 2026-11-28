@@ -611,6 +611,801 @@
         ]
       }
     },
+    "/api/v1/craftsmen/me/portfolio": {
+      "get": {
+        "tags": [
+          "craftsmen"
+        ],
+        "summary": "My Portfolio",
+        "description": "Every item with its status, newest first. Rejected items show the reason.",
+        "operationId": "my_portfolio_api_v1_craftsmen_me_portfolio_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PortfolioItemOut"
+                  },
+                  "type": "array",
+                  "title": "Response My Portfolio Api V1 Craftsmen Me Portfolio Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "craftsmen"
+        ],
+        "summary": "Add Portfolio Item",
+        "description": "A new item is pending until an admin approves it; then it shows on the public profile.\nAdd at least one photo: profile approval needs an item with a photo (C2).",
+        "operationId": "add_portfolio_item_api_v1_craftsmen_me_portfolio_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortfolioItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioItemOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/craftsmen/me/portfolio/{item_id}": {
+      "put": {
+        "tags": [
+          "craftsmen"
+        ],
+        "summary": "Edit Portfolio Item",
+        "description": "Any edit sends the item back to review; this is also how a rejected item is resubmitted.",
+        "operationId": "edit_portfolio_item_api_v1_craftsmen_me_portfolio__item_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortfolioItemIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioItemOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "craftsmen"
+        ],
+        "summary": "Delete Portfolio Item",
+        "operationId": "delete_portfolio_item_api_v1_craftsmen_me_portfolio__item_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/craftsmen/me/portfolio/{item_id}/images": {
+      "post": {
+        "tags": [
+          "craftsmen"
+        ],
+        "summary": "Upload Portfolio Image",
+        "description": "Stored like listing photos (resized, metadata stripped). A new photo sends the item back to review.",
+        "operationId": "upload_portfolio_image_api_v1_craftsmen_me_portfolio__item_id__images_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_portfolio_image_api_v1_craftsmen_me_portfolio__item_id__images_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioItemOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/craftsmen/me/portfolio/{item_id}/images/{image_id}/primary": {
+      "post": {
+        "tags": [
+          "craftsmen"
+        ],
+        "summary": "Make Portfolio Primary",
+        "operationId": "make_portfolio_primary_api_v1_craftsmen_me_portfolio__item_id__images__image_id__primary_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "image_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Image Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioItemOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/craftsmen/me/portfolio/{item_id}/images/{image_id}": {
+      "delete": {
+        "tags": [
+          "craftsmen"
+        ],
+        "summary": "Delete Portfolio Image",
+        "description": "If it was the primary photo, the next one becomes primary. Removing the last photo of an\napproved item sends it back to review.",
+        "operationId": "delete_portfolio_image_api_v1_craftsmen_me_portfolio__item_id__images__image_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "image_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Image Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioItemOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/craftsmen/me/services": {
+      "get": {
+        "tags": [
+          "craftsmen"
+        ],
+        "summary": "My Services",
+        "operationId": "my_services_api_v1_craftsmen_me_services_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicesOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "craftsmen"
+        ],
+        "summary": "Set Services",
+        "description": "Replaces the whole list. Only workshop-built work is offered for now.",
+        "operationId": "set_services_api_v1_craftsmen_me_services_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServicesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicesOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/craftsmen/me/rates": {
+      "get": {
+        "tags": [
+          "craftsmen"
+        ],
+        "summary": "My Rates",
+        "description": "Your labour rate per published project; the quote form is prefilled from it (C15).",
+        "operationId": "my_rates_api_v1_craftsmen_me_rates_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatesOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "craftsmen"
+        ],
+        "summary": "Set Rates",
+        "description": "Replaces the whole list: one fixed fee per project at its default sizes (C15). Shown to\ncustomers as an estimate, and used for the suggested price in \"What can I build?\".",
+        "operationId": "set_rates_api_v1_craftsmen_me_rates_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatesOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/craftsmen": {
+      "get": {
+        "tags": [
+          "craftsmen"
+        ],
+        "summary": "Craftsman Directory",
+        "description": "Approved, unsuspended craftsmen. best_match ranks by skill match (the template's category,\nor the skill filter), then distance, then rating, then availability (C10). Distances are\nstraight-line estimates from lat and lng, or the signed-in user's pin.",
+        "operationId": "craftsman_directory_api_v1_craftsmen_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Words in the display name or bio",
+              "title": "Q"
+            },
+            "description": "Words in the display name or bio"
+          },
+          {
+            "name": "skill",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Template category slugs; matches any",
+              "title": "Skill"
+            },
+            "description": "Template category slugs; matches any"
+          },
+          {
+            "name": "template",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Rank for this project: its category is the skill to match, and each craftsman's labour rate for it is shown",
+              "title": "Template"
+            },
+            "description": "Rank for this project: its category is the skill to match, and each craftsman's labour rate for it is shown"
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Distance origin. Without lat/lng the signed-in user's pin is used",
+              "title": "Lat"
+            },
+            "description": "Distance origin. Without lat/lng the signed-in user's pin is used"
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
+            }
+          },
+          {
+            "name": "radius_km",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 500,
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Needs an origin",
+              "title": "Radius Km"
+            },
+            "description": "Needs an origin"
+          },
+          {
+            "name": "min_rating",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 5,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Rating"
+            }
+          },
+          {
+            "name": "available",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "true: only craftsmen taking work now",
+              "title": "Available"
+            },
+            "description": "true: only craftsmen taking work now"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "best_match",
+                "nearest",
+                "rating"
+              ],
+              "type": "string",
+              "description": "best_match: skill match, then distance, then rating, then availability (C10). nearest needs an origin",
+              "default": "best_match",
+              "title": "Sort"
+            },
+            "description": "best_match: skill match, then distance, then rating, then availability (C10). nearest needs an origin"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/craftsmen/{craftsman_id}": {
+      "get": {
+        "tags": [
+          "craftsmen"
+        ],
+        "summary": "Craftsman Profile",
+        "description": "Approved portfolio items, active services and labour rates (estimates). The workshop pin\nis not shown, only a distance when an origin is known.",
+        "operationId": "craftsman_profile_api_v1_craftsmen__craftsman_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "craftsman_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Craftsman Id"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CraftsmanPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/material-types": {
       "get": {
         "tags": [
@@ -2958,6 +3753,295 @@
         }
       }
     },
+    "/api/v1/admin/portfolio": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Portfolio Queue",
+        "description": "pending only (default) is oldest change first; otherwise newest change first.",
+        "operationId": "portfolio_queue_api_v1_admin_portfolio_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "pending",
+                  "approved",
+                  "rejected"
+                ],
+                "type": "string"
+              },
+              "description": "Repeat for several",
+              "default": [
+                "pending"
+              ],
+              "title": "Status"
+            },
+            "description": "Repeat for several"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Item title or craftsman name",
+              "title": "Q"
+            },
+            "description": "Item title or craftsman name"
+          },
+          {
+            "name": "craftsman_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Craftsman Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AdminPortfolioOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/portfolio/{item_id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Portfolio Detail",
+        "operationId": "portfolio_detail_api_v1_admin_portfolio__item_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPortfolioOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/portfolio/{item_id}/approve": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Approve",
+        "description": "pending -> approved. The item needs at least one photo.",
+        "operationId": "approve_api_v1_admin_portfolio__item_id__approve_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/NoteIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPortfolioOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/portfolio/{item_id}/reject": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Reject",
+        "description": "pending or approved -> rejected. The reason is shown to the craftsman, who can edit and resubmit.",
+        "operationId": "reject_api_v1_admin_portfolio__item_id__reject_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPortfolioOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/listings": {
       "get": {
         "tags": [
@@ -4505,6 +5589,22 @@
         ],
         "title": "AdminLogOut"
       },
+      "AdminPortfolioOut": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/PortfolioItemOut"
+          },
+          "craftsman": {
+            "$ref": "#/components/schemas/PortfolioCraftsmanBrief"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item",
+          "craftsman"
+        ],
+        "title": "AdminPortfolioOut"
+      },
       "AdminProfileOut": {
         "properties": {
           "kind": {
@@ -5017,6 +6117,33 @@
         ],
         "title": "Body_upload_image_api_v1_listings__listing_id__images_post"
       },
+      "Body_upload_portfolio_image_api_v1_craftsmen_me_portfolio__item_id__images_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "JPEG, PNG or WebP"
+          },
+          "is_primary": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Primary",
+            "description": "Empty: the first photo becomes primary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_portfolio_image_api_v1_craftsmen_me_portfolio__item_id__images_post"
+      },
       "BuildableProject": {
         "properties": {
           "id": {
@@ -5289,6 +6416,126 @@
           "per_unit"
         ],
         "title": "CostsOut"
+      },
+      "CraftsmanCard": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "years_experience": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years Experience"
+          },
+          "is_available": {
+            "type": "boolean",
+            "title": "Is Available"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateCategoryOut"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "rating_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Avg"
+          },
+          "rating_count": {
+            "type": "integer",
+            "title": "Rating Count"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km",
+            "description": "Straight-line estimate, when an origin is known (O4)"
+          },
+          "offers_delivery": {
+            "type": "boolean",
+            "title": "Offers Delivery"
+          },
+          "skill_match": {
+            "type": "integer",
+            "title": "Skill Match",
+            "description": "How many of the wanted skills (template category or skill filter) this craftsman has"
+          },
+          "labour_fee": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labour Fee",
+            "description": "Their rate for the template, if asked and set"
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Primary photo of their newest approved portfolio item"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "city",
+          "years_experience",
+          "is_available",
+          "skills",
+          "rating_avg",
+          "rating_count",
+          "distance_km",
+          "offers_delivery",
+          "skill_match",
+          "cover"
+        ],
+        "title": "CraftsmanCard"
       },
       "CraftsmanProfileIn": {
         "properties": {
@@ -5623,6 +6870,205 @@
         ],
         "title": "CraftsmanProfileOut"
       },
+      "CraftsmanPublic": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "years_experience": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years Experience"
+          },
+          "is_available": {
+            "type": "boolean",
+            "title": "Is Available"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateCategoryOut"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "rating_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Avg"
+          },
+          "rating_count": {
+            "type": "integer",
+            "title": "Rating Count"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km",
+            "description": "Straight-line estimate, when an origin is known (O4)"
+          },
+          "offers_delivery": {
+            "type": "boolean",
+            "title": "Offers Delivery"
+          },
+          "skill_match": {
+            "type": "integer",
+            "title": "Skill Match",
+            "description": "How many of the wanted skills (template category or skill filter) this craftsman has"
+          },
+          "labour_fee": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labour Fee",
+            "description": "Their rate for the template, if asked and set"
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Primary photo of their newest approved portfolio item"
+          },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          },
+          "delivery_radius_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Radius Km"
+          },
+          "delivery_base_fee": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Base Fee"
+          },
+          "delivery_fee_per_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Fee Per Km"
+          },
+          "member_since": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Member Since"
+          },
+          "portfolio": {
+            "items": {
+              "$ref": "#/components/schemas/PublicPortfolioItem"
+            },
+            "type": "array",
+            "title": "Portfolio"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceOfferOut"
+            },
+            "type": "array",
+            "title": "Services"
+          },
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/RateOut"
+            },
+            "type": "array",
+            "title": "Rates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "city",
+          "years_experience",
+          "is_available",
+          "skills",
+          "rating_avg",
+          "rating_count",
+          "distance_km",
+          "offers_delivery",
+          "skill_match",
+          "cover",
+          "bio",
+          "delivery_radius_km",
+          "delivery_base_fee",
+          "delivery_fee_per_km",
+          "member_since",
+          "portfolio",
+          "services",
+          "rates"
+        ],
+        "title": "CraftsmanPublic",
+        "description": "GET /craftsmen/{id}. The workshop pin itself is never shown, only the distance."
+      },
       "DeliveryOut": {
         "properties": {
           "seller_id": {
@@ -5756,6 +7202,82 @@
         ],
         "title": "DestinationOut",
         "description": "kind: request (pin in the request), saved_pin (the buyer's preferences pin),\ncraftsman_workshop (C14) or none (no estimate, D6)."
+      },
+      "DirectoryPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CraftsmanCard"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "query",
+                  "buyer_pin"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin",
+            "description": "Where distances are measured from, if anywhere"
+          },
+          "distance_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Note"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateCategoryOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The skill the ranking matched"
+          },
+          "rate_note": {
+            "type": "string",
+            "title": "Rate Note",
+            "default": "Estimate at the project's default sizes. The craftsman confirms the fee in a quote (C15)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset",
+          "origin",
+          "distance_note"
+        ],
+        "title": "DirectoryPage"
       },
       "ErrorCodeOut": {
         "properties": {
@@ -7149,6 +8671,38 @@
         ],
         "title": "Page[AdminLogOut]"
       },
+      "Page_AdminPortfolioOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminPortfolioOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows matching the filters, ignoring limit and offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[AdminPortfolioOut]"
+      },
       "Page_AdminTemplateOut_": {
         "properties": {
           "items": {
@@ -7925,6 +9479,176 @@
         ],
         "title": "PlanResultWithSavings",
         "description": "Only used once savings_verified is true (DB9)."
+      },
+      "PortfolioCraftsmanBrief": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "user_email": {
+            "type": "string",
+            "title": "User Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "status",
+          "user_id",
+          "user_email"
+        ],
+        "title": "PortfolioCraftsmanBrief"
+      },
+      "PortfolioItemIn": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id",
+            "description": "A template category (C10)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "PortfolioItemIn"
+      },
+      "PortfolioItemOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateCategoryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/ImageOut"
+            },
+            "type": "array",
+            "title": "Images"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "category",
+          "status",
+          "rejection_reason",
+          "reviewed_at",
+          "created_at",
+          "updated_at",
+          "images"
+        ],
+        "title": "PortfolioItemOut",
+        "description": "The owner's view: every status, with the rejection reason."
       },
       "PreferencesIn": {
         "properties": {
@@ -8839,6 +10563,55 @@
         ],
         "title": "ProjectForMe"
       },
+      "PublicPortfolioItem": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateCategoryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/ImageOut"
+            },
+            "type": "array",
+            "title": "Images"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "category",
+          "images"
+        ],
+        "title": "PublicPortfolioItem"
+      },
       "RankScoreOut": {
         "properties": {
           "score": {
@@ -8910,6 +10683,123 @@
           "distance"
         ],
         "title": "RankWeightsOut"
+      },
+      "RateIn": {
+        "properties": {
+          "template_slug": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Template Slug"
+          },
+          "labour_fee": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Labour Fee",
+            "description": "Rs, at the template's default sizes"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "template_slug",
+          "labour_fee"
+        ],
+        "title": "RateIn"
+      },
+      "RateOut": {
+        "properties": {
+          "template_id": {
+            "type": "integer",
+            "title": "Template Id"
+          },
+          "template_slug": {
+            "type": "string",
+            "title": "Template Slug"
+          },
+          "template_title": {
+            "type": "string",
+            "title": "Template Title"
+          },
+          "labour_fee": {
+            "type": "integer",
+            "title": "Labour Fee"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "description": "Rates are estimates until confirmed in a quote",
+            "default": "Estimate at the project's default sizes. The craftsman confirms the fee in a quote (C15)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_id",
+          "template_slug",
+          "template_title",
+          "labour_fee",
+          "notes"
+        ],
+        "title": "RateOut"
+      },
+      "RatesIn": {
+        "properties": {
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/RateIn"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Rates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rates"
+        ],
+        "title": "RatesIn",
+        "description": "The full list: it replaces what was there before. One rate per template (C15)."
+      },
+      "RatesOut": {
+        "properties": {
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/RateOut"
+            },
+            "type": "array",
+            "title": "Rates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rates"
+        ],
+        "title": "RatesOut"
       },
       "ReasonIn": {
         "properties": {
@@ -9479,6 +11369,170 @@
           "business_name"
         ],
         "title": "SellerProfileOut"
+      },
+      "ServiceOfferIn": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
+          "service_type": {
+            "type": "string",
+            "const": "workshop",
+            "title": "Service Type",
+            "description": "Only workshop-built work is offered for now",
+            "default": "workshop"
+          },
+          "base_price": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Price",
+            "description": "Starting price, Rs"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "ServiceOfferIn"
+      },
+      "ServiceOfferOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
+          "service_type": {
+            "type": "string",
+            "title": "Service Type"
+          },
+          "base_price": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Price"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "category_id",
+          "service_type",
+          "base_price",
+          "is_active"
+        ],
+        "title": "ServiceOfferOut"
+      },
+      "ServicesIn": {
+        "properties": {
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceOfferIn"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Services"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "services"
+        ],
+        "title": "ServicesIn",
+        "description": "The full list: it replaces what was there before."
+      },
+      "ServicesOut": {
+        "properties": {
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceOfferOut"
+            },
+            "type": "array",
+            "title": "Services"
+          }
+        },
+        "type": "object",
+        "required": [
+          "services"
+        ],
+        "title": "ServicesOut"
       },
       "SettingIn": {
         "properties": {

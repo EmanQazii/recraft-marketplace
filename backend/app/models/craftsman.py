@@ -1,6 +1,8 @@
 """Craftsman layer: portfolio, labour rates per template, service offers."""
 
-from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, String, Text
+from datetime import datetime
+
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, TimestampMixin, one_of, pk
@@ -8,10 +10,14 @@ from app.models.enums import MODERATION_STATUS, SERVICE_TYPES
 
 
 class PortfolioItem(TimestampMixin, Base):
-    """Approval needs at least one portfolio item with photos (C2). Admin moderates each item."""
+    """Approval needs at least one portfolio item with photos (C2). Admin moderates each item:
+    a new or edited item is pending, and only approved items are public (UC-04, UC-06)."""
 
     __tablename__ = "portfolio_items"
-    __table_args__ = (one_of("status", MODERATION_STATUS),)
+    __table_args__ = (
+        one_of("status", MODERATION_STATUS),
+        Index("ix_portfolio_items_status_updated", "status", "updated_at"),  # admin review queue
+    )
 
     id: Mapped[int] = pk()
     craftsman_id: Mapped[int] = mapped_column(
@@ -21,6 +27,9 @@ class PortfolioItem(TimestampMixin, Base):
     title: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(20), server_default="pending", nullable=False)
+    rejection_reason: Mapped[str | None] = mapped_column(Text)  # shown to the craftsman
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
 
 
 class CraftsmanTemplateRate(TimestampMixin, Base):
