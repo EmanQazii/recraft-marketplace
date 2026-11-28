@@ -1295,6 +1295,58 @@
         }
       }
     },
+    "/api/v1/listings/{listing_id}/projects": {
+      "get": {
+        "tags": [
+          "listings"
+        ],
+        "summary": "Listing Projects",
+        "description": "Published projects this listing can become (task 4.6): it may supply at least one part\nat the project's default sizes, and that piece fits on it.",
+        "operationId": "listing_projects_api_v1_listings__listing_id__projects_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "listing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Listing Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectCard"
+                  },
+                  "title": "Response Listing Projects Api V1 Listings  Listing Id  Projects Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/listings/{listing_id}/submit": {
       "post": {
         "tags": [
@@ -1947,6 +1999,120 @@
         }
       }
     },
+    "/api/v1/projects/for-me": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Projects For Me",
+        "description": "Published projects ranked for you (E11): verdict first (feasible, possible with extras,\nnot feasible), then a score from preference fit, availability and distance, with the\nweights from system settings. Each project is planned at its default sizes to your saved\npin (or lat and lng), never using your own listings.",
+        "operationId": "projects_for_me_api_v1_projects_for_me_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Template category slugs",
+              "title": "Category"
+            },
+            "description": "Template category slugs"
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Overrides the saved pin; give lng too",
+              "title": "Lat"
+            },
+            "description": "Overrides the saved pin; give lng too"
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForMePage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{slug}": {
       "get": {
         "tags": [
@@ -1973,6 +2139,222 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProjectDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/preview": {
+      "post": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Preview Plan",
+        "description": "Plan a template at the given sizes and quantity. Works without signing in; a signed-in\nbuyer's own listings are never used (C17) and their saved pin is the default destination.\nSizes outside the allowed range give verdict not_feasible with the problems listed.",
+        "operationId": "preview_plan_api_v1_plans_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlanResultWithSavings"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlanResult"
+                    }
+                  ],
+                  "title": "Response Preview Plan Api V1 Plans Preview Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/plans": {
+      "post": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Save Plan",
+        "description": "Compute and store the plan (one plan_runs row). Invalid sizes are refused with 422.",
+        "operationId": "save_plan_api_v1_plans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedPlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/plans/{plan_id}": {
+      "get": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Get Plan",
+        "description": "A saved plan as it was computed. Only its owner (or an admin) can open it.",
+        "operationId": "get_plan_api_v1_plans__plan_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedPlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{plan_id}/recost": {
+      "post": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Recost Plan",
+        "description": "Cost a saved plan again to another pin or a craftsman's workshop (C14), against\ncurrent stock and prices. Writes nothing; save again to keep the result.",
+        "operationId": "recost_plan_api_v1_plans__plan_id__recost_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DestinationIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlanResultWithSavings"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlanResult"
+                    }
+                  ],
+                  "title": "Response Recost Plan Api V1 Plans  Plan Id  Recost Post"
                 }
               }
             }
@@ -2819,6 +3201,33 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/admin/listing-links/refresh": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Refresh",
+        "description": "Rebuild every listing's links against every published template.",
+        "operationId": "refresh_api_v1_admin_listing_links_refresh_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v1/admin/templates": {
@@ -4123,7 +4532,7 @@
           },
           "extras": {
             "items": {
-              "$ref": "#/components/schemas/ExtraOut"
+              "$ref": "#/components/schemas/app__schemas__templates__ExtraOut"
             },
             "type": "array",
             "title": "Extras"
@@ -4590,6 +4999,44 @@
         ],
         "title": "ConvertOut"
       },
+      "CostsOut": {
+        "properties": {
+          "material": {
+            "type": "integer",
+            "title": "Material"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing"
+          },
+          "extras": {
+            "type": "integer",
+            "title": "Extras"
+          },
+          "delivery": {
+            "type": "integer",
+            "title": "Delivery"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "per_unit": {
+            "type": "integer",
+            "title": "Per Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "material",
+          "missing",
+          "extras",
+          "delivery",
+          "total",
+          "per_unit"
+        ],
+        "title": "CostsOut"
+      },
       "CraftsmanProfileIn": {
         "properties": {
           "offers_delivery": {
@@ -4923,6 +5370,140 @@
         ],
         "title": "CraftsmanProfileOut"
       },
+      "DeliveryOut": {
+        "properties": {
+          "seller_id": {
+            "type": "integer",
+            "title": "Seller Id"
+          },
+          "seller_name": {
+            "type": "string",
+            "title": "Seller Name"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "seller_delivery",
+              "pickup",
+              "not_estimated"
+            ],
+            "title": "Method"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "fee": {
+            "type": "integer",
+            "title": "Fee"
+          },
+          "is_estimate": {
+            "type": "boolean",
+            "title": "Is Estimate",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "seller_id",
+          "seller_name",
+          "method",
+          "distance_km",
+          "fee"
+        ],
+        "title": "DeliveryOut"
+      },
+      "DestinationIn": {
+        "properties": {
+          "destination": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ship-to pin; defaults to the buyer's saved pin"
+          },
+          "destination_craftsman_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Craftsman Id",
+            "description": "Cost delivery to this approved craftsman's workshop pin instead"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DestinationIn",
+        "description": "Where delivery is costed to (C14, task 4.8): a pin, or an approved craftsman's\nworkshop. Give at most one; with neither, the buyer's saved pin is used, and without that\nno delivery estimate is made (D6)."
+      },
+      "DestinationOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "request",
+              "saved_pin",
+              "craftsman_workshop",
+              "none"
+            ],
+            "title": "Kind"
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "craftsman_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Craftsman Id"
+          },
+          "craftsman_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Craftsman Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "DestinationOut",
+        "description": "kind: request (pin in the request), saved_pin (the buyer's preferences pin),\ncraftsman_workshop (C14) or none (no estimate, D6)."
+      },
       "ErrorCodeOut": {
         "properties": {
           "code": {
@@ -4945,66 +5526,6 @@
           "message"
         ],
         "title": "ErrorCodeOut"
-      },
-      "ExtraOut": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "quantity": {
-            "type": "number",
-            "title": "Quantity"
-          },
-          "notes": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Notes"
-          },
-          "unit": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Unit"
-          },
-          "est_unit_price": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Est Unit Price",
-            "description": "From the price baseline; bought elsewhere (E9)"
-          },
-          "price_is_estimate": {
-            "type": "boolean",
-            "title": "Price Is Estimate"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "quantity",
-          "notes",
-          "unit",
-          "est_unit_price",
-          "price_is_estimate"
-        ],
-        "title": "ExtraOut"
       },
       "FeatureOut": {
         "properties": {
@@ -5030,6 +5551,46 @@
           "allowed"
         ],
         "title": "FeatureOut"
+      },
+      "ForMePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectForMe"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/DestinationOut"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/RankWeightsOut",
+            "description": "From system_settings (E11)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset",
+          "destination",
+          "weights"
+        ],
+        "title": "ForMePage"
       },
       "HTTPValidationError": {
         "properties": {
@@ -5117,6 +5678,43 @@
         ],
         "title": "ImageOut",
         "description": "Shared by listings, products, portfolio items and job requests (DB4)."
+      },
+      "LayoutOut": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "usable_length_mm": {
+            "type": "integer",
+            "title": "Usable Length Mm"
+          },
+          "usable_width_mm": {
+            "type": "integer",
+            "title": "Usable Width Mm"
+          },
+          "utilisation": {
+            "type": "number",
+            "title": "Utilisation"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/UnitLayoutOut"
+            },
+            "type": "array",
+            "title": "Units"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strategy",
+          "usable_length_mm",
+          "usable_width_mm",
+          "utilisation",
+          "units"
+        ],
+        "title": "LayoutOut",
+        "description": "Row-by-row cutting layout for the explanation (7.2). x runs along the grain."
       },
       "ListingCard": {
         "properties": {
@@ -6125,6 +6723,63 @@
         ],
         "title": "MaterialTypeOut"
       },
+      "NewItemOut": {
+        "properties": {
+          "baseline_key": {
+            "type": "string",
+            "title": "Baseline Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "unit_price": {
+            "type": "integer",
+            "title": "Unit Price"
+          },
+          "units": {
+            "type": "integer",
+            "title": "Units"
+          },
+          "cost": {
+            "type": "integer",
+            "title": "Cost"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/PartCountOut"
+            },
+            "type": "array",
+            "title": "Parts"
+          },
+          "price_is_estimate": {
+            "type": "boolean",
+            "title": "Price Is Estimate"
+          },
+          "buy_elsewhere": {
+            "type": "boolean",
+            "title": "Buy Elsewhere",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "baseline_key",
+          "name",
+          "unit",
+          "unit_price",
+          "units",
+          "cost",
+          "parts",
+          "price_is_estimate"
+        ],
+        "title": "NewItemOut",
+        "description": "Parts no listing covers, priced new on whole standard units (E9). Bought elsewhere."
+      },
       "NoteIn": {
         "properties": {
           "note": {
@@ -6476,6 +7131,29 @@
         ],
         "title": "ParameterOut"
       },
+      "PartCountOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "pieces": {
+            "type": "integer",
+            "title": "Pieces"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "pieces"
+        ],
+        "title": "PartCountOut"
+      },
       "PartOut": {
         "properties": {
           "key": {
@@ -6577,6 +7255,423 @@
           "lng"
         ],
         "title": "Pin"
+      },
+      "PlacementOut": {
+        "properties": {
+          "part_key": {
+            "type": "string",
+            "title": "Part Key"
+          },
+          "x": {
+            "type": "integer",
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "title": "Y"
+          },
+          "length_mm": {
+            "type": "integer",
+            "title": "Length Mm"
+          },
+          "width_mm": {
+            "type": "integer",
+            "title": "Width Mm"
+          },
+          "rotated": {
+            "type": "boolean",
+            "title": "Rotated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_key",
+          "x",
+          "y",
+          "length_mm",
+          "width_mm",
+          "rotated"
+        ],
+        "title": "PlacementOut"
+      },
+      "PlanRequest": {
+        "properties": {
+          "destination": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ship-to pin; defaults to the buyer's saved pin"
+          },
+          "destination_craftsman_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Craftsman Id",
+            "description": "Cost delivery to this approved craftsman's workshop pin instead"
+          },
+          "template_slug": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Template Slug"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Params",
+            "description": "Missing keys use the template defaults"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "description": "Quantity multiplier (E6)",
+            "default": 1
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget",
+            "description": "Rupees; over budget is a flag, not a verdict"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "template_slug"
+        ],
+        "title": "PlanRequest"
+      },
+      "PlanResult": {
+        "properties": {
+          "template_slug": {
+            "type": "string",
+            "title": "Template Slug"
+          },
+          "template_title": {
+            "type": "string",
+            "title": "Template Title"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Params"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "feasible",
+              "possible_with_extras",
+              "not_feasible"
+            ],
+            "title": "Verdict"
+          },
+          "over_budget": {
+            "type": "boolean",
+            "title": "Over Budget"
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/DestinationOut",
+            "default": {
+              "kind": "none"
+            }
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "problems": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Problems",
+            "description": "Invalid parameters, if any"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOut"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/NewItemOut"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "extras": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__plans__ExtraOut"
+            },
+            "type": "array",
+            "title": "Extras"
+          },
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryOut"
+            },
+            "type": "array",
+            "title": "Deliveries"
+          },
+          "costs": {
+            "$ref": "#/components/schemas/CostsOut"
+          },
+          "seller_count": {
+            "type": "integer",
+            "title": "Seller Count"
+          },
+          "listing_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Listing Ids"
+          },
+          "three_seller_note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThreeSellerNoteOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plans_considered": {
+            "type": "integer",
+            "title": "Plans Considered"
+          },
+          "strategies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strategies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_slug",
+          "template_title",
+          "params",
+          "quantity",
+          "verdict",
+          "over_budget",
+          "budget",
+          "reasons",
+          "costs",
+          "seller_count",
+          "listing_ids",
+          "plans_considered",
+          "strategies"
+        ],
+        "title": "PlanResult"
+      },
+      "PlanResultWithSavings": {
+        "properties": {
+          "template_slug": {
+            "type": "string",
+            "title": "Template Slug"
+          },
+          "template_title": {
+            "type": "string",
+            "title": "Template Title"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Params"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "feasible",
+              "possible_with_extras",
+              "not_feasible"
+            ],
+            "title": "Verdict"
+          },
+          "over_budget": {
+            "type": "boolean",
+            "title": "Over Budget"
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/DestinationOut",
+            "default": {
+              "kind": "none"
+            }
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "problems": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Problems",
+            "description": "Invalid parameters, if any"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOut"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/NewItemOut"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "extras": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__plans__ExtraOut"
+            },
+            "type": "array",
+            "title": "Extras"
+          },
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryOut"
+            },
+            "type": "array",
+            "title": "Deliveries"
+          },
+          "costs": {
+            "$ref": "#/components/schemas/CostsOut"
+          },
+          "seller_count": {
+            "type": "integer",
+            "title": "Seller Count"
+          },
+          "listing_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Listing Ids"
+          },
+          "three_seller_note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThreeSellerNoteOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plans_considered": {
+            "type": "integer",
+            "title": "Plans Considered"
+          },
+          "strategies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strategies"
+          },
+          "savings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SavingsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_slug",
+          "template_title",
+          "params",
+          "quantity",
+          "verdict",
+          "over_budget",
+          "budget",
+          "reasons",
+          "costs",
+          "seller_count",
+          "listing_ids",
+          "plans_considered",
+          "strategies",
+          "savings"
+        ],
+        "title": "PlanResultWithSavings",
+        "description": "Only used once savings_verified is true (DB9)."
       },
       "PreferencesIn": {
         "properties": {
@@ -7333,7 +8428,7 @@
           },
           "extras": {
             "items": {
-              "$ref": "#/components/schemas/ExtraOut"
+              "$ref": "#/components/schemas/app__schemas__templates__ExtraOut"
             },
             "type": "array",
             "title": "Extras"
@@ -7373,6 +8468,196 @@
         ],
         "title": "ProjectDetail"
       },
+      "ProjectForMe": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "category": {
+            "$ref": "#/components/schemas/TemplateCategoryOut"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard"
+            ],
+            "title": "Difficulty"
+          },
+          "est_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Est Hours"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "cover_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Image Url"
+          },
+          "cover_is_illustration": {
+            "type": "boolean",
+            "title": "Cover Is Illustration",
+            "description": "Show an 'illustration' label when true"
+          },
+          "part_count": {
+            "type": "integer",
+            "title": "Part Count"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "feasible",
+              "possible_with_extras",
+              "not_feasible"
+            ],
+            "title": "Verdict"
+          },
+          "over_budget": {
+            "type": "boolean",
+            "title": "Over Budget"
+          },
+          "total_cost": {
+            "type": "integer",
+            "title": "Total Cost",
+            "description": "Plan total at the default sizes, quantity 1; an estimate"
+          },
+          "seller_count": {
+            "type": "integer",
+            "title": "Seller Count"
+          },
+          "rank": {
+            "$ref": "#/components/schemas/RankScoreOut"
+          },
+          "rank_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rank Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "category",
+          "difficulty",
+          "est_hours",
+          "tags",
+          "cover_image_url",
+          "cover_is_illustration",
+          "part_count",
+          "verdict",
+          "over_budget",
+          "total_cost",
+          "seller_count",
+          "rank",
+          "rank_reasons"
+        ],
+        "title": "ProjectForMe"
+      },
+      "RankScoreOut": {
+        "properties": {
+          "score": {
+            "type": "number",
+            "title": "Score",
+            "description": "0 to 100, within the verdict"
+          },
+          "preference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preference"
+          },
+          "availability": {
+            "type": "number",
+            "title": "Availability"
+          },
+          "distance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score",
+          "preference",
+          "availability",
+          "distance"
+        ],
+        "title": "RankScoreOut",
+        "description": "Each part is 0 to 1, or null when it could not be worked out (it then counts as 0)."
+      },
+      "RankWeightsOut": {
+        "properties": {
+          "savings": {
+            "type": "integer",
+            "title": "Savings"
+          },
+          "preference": {
+            "type": "integer",
+            "title": "Preference"
+          },
+          "availability": {
+            "type": "integer",
+            "title": "Availability"
+          },
+          "distance": {
+            "type": "integer",
+            "title": "Distance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "savings",
+          "preference",
+          "availability",
+          "distance"
+        ],
+        "title": "RankWeightsOut"
+      },
       "ReasonIn": {
         "properties": {
           "reason": {
@@ -7403,6 +8688,24 @@
           "refresh_token"
         ],
         "title": "RefreshIn"
+      },
+      "RefreshOut": {
+        "properties": {
+          "templates": {
+            "type": "integer",
+            "title": "Templates"
+          },
+          "links": {
+            "type": "integer",
+            "title": "Links"
+          }
+        },
+        "type": "object",
+        "required": [
+          "templates",
+          "links"
+        ],
+        "title": "RefreshOut"
       },
       "RegisterIn": {
         "properties": {
@@ -7437,6 +8740,87 @@
           "password"
         ],
         "title": "RegisterIn"
+      },
+      "RowOut": {
+        "properties": {
+          "y": {
+            "type": "integer",
+            "title": "Y"
+          },
+          "height_mm": {
+            "type": "integer",
+            "title": "Height Mm"
+          },
+          "placements": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementOut"
+            },
+            "type": "array",
+            "title": "Placements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "y",
+          "height_mm",
+          "placements"
+        ],
+        "title": "RowOut"
+      },
+      "SavedPlanOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanResultWithSavings"
+              },
+              {
+                "$ref": "#/components/schemas/PlanResult"
+              }
+            ],
+            "title": "Plan"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "plan"
+        ],
+        "title": "SavedPlanOut",
+        "description": "A saved plan_run (E7). plan is the result as computed when it was saved."
+      },
+      "SavingsOut": {
+        "properties": {
+          "new_equivalent_cost": {
+            "type": "integer",
+            "title": "New Equivalent Cost"
+          },
+          "savings_amount": {
+            "type": "integer",
+            "title": "Savings Amount"
+          },
+          "savings_pct": {
+            "type": "number",
+            "title": "Savings Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "new_equivalent_cost",
+          "savings_amount",
+          "savings_pct"
+        ],
+        "title": "SavingsOut"
       },
       "SellerBrief": {
         "properties": {
@@ -7975,6 +9359,91 @@
         "title": "SizeParseOut",
         "description": "Prefills the listing form; the seller still confirms every field (D2)."
       },
+      "SourceOut": {
+        "properties": {
+          "listing_id": {
+            "type": "integer",
+            "title": "Listing Id"
+          },
+          "seller_id": {
+            "type": "integer",
+            "title": "Seller Id"
+          },
+          "seller_name": {
+            "type": "string",
+            "title": "Seller Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "material_type": {
+            "type": "string",
+            "title": "Material Type"
+          },
+          "thickness_mm": {
+            "type": "integer",
+            "title": "Thickness Mm"
+          },
+          "length_mm": {
+            "type": "integer",
+            "title": "Length Mm"
+          },
+          "width_mm": {
+            "type": "integer",
+            "title": "Width Mm"
+          },
+          "grade": {
+            "type": "string",
+            "title": "Grade"
+          },
+          "unit_price": {
+            "type": "integer",
+            "title": "Unit Price"
+          },
+          "units": {
+            "type": "integer",
+            "title": "Units"
+          },
+          "units_available": {
+            "type": "integer",
+            "title": "Units Available"
+          },
+          "cost": {
+            "type": "integer",
+            "title": "Cost"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/PartCountOut"
+            },
+            "type": "array",
+            "title": "Parts"
+          },
+          "layout": {
+            "$ref": "#/components/schemas/LayoutOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "listing_id",
+          "seller_id",
+          "seller_name",
+          "title",
+          "material_type",
+          "thickness_mm",
+          "length_mm",
+          "width_mm",
+          "grade",
+          "unit_price",
+          "units",
+          "units_available",
+          "cost",
+          "parts",
+          "layout"
+        ],
+        "title": "SourceOut"
+      },
       "TemplateCategoryOut": {
         "properties": {
           "id": {
@@ -7998,6 +9467,41 @@
         ],
         "title": "TemplateCategoryOut",
         "description": "Project category; also the craftsman skill list (C10)."
+      },
+      "ThreeSellerNoteOut": {
+        "properties": {
+          "seller_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Seller Ids"
+          },
+          "seller_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Seller Names"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "saving": {
+            "type": "integer",
+            "title": "Saving"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seller_ids",
+          "seller_names",
+          "total",
+          "saving"
+        ],
+        "title": "ThreeSellerNoteOut",
+        "description": "A cheaper plan with 3 sellers exists (E2). Shown, never chosen."
       },
       "TokenPair": {
         "properties": {
@@ -8027,6 +9531,27 @@
           "expires_in"
         ],
         "title": "TokenPair"
+      },
+      "UnitLayoutOut": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "rows"
+        ],
+        "title": "UnitLayoutOut"
       },
       "UserOut": {
         "properties": {
@@ -8101,6 +9626,141 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "app__schemas__plans__ExtraOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "baseline_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Key"
+          },
+          "quantity": {
+            "type": "number",
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          },
+          "price_is_estimate": {
+            "type": "boolean",
+            "title": "Price Is Estimate"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "buy_elsewhere": {
+            "type": "boolean",
+            "title": "Buy Elsewhere",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "baseline_key",
+          "quantity",
+          "unit_price",
+          "cost",
+          "price_is_estimate"
+        ],
+        "title": "ExtraOut"
+      },
+      "app__schemas__templates__ExtraOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "number",
+            "title": "Quantity"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "est_unit_price": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Est Unit Price",
+            "description": "From the price baseline; bought elsewhere (E9)"
+          },
+          "price_is_estimate": {
+            "type": "boolean",
+            "title": "Price Is Estimate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "quantity",
+          "notes",
+          "unit",
+          "est_unit_price",
+          "price_is_estimate"
+        ],
+        "title": "ExtraOut"
       }
     },
     "securitySchemes": {

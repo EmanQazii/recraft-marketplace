@@ -73,6 +73,8 @@ _CODES = [
     ErrorCode("BASELINE_KEY_EXISTS", 409, "A price baseline item with this key already exists."),
     # Plan engine (phase 8)
     ErrorCode("INVALID_PARAMETERS", 422, "One or more project sizes are outside the allowed range or step."),
+    # Plan APIs (phase 10)
+    ErrorCode("NO_WORKSHOP_PIN", 422, "This craftsman has no workshop pin, so delivery cannot be costed to it."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings

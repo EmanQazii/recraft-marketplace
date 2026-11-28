@@ -18,6 +18,8 @@ from app.models import SellerProfile, User
 from app.schemas.common import Page, PageParams
 from app.schemas.listings import ListingIn, ListingOut, ListingStatus
 from app.schemas.search import ListingDetail, ListingSearchPage, SearchParams
+from app.schemas.templates import ProjectCard
+from app.services import listing_links
 from app.services import listings as svc
 from app.services import search as search_svc
 
@@ -46,6 +48,13 @@ def listing_detail(listing_id: int,
     if (lat is None) != (lng is None):
         raise AppError("VALIDATION_ERROR", details={"reason": "Give both lat and lng, or neither"})
     return search_svc.detail(db, user, listing_id, lat, lng)
+
+
+@router.get("/{listing_id}/projects", response_model=list[ProjectCard])
+def listing_projects(listing_id: int, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
+    """Published projects this listing can become (task 4.6): it may supply at least one part
+    at the project's default sizes, and that piece fits on it."""
+    return listing_links.listing_projects(db, user, listing_id)
 
 
 @router.post("", response_model=ListingOut, status_code=status.HTTP_201_CREATED)

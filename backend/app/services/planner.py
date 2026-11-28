@@ -1,8 +1,8 @@
 """Plan service (section 7.1): loads candidates, sellers, baselines and extras from the
 database and runs the engine. Candidate selection is task 3.4.
 
-The endpoints (POST /plans/preview and POST /plans) arrive in phase 10; this module is what
-they will call.
+The plan endpoints (app.services.plans), the projects ranking (app.services.ranking) and the
+can-become links (app.services.listing_links) all run through compute_plan.
 """
 
 from collections.abc import Iterable, Sequence
@@ -25,11 +25,13 @@ CANDIDATES_PER_GROUP = 25  # cheapest matching listings kept per part group
 
 
 def candidate_listings(db: Session, parts: Sequence[PartRequirement], settings: FitSettings, *,
-                       user_id: int | None = None, listing_ids: Iterable[int] | None = None) -> list[Candidate]:
+                       user_id: int | None = None, listing_ids: Iterable[int] | None = None,
+                       per_group: int | None = CANDIDATES_PER_GROUP) -> list[Candidate]:
     """Task 3.4: listings that may supply at least one part. Active, quantity above 0, from an
     approved seller, same material category, thickness within tolerance (D1), an allowed
     material type (E12), grade at or above the part's min_condition (E13), and never the
-    requesting user's own listings (C17). listing_ids narrows the pool (engine fixture tests)."""
+    requesting user's own listings (C17). listing_ids narrows the pool (engine fixture tests).
+    per_group keeps the cheapest few per part group; None keeps all (can-become links)."""
     groups = group_parts(parts)
     if not groups:
         return []
@@ -60,7 +62,7 @@ def candidate_listings(db: Session, parts: Sequence[PartRequirement], settings: 
     kept: dict[int, Candidate] = {}
     for g in groups:
         matching = [c for c in rows if any(serves(p, c, tol) for p in g.parts)]
-        kept.update((c.listing_id, c) for c in matching[:CANDIDATES_PER_GROUP])
+        kept.update((c.listing_id, c) for c in matching[:per_group])
     return sorted(kept.values(), key=lambda c: (c.price, c.listing_id))
 
 

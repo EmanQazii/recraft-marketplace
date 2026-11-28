@@ -96,6 +96,20 @@ def feed(db: Session, p: ProjectParams) -> tuple[list[dict[str, Any]], int]:
     return [_card(*r) for r in rows], total
 
 
+def cards_for(db: Session, template_ids: list[int]) -> list[dict[str, Any]]:
+    """Cards for these templates that are published, ordered by title."""
+    if not template_ids:
+        return []
+    rows = db.execute(_base().where(Template.id.in_(template_ids), Template.status == "published")
+                      .order_by(Template.title, Template.id))
+    return [_card(*r) for r in rows]
+
+
+def published_cards(db: Session) -> list[dict[str, Any]]:
+    rows = db.execute(_base().where(Template.status == "published").order_by(Template.title, Template.id))
+    return [_card(*r) for r in rows]
+
+
 def _detail(db: Session, t: Template) -> dict[str, Any]:
     cat = db.get(TemplateCategory, t.category_id)
     params = t.parameters
@@ -173,6 +187,10 @@ def admin_action(db: Session, admin: User, template_id: int, action: str, reason
     before, t.status = t.status, to
     log_admin_action(db, admin, f"template.{action}", "template", t.id, reason,
                      {"from": before, "to": to, "slug": t.slug})
+    if to == "published":  # listings that can now become this project (4.6)
+        from app.services.listing_links import refresh_links  # here, as listing_links imports this module
+
+        refresh_links(db, commit=False)
     db.commit()
     db.refresh(t)
     return _detail(db, t)

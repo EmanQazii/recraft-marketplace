@@ -1,14 +1,15 @@
 """Plan contract (task 3.6): PlanRequest and PlanResult, shared with the frontend.
 
-POST /plans/preview and POST /plans (phase 10) take PlanRequest and return PlanResult.
+POST /plans/preview and POST /plans (task 4.4) take PlanRequest and return PlanResult.
 PlanResult has no savings fields at all. Only when the setting savings_verified is true does
 the response become PlanResultWithSavings (DB9), so an unverified saving can never leak.
 Money is whole rupees, sizes are mm, distances are straight-line km estimates (O4).
 """
 
+from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.core.geo import Pin
 from app.engine.fit import FitResult
@@ -21,13 +22,28 @@ from app.models.enums import VERDICTS
 Verdict = Literal[VERDICTS]  # type: ignore[valid-type]
 
 
-class PlanRequest(BaseModel):
+class DestinationIn(BaseModel):
+    """Where delivery is costed to (C14, task 4.8): a pin, or an approved craftsman's
+    workshop. Give at most one; with neither, the buyer's saved pin is used, and without that
+    no delivery estimate is made (D6)."""
+
     model_config = ConfigDict(extra="forbid")
 
+    destination: Pin | None = Field(default=None, description="Ship-to pin; defaults to the buyer's saved pin")
+    destination_craftsman_id: int | None = Field(
+        default=None, ge=1, description="Cost delivery to this approved craftsman's workshop pin instead")
+
+    @model_validator(mode="after")
+    def _one_destination(self):
+        if self.destination is not None and self.destination_craftsman_id is not None:
+            raise ValueError("Give destination or destination_craftsman_id, not both")
+        return self
+
+
+class PlanRequest(DestinationIn):
     template_slug: str = Field(min_length=1, max_length=80)
     params: dict[str, int] = Field(default_factory=dict, description="Missing keys use the template defaults")
     quantity: int = Field(default=1, ge=1, le=MAX_QUANTITY, description="Quantity multiplier (E6)")
-    destination: Pin | None = Field(default=None, description="Ship-to pin; defaults to the buyer's saved pin")
     budget: int | None = Field(default=None, ge=0, description="Rupees; over budget is a flag, not a verdict")
 
 
@@ -137,6 +153,19 @@ class ThreeSellerNoteOut(BaseModel):
     saving: int
 
 
+class DestinationOut(BaseModel):
+    """kind: request (pin in the request), saved_pin (the buyer's preferences pin),
+    craftsman_workshop (C14) or none (no estimate, D6)."""
+
+    kind: Literal["request", "saved_pin", "craftsman_workshop", "none"]
+    pin: Pin | None = None
+    craftsman_id: int | None = None
+    craftsman_name: str | None = None
+
+
+NO_DESTINATION = DestinationOut(kind="none")
+
+
 class PlanResult(BaseModel):
     template_slug: str
     template_title: str
@@ -145,6 +174,7 @@ class PlanResult(BaseModel):
     verdict: Verdict
     over_budget: bool
     budget: int | None
+    destination: DestinationOut = NO_DESTINATION
     reasons: list[str]
     problems: list[dict[str, Any]] = Field(default_factory=list, description="Invalid parameters, if any")
     sources: list[SourceOut] = Field(default_factory=list)
@@ -171,6 +201,17 @@ class PlanResultWithSavings(PlanResult):
     savings: SavingsOut | None
 
 
+AnyPlanResult = PlanResultWithSavings | PlanResult  # the subclass first, so savings survive when present
+
+
+class SavedPlanOut(BaseModel):
+    """A saved plan_run (E7). plan is the result as computed when it was saved."""
+
+    id: int
+    created_at: datetime
+    plan: AnyPlanResult
+
+
 # ---------- builder ----------
 
 def _parts(group: PartGroup, counts: dict[str, int]) -> list[PartCountOut]:
@@ -189,7 +230,8 @@ def _layout(fit: FitResult) -> LayoutOut:
     )
 
 
-def plan_result(template: Template, outcome: PlanOutcome, *, show_savings: bool) -> PlanResult:
+def plan_result(template: Template, outcome: PlanOutcome, *, show_savings: bool,
+                destination: DestinationOut = NO_DESTINATION) -> PlanResult:
     c = outcome.costs
     sellers = outcome.sellers
     sources: list[SourceOut] = []
@@ -220,7 +262,8 @@ def plan_result(template: Template, outcome: PlanOutcome, *, show_savings: bool)
     data = dict(
         template_slug=template.slug, template_title=template.title, params=outcome.params,
         quantity=outcome.quantity, verdict=outcome.verdict, over_budget=outcome.over_budget, budget=outcome.budget,
-        reasons=list(outcome.reasons), problems=list(outcome.problems), sources=sources, missing=missing,
+        destination=destination, reasons=list(outcome.reasons), problems=list(outcome.problems), sources=sources,
+        missing=missing,
         extras=[ExtraOut(name=e.item.name, baseline_key=e.item.baseline_key, quantity=e.quantity,
                          unit_price=e.item.unit_price, cost=e.cost, price_is_estimate=not e.item.verified,
                          notes=e.item.notes) for e in outcome.extras],

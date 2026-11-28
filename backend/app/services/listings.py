@@ -72,6 +72,10 @@ def _move(db: Session, listing: Listing, to: str, actor_id: int | None, data: di
         listing.submitted_at = _now()
     db.add(ListingEvent(listing_id=listing.id, user_id=actor_id, event_type="status_change",
                         from_status=before, to_status=to, data=data))
+    if to == "active":  # going live: work out which projects it can become (4.6)
+        from app.services.listing_links import refresh_links  # here, as listing_links imports search -> listings
+
+        refresh_links(db, [listing.id], commit=False)
 
 
 def _check_action(table: dict, action: str, listing: Listing) -> str:
