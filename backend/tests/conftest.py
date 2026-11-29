@@ -21,6 +21,8 @@ TEST_URL = _base.test_database_url or _dev.set(database=f"{_dev.database}_test")
 # Point the app at the test database before app.db.session is imported.
 os.environ["DATABASE_URL"] = TEST_URL
 os.environ["APP_ENV"] = "test"
+# Every test registers from the same address; test_hardening turns the limits back on.
+os.environ["RATE_LIMIT_ENABLED"] = "false"
 # Uploaded test images go to a throwaway folder, never backend/media.
 os.environ["STORAGE_BACKEND"] = "local"
 os.environ["MEDIA_ROOT"] = tempfile.mkdtemp(prefix="recraft-media-")

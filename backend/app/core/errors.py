@@ -32,6 +32,9 @@ _CODES = [
     ErrorCode("METHOD_NOT_ALLOWED", 405, "This method is not allowed on this path."),
     ErrorCode("CONFLICT", 409, "The request conflicts with the current state."),
     ErrorCode("INTERNAL_ERROR", 500, "Something went wrong on the server."),
+    # Hardening (phase 24)
+    ErrorCode("RATE_LIMITED", 429, "Too many attempts. Wait a little and try again."),
+    ErrorCode("REQUEST_TOO_LARGE", 413, "The request body is too large."),
     # Auth and access (used from the auth and capabilities phases)
     ErrorCode("UNAUTHORIZED", 401, "Authentication is required."),
     ErrorCode("INVALID_CREDENTIALS", 401, "Email or password is incorrect."),
@@ -136,12 +139,14 @@ ERROR_CODES: dict[str, ErrorCode] = {c.code: c for c in _CODES}
 class AppError(Exception):
     """Raise this from any endpoint or service. The code must be in ERROR_CODES."""
 
-    def __init__(self, code: str, message: str | None = None, details: dict[str, Any] | None = None):
+    def __init__(self, code: str, message: str | None = None, details: dict[str, Any] | None = None,
+                 headers: dict[str, str] | None = None):
         if code not in ERROR_CODES:
             raise ValueError(f"Unregistered error code: {code}")
         self.code = ERROR_CODES[code]
         self.message = message or self.code.message
         self.details = details
+        self.headers = headers
         super().__init__(self.message)
 
 
@@ -156,6 +161,8 @@ _HTTP_STATUS_TO_CODE = {
     404: "NOT_FOUND",
     405: "METHOD_NOT_ALLOWED",
     409: "CONFLICT",
+    413: "REQUEST_TOO_LARGE",
+    429: "RATE_LIMITED",
 }
 
 
@@ -163,7 +170,7 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError):
         body = _body(exc.code.code, exc.message, exc.details)
-        return JSONResponse(status_code=exc.code.status, content=body)
+        return JSONResponse(status_code=exc.code.status, content=body, headers=exc.headers)
 
     @app.exception_handler(RequestValidationError)
     async def _validation(_: Request, exc: RequestValidationError):

@@ -43,6 +43,19 @@ class Settings(BaseSettings):
     image_thumb_px: int = 400  # longest side of the thumbnail
     image_max_per_item: int = 8
 
+    # Hardening (task 7.3). Each limit is attempts per window, counted per client IP; login is
+    # also counted per email so one account cannot be guessed at from many addresses.
+    rate_limit_enabled: bool = True
+    login_limit: int = 10
+    login_window_seconds: int = 300
+    register_limit: int = 5
+    register_window_seconds: int = 3600
+    refresh_limit: int = 30
+    refresh_window_seconds: int = 300
+    # Request bodies: JSON and other bodies up to this size; multipart uploads may be one image
+    # (image_max_upload_mb) plus this much for the other form fields.
+    max_body_kb: int = 256
+
     # Background jobs (task 5.7): the order expiry sweep. Off in tests.
     scheduler_enabled: bool = True
     expiry_sweep_minutes: int = 5
