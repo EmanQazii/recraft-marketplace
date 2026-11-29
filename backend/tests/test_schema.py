@@ -45,7 +45,7 @@ def _fails(conn, sql: str, params: dict | None = None) -> bool:
 def test_every_model_table_exists():
     tables = set(inspect(engine).get_table_names())
     assert set(Base.metadata.tables) <= tables
-    assert len(Base.metadata.tables) == 47
+    assert len(Base.metadata.tables) == 48
 
 
 def test_postgis_enabled(conn):

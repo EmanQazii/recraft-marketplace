@@ -87,6 +87,8 @@ class Order(TimestampMixin, Base):
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # cash received
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # A failed linked material order the customer has re-sourced or written off (job_flow).
+    resourced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     cancel_reason: Mapped[str | None] = mapped_column(Text)
     buyer_note: Mapped[str | None] = mapped_column(Text)
 

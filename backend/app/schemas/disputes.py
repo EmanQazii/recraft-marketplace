@@ -1,11 +1,12 @@
-"""Admin dispute queue (task 5.10, C32). One shared table for orders and jobs; job disputes
-arrive with the job lifecycle (phase 19) and use the same queue."""
+"""Admin dispute queue (tasks 5.10 and 6.4, C32). One shared table and queue for order and
+job disputes."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.schemas.jobs import JobOut
 from app.schemas.orders import OrderOut
 
 DisputeStatus = Literal["open", "resolved"]
@@ -31,6 +32,19 @@ class DisputeOrderSummaryOut(BaseModel):
     completed_at: datetime | None
 
 
+class DisputeJobSummaryOut(BaseModel):
+    id: int
+    title: str
+    status: str
+    agreed_total: int
+    paid_total: int
+    customer_name: str
+    craftsman_name: str
+    agreed_date: date | None
+    ready_at: datetime | None
+    completed_at: datetime | None
+
+
 class DisputeOut(BaseModel):
     id: int
     subject: DisputeSubject
@@ -47,24 +61,27 @@ class DisputeOut(BaseModel):
     created_at: datetime
     resolved_at: datetime | None
     order: DisputeOrderSummaryOut | None
+    job: DisputeJobSummaryOut | None
 
 
 class DisputeDetailOut(DisputeOut):
-    """The order with its full status history, the evidence the admin decides from."""
+    """The order or job with its full status history (and for a job its payments, handovers
+    and settlement), the evidence the admin decides from."""
 
     order_detail: OrderOut | None
+    job_detail: JobOut | None
 
 
 class DisputeResolveIn(BaseModel):
-    """completed: the work stands. cancelled: the order is called off; set restore_stock to put
-    the items back on sale. settled: the parties agreed something else, described in note.
-    No money moves through the platform (C7)."""
+    """completed: the work stands. cancelled: the order or job is called off; for an order,
+    set restore_stock to put the items back on sale. settled: the parties agreed something
+    else, described in note. No money moves through the platform (C7)."""
 
     model_config = ConfigDict(extra="forbid")
 
     outcome: DisputeOutcome
     note: str = Field(min_length=3, max_length=1000, description="Shown to both parties and logged")
-    restore_stock: bool = Field(default=False, description="cancelled only")
+    restore_stock: bool = Field(default=False, description="Order disputes, cancelled only")
 
     @field_validator("note")
     @classmethod

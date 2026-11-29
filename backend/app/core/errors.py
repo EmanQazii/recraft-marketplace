@@ -101,7 +101,7 @@ _CODES = [
     ErrorCode("TRANSPORT_NOT_ARRANGED", 409, "Transport for this order has not been arranged yet."),
     ErrorCode("TRANSPORT_NOT_EDITABLE", 409, "This transport record cannot be changed in its current state."),
     ErrorCode("DISPUTE_WINDOW_CLOSED", 409, "The time to dispute this order has passed."),
-    ErrorCode("DISPUTE_EXISTS", 409, "This order has already been disputed."),
+    ErrorCode("DISPUTE_EXISTS", 409, "This order or job has already been disputed."),
     ErrorCode("DISPUTE_NOT_OPEN", 409, "This dispute has already been resolved."),
     # Phase 17: requests and quotes
     ErrorCode("REQUEST_LIMIT_REACHED", 409, "You have reached the limit of open job requests."),
@@ -109,6 +109,10 @@ _CODES = [
     ErrorCode("INVITATION_EXPIRED", 409, "The time to respond to this request has passed."),
     ErrorCode("QUOTE_EXPIRED", 409, "This quote is no longer valid. Ask the craftsman for a new version."),
     ErrorCode("MATERIAL_SOURCE_NOT_ALLOWED", 422, "This material source does not match the request's material mode."),
+    # Phase 19: job lifecycle
+    ErrorCode("DISPUTE_NOT_YET", 409, "It is too early to dispute this job. See opens_at."),
+    ErrorCode("PAYMENT_EXCEEDS_TOTAL", 409, "The payments recorded would be more than the agreed total."),
+    ErrorCode("JOB_RECORD_NOT_ALLOWED", 409, "This record cannot be added at this stage of the job."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings

@@ -4,6 +4,7 @@ from app.models.craftsman import CraftsmanTemplateRate, PortfolioItem, ServiceOf
 from app.models.identity import Address, AdminLog, CraftsmanProfile, CraftsmanSkill, SellerProfile
 from app.models.jobs import (
     Job,
+    JobHandover,
     JobPayment,
     JobSettlement,
     JobStatusHistory,
@@ -41,7 +42,8 @@ from app.models.user import RefreshToken, User
 
 __all__ = [
     "Address", "AdminLog", "BuyerPreferences", "Conversation", "ConversationParticipant", "CraftsmanProfile",
-    "CraftsmanSkill", "CraftsmanTemplateRate", "Dispute", "Image", "Job", "JobPayment", "JobSettlement",
+    "CraftsmanSkill", "CraftsmanTemplateRate", "Dispute", "Image", "Job", "JobHandover", "JobPayment",
+    "JobSettlement",
     "JobStatusHistory", "Listing", "ListingEvent", "ListingTemplateLink", "MaterialCategory", "MaterialType",
     "Message", "Notification", "Order", "OrderGroup", "OrderItem", "OrderStatusHistory", "PlanRun",
     "PortfolioItem", "PriceBaseline", "Product", "ProductMaterialSource", "Quote", "QuoteLine", "RefreshToken",

@@ -35,6 +35,7 @@ JOB_STATUS = (
 )
 LEG2_METHODS = ("collect", "craftsman_delivery")
 PAYMENT_KINDS = ("advance", "final", "other")
+HANDOVER_KINDS = ("material", "piece", "leftover")  # customer material in, the piece out, offcuts (C18)
 
 DISPUTE_STATUS = ("open", "resolved")
 DISPUTE_OUTCOMES = ("completed", "cancelled", "settled")  # C32

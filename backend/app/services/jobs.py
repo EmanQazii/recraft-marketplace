@@ -1,4 +1,4 @@
-"""Quote acceptance (task 6.3, UC-13, section 9) and reading jobs.
+"""Quote acceptance (task 6.3, UC-13, section 9), re-sourcing linked orders and reading jobs.
 
 Accepting a quote runs in one transaction:
 
@@ -22,7 +22,9 @@ Accepting a quote runs in one transaction:
    live invitation and active quote closed. The job enters materials_pending when it has
    linked orders, else in_progress. Phones are shown from here on (C40).
 
-The rest of the job state machine (6.4) and the job sweep (6.5) come in phase 19.
+The rest of the job state machine (6.4) and the job sweep (6.5) are in job_flow. When a
+linked order fails, the customer can re-source it here: new linked orders for the missing
+material, made the same way as at acceptance but at the listings' current prices (T25).
 """
 
 from collections import defaultdict
@@ -35,7 +37,11 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.models import (
     CraftsmanProfile,
+    Dispute,
     Job,
+    JobHandover,
+    JobPayment,
+    JobSettlement,
     JobStatusHistory,
     Listing,
     Order,
@@ -50,8 +56,21 @@ from app.models import (
     User,
 )
 from app.schemas.common import PageParams, paginate
-from app.schemas.jobs import AcceptIn, AcceptOut, JobHistoryOut, JobOut, JobPartyOut, WorkshopOut
+from app.schemas.jobs import (
+    AcceptIn,
+    AcceptOut,
+    JobDisputeOut,
+    JobHandoverOut,
+    JobHistoryOut,
+    JobOut,
+    JobPartyOut,
+    JobPaymentOut,
+    JobSettlementOut,
+    ResourceIn,
+    WorkshopOut,
+)
 from app.schemas.plans import plan_result
+from app.services import job_flow
 from app.services import listings as listing_svc
 from app.services import orders as orders_svc
 from app.services import plans as plans_svc
@@ -169,13 +188,9 @@ def accept(db: Session, user: User, quote_id: int, body: AcceptIn) -> AcceptOut:
                 for q in quotes[other.id]:
                     if q.status == "active":
                         q.status = "closed"
-        nxt = "materials_pending" if orders else "in_progress"
-        job.status = nxt
-        if nxt == "in_progress":
-            job.started_at = now
-        db.add(JobStatusHistory(job_id=job.id, from_status="accepted", to_status=nxt, actor_type="system",
-                                note=f"{len(orders)} linked material order(s)" if orders
-                                else "No linked material orders"))
+        job_flow.move(db, job, "materials_pending" if orders else "in_progress", job_flow.SYSTEM, None,
+                      note=f"{len(orders)} linked material order(s)" if orders else "No linked material orders",
+                      now=now)
         db.commit()
     except Exception:
         db.rollback()
@@ -228,6 +243,66 @@ def _linked_orders(db: Session, customer: User, job: Job, craftsman: CraftsmanPr
     return out
 
 
+# ---------- re-sourcing (6.4, T25) ----------
+
+def resource(db: Session, user: User, job_id: int, body: ResourceIn) -> JobOut:
+    """materials_pending -> materials_pending: the customer replaces every failed linked order
+    with new linked orders (or none, when the material is covered another way). The failed
+    orders stop holding the job; once every remaining linked order is confirmed the job moves
+    to in_progress."""
+    now = _now()
+    try:
+        job = job_flow.lock_job(db, job_id)
+        actor = job_flow.party(db, user, job)
+        if actor != job_flow.CUSTOMER or job.status != "materials_pending":
+            raise AppError("ILLEGAL_TRANSITION", details={"from": job.status, "to": "materials_pending",
+                                                          "actor": actor})
+        failed = job_flow.failed_orders(job_flow.linked(db, job, lock=True))
+        if not failed:
+            raise AppError("ILLEGAL_TRANSITION", details={
+                "from": job.status, "to": "materials_pending", "actor": actor,
+                "reason": "No linked order was rejected, cancelled or expired."})
+        craftsman = db.get(CraftsmanProfile, job.craftsman_id)
+        payers = {"customer": job.customer_id, "craftsman": craftsman.user_id}
+        needs: dict[tuple[int, int], dict] = {}
+        for ln in body.lines:
+            need = needs.setdefault((ln.listing_id, payers[ln.payer]), {"units": 0})
+            need["units"] += ln.quantity
+        listings = orders_svc.lock_rows(db, Listing, sorted({lid for lid, _ in needs}))
+        _check_new_lines(db, needs, listings, set(payers.values()))
+        orders = _linked_orders(db, user, job, craftsman, needs, listings, body, None)
+        for o in failed:
+            o.resourced_at = now
+        job_flow.move(db, job, "materials_pending", job_flow.CUSTOMER, user.id, now=now,
+                      note=f"Re-sourced {len(failed)} failed order(s) with {len(orders)} new order(s)")
+        job_flow.advance_if_ready(db, job, now)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return job_out(db, user, db.get(Job, job_id))
+
+
+def _check_new_lines(db: Session, needs: dict[tuple[int, int], dict], listings: dict[int, Listing],
+                     parties: set[int]) -> None:
+    per_listing: dict[int, int] = defaultdict(int)
+    for (lid, _), need in needs.items():
+        per_listing[lid] += need["units"]
+    sellers = orders_svc.sellers_of(db, {lst.seller_id for lst in listings.values()})
+    for lid in sorted(per_listing):
+        listing = listings.get(lid)
+        seller, owner = sellers.get(listing.seller_id, (None, None)) if listing else (None, None)
+        if listing is None or seller is None or listing.status != "active" or seller.status != "approved" \
+                or not owner.is_active:
+            raise AppError("ITEM_UNAVAILABLE", details={"listing_id": lid,
+                                                        "status": listing.status if listing else None})
+        if owner.id in parties:
+            raise AppError("SELF_DEALING", details={"action": "buy_listing", "listing_id": lid})
+        if listing.quantity < per_listing[lid]:
+            raise AppError("ITEM_UNAVAILABLE", details={"listing_id": lid, "available": listing.quantity,
+                                                        "requested": per_listing[lid]})
+
+
 # ---------- reading ----------
 
 def _role(user: User, job: Job, craftsman: CraftsmanProfile) -> str:
@@ -248,9 +323,15 @@ def job_out(db: Session, viewer: User, job: Job) -> JobOut:
     quote = db.get(Quote, job.quote_id)
     req = db.get(ServiceRequest, job.request_id)
     run = db.get(PlanRun, job.plan_run_id) if job.plan_run_id else None
-    orders = db.scalars(select(Order).where(Order.job_id == job.id).order_by(Order.id))
+    orders = job_flow.linked(db, job)
     history = db.scalars(select(JobStatusHistory).where(JobStatusHistory.job_id == job.id)
                          .order_by(JobStatusHistory.created_at, JobStatusHistory.id))
+    payments = list(db.scalars(select(JobPayment).where(JobPayment.job_id == job.id)
+                               .order_by(JobPayment.received_at, JobPayment.id)))
+    settlement = db.scalars(select(JobSettlement).where(JobSettlement.job_id == job.id)).first()
+    handovers = db.scalars(select(JobHandover).where(JobHandover.job_id == job.id)
+                           .order_by(JobHandover.handed_at, JobHandover.id))
+    dispute = db.scalars(select(Dispute).where(Dispute.job_id == job.id).order_by(Dispute.id.desc())).first()
     return JobOut(
         id=job.id, request_id=job.request_id, quote_id=job.quote_id, title=req.title, status=job.status,
         my_role=role, agreed_total=job.agreed_total, labour_fee=quote.labour_fee,
@@ -264,6 +345,15 @@ def job_out(db: Session, viewer: User, job: Job) -> JobOut:
                               craftsman_id=craftsman.id, location=orders_svc.pin_of(db, CraftsmanProfile, craftsman.id),
                               address=craftsman.address_text, city=craftsman.city),
         orders=[orders_svc.order_out(db, viewer, o) for o in orders],
+        failed_order_ids=[o.id for o in job_flow.failed_orders(orders)],
+        paid_total=sum(pay.amount for pay in payments),
+        payments=[JobPaymentOut.model_validate(pay) for pay in payments],
+        settlement=JobSettlementOut.model_validate(settlement) if settlement else None,
+        handovers=[JobHandoverOut.model_validate(h) for h in handovers],
+        dispute=JobDisputeOut.model_validate(dispute) if dispute else None,
+        agreed_date=job.agreed_date, started_at=job.started_at, ready_at=job.ready_at,
+        completed_at=job.completed_at, closed_at=job.closed_at,
+        actions=job_flow.available_actions(db, viewer, job),
         history=[JobHistoryOut.model_validate(h) for h in history],
         created_at=job.created_at, updated_at=job.updated_at)
 

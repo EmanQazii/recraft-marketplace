@@ -17,7 +17,7 @@ Each invitation has its own state until a quote is accepted:
     quoted    -> accepted   the customer accepted the current version (services/jobs, 6.3)
 
 Expiry is applied lazily here: reads show an overdue invitation or quote as expired, and
-every write stores it first. The job sweep (6.5, phase 19) will store it on a schedule. A
+every write stores it first. The job sweep (6.5, job_flow) stores it on a schedule. A
 request with no live invitation left closes by itself (expired if any invitation expired,
 else closed), so it stops counting toward the limit.
 

@@ -23,6 +23,10 @@ Platform-arranged delivery (5.11, C43): the admin sets the final fee from the tr
 queue, through the same fee_revised step as a provider revision, so the buyer has
 fee_revision_hold_hours to accept. The provider cannot confirm such an order before the fee
 is set, nor send it out before the transport is arranged.
+
+Job-linked orders (phase 19): lock_order locks the job row before a linked order, the same
+order as job actions (job_flow), and a linked order reaching confirmed may move its job from
+materials_pending to in_progress.
 """
 
 from collections import defaultdict
@@ -36,6 +40,7 @@ from app.core.errors import AppError
 from app.models import (
     CraftsmanProfile,
     Dispute,
+    Job,
     Listing,
     Order,
     OrderItem,
@@ -159,6 +164,10 @@ def move(db: Session, order: Order, to: str, actor: str, actor_id: int | None, *
     if order.delivery_method == "platform_arranged" and to in TRANSPORT_ON_CLOSE:
         _close_transport(db, order, TRANSPORT_ON_CLOSE[to])
     db.flush()
+    if to == "confirmed" and order.job_id is not None:
+        from app.services import job_flow  # job_flow imports this module
+
+        job_flow.on_linked_order_confirmed(db, order, now)
 
 
 def _close_transport(db: Session, order: Order, status: str) -> None:
@@ -192,6 +201,10 @@ def _restore(db: Session, order: Order, actor_id: int | None) -> None:
 
 
 def lock_order(db: Session, order_id: int) -> Order:
+    """The order row, locked. A job-linked order's job row is locked first (job_flow)."""
+    job_id = db.scalar(select(Order.job_id).where(Order.id == order_id))
+    if job_id is not None:
+        db.execute(select(Job.id).where(Job.id == job_id).with_for_update())
     order = db.scalars(select(Order).where(Order.id == order_id).with_for_update()
                        .execution_options(populate_existing=True)).first()
     if order is None:

@@ -23,6 +23,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base, CreatedAtMixin, TimestampMixin, gist_index, one_of, pk, point
 from app.models.enums import (
     ACTOR_TYPES,
+    HANDOVER_KINDS,
     INVITATION_STATUS,
     JOB_STATUS,
     LEG2_METHODS,
@@ -234,3 +235,20 @@ class JobSettlement(CreatedAtMixin, Base):
     leftover_handling: Mapped[str | None] = mapped_column(Text)
     note: Mapped[str] = mapped_column(Text, nullable=False)
     recorded_by: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)
+
+
+class JobHandover(CreatedAtMixin, Base):
+    """A handover either party records (task 6.4): material the customer brings to the
+    workshop, the finished piece handed over or delivered (leg 2), or what happened to the
+    leftover material, which belongs to whoever paid for it (C18)."""
+
+    __tablename__ = "job_handovers"
+    __table_args__ = (one_of("kind", HANDOVER_KINDS), Index("ix_job_handovers_job", "job_id", "handed_at"))
+
+    id: Mapped[int] = pk()
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False)
+    kind: Mapped[str] = mapped_column(String(10), nullable=False)
+    description: Mapped[str] = mapped_column(String(200), nullable=False)
+    note: Mapped[str | None] = mapped_column(Text)
+    recorded_by: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)
+    handed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

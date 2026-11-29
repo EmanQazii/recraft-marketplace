@@ -5795,6 +5795,433 @@
         }
       }
     },
+    "/api/v1/jobs/{job_id}/ready": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Mark Ready",
+        "description": "The craftsman: in_progress -> ready. Leg 2 starts (the customer collects, or you deliver).",
+        "operationId": "mark_ready_api_v1_jobs__job_id__ready_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/app__schemas__jobs__NoteIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/complete": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Complete",
+        "description": "The craftsman: ready -> completed, confirming the final payment (C7). final_amount\ndefaults to what is still owed. Payments can never total more than the agreed total\n(409 PAYMENT_EXCEEDS_TOTAL). Completion opens the review (phase 21).",
+        "operationId": "complete_api_v1_jobs__job_id__complete_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CompleteIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/cancel": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Cancel",
+        "description": "in_progress -> cancelled (either party), or materials_pending -> cancelled (the\ncustomer, only after a linked order was rejected, cancelled or expired). Records the\nsettlement note: material already bought, the refund and who keeps the leftovers (C42).\nLinked orders that have not shipped are cancelled and their stock released.",
+        "operationId": "cancel_api_v1_jobs__job_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/resource": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Resource",
+        "description": "The customer, after a linked order failed (T25): new linked orders for the missing\nmaterial at current prices, shipped to the workshop, stock reserved; or no lines when the\nmaterial is covered another way. 409 ITEM_UNAVAILABLE if a listing cannot supply it.",
+        "operationId": "resource_api_v1_jobs__job_id__resource_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ResourceIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/payments": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Record Payment",
+        "description": "The craftsman records cash received: the advance or another payment. Nothing is\nprocessed through the platform (C7). Allowed in materials_pending, in_progress and ready.",
+        "operationId": "record_payment_api_v1_jobs__job_id__payments_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/handovers": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Record Handover",
+        "description": "Either party: material brought to the workshop, the finished piece handed over or\ndelivered, or what happened to the leftover material (C18). 409 JOB_RECORD_NOT_ALLOWED\noutside the stages listed in the body schema.",
+        "operationId": "record_handover_api_v1_jobs__job_id__handovers_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoverIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/dispute": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Dispute",
+        "description": "-> disputed, then the admin decides (completed, cancelled or settled, C32). The customer\nfrom ready at any time, or from in_progress job_overdue_dispute_days past the agreed date;\nthe craftsman from ready after job_craftsman_dispute_days (C38); either party within\ndispute_window_days of completion. Too early is 409 DISPUTE_NOT_YET with opens_at; a job\nis disputed at most once (409 DISPUTE_EXISTS).",
+        "operationId": "dispute_api_v1_jobs__job_id__dispute_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/delivery/estimate": {
       "get": {
         "tags": [
@@ -6136,7 +6563,7 @@
               "schema": {
                 "anyOf": [
                   {
-                    "$ref": "#/components/schemas/NoteIn"
+                    "$ref": "#/components/schemas/app__schemas__admin__NoteIn"
                   },
                   {
                     "type": "null"
@@ -6353,7 +6780,7 @@
               "schema": {
                 "anyOf": [
                   {
-                    "$ref": "#/components/schemas/NoteIn"
+                    "$ref": "#/components/schemas/app__schemas__admin__NoteIn"
                   },
                   {
                     "type": "null"
@@ -6584,7 +7011,7 @@
               "schema": {
                 "anyOf": [
                   {
-                    "$ref": "#/components/schemas/NoteIn"
+                    "$ref": "#/components/schemas/app__schemas__admin__NoteIn"
                   },
                   {
                     "type": "null"
@@ -6885,7 +7312,7 @@
               "schema": {
                 "anyOf": [
                   {
-                    "$ref": "#/components/schemas/NoteIn"
+                    "$ref": "#/components/schemas/app__schemas__admin__NoteIn"
                   },
                   {
                     "type": "null"
@@ -7244,7 +7671,7 @@
               "schema": {
                 "anyOf": [
                   {
-                    "$ref": "#/components/schemas/NoteIn"
+                    "$ref": "#/components/schemas/app__schemas__admin__NoteIn"
                   },
                   {
                     "type": "null"
@@ -7617,7 +8044,7 @@
               "schema": {
                 "anyOf": [
                   {
-                    "$ref": "#/components/schemas/NoteIn"
+                    "$ref": "#/components/schemas/app__schemas__admin__NoteIn"
                   },
                   {
                     "type": "null"
@@ -8169,7 +8596,7 @@
               "schema": {
                 "anyOf": [
                   {
-                    "$ref": "#/components/schemas/NoteIn"
+                    "$ref": "#/components/schemas/app__schemas__admin__NoteIn"
                   },
                   {
                     "type": "null"
@@ -8528,6 +8955,22 @@
             }
           },
           {
+            "name": "job_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Job Id"
+            }
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -8581,7 +9024,7 @@
           "admin"
         ],
         "summary": "Dispute Detail",
-        "description": "With the full order and its status history, the evidence for the decision.",
+        "description": "With the full order or job and its status history, the evidence for the decision.",
         "operationId": "dispute_detail_api_v1_admin_disputes__dispute_id__get",
         "security": [
           {
@@ -8629,7 +9072,7 @@
           "admin"
         ],
         "summary": "Resolve",
-        "description": "disputed -> completed, cancelled or settled, with a note for both parties. Stock goes\nback on sale only for cancelled with restore_stock. Logged. 409 DISPUTE_NOT_OPEN if it was\nalready resolved.",
+        "description": "disputed -> completed, cancelled or settled, with a note for both parties. For an order,\nstock goes back on sale only for cancelled with restore_stock (not used for jobs). Logged.\n409 DISPUTE_NOT_OPEN if it was already resolved.",
         "operationId": "resolve_api_v1_admin_disputes__dispute_id__resolve_post",
         "security": [
           {
@@ -9828,6 +10271,53 @@
         ],
         "title": "BuildableProject"
       },
+      "CancelIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Reason",
+            "description": "Kept as the settlement note"
+          },
+          "materials_spent": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Materials Spent",
+            "description": "Rs already spent on material",
+            "default": 0
+          },
+          "refund_amount": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Refund Amount",
+            "description": "Rs the craftsman gives back; at most what was paid",
+            "default": 0
+          },
+          "leftover_handling": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leftover Handling",
+            "description": "Who keeps the material bought so far (C18)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "CancelIn",
+        "description": "A cancellation settlement note covering material already bought (C42). No money moves\nthrough the platform; this records what the parties agreed."
+      },
       "CapabilitiesOut": {
         "properties": {
           "is_admin": {
@@ -9872,6 +10362,39 @@
           "studio_chips"
         ],
         "title": "CapabilitiesOut"
+      },
+      "CompleteIn": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "final_amount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Amount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CompleteIn",
+        "description": "The craftsman confirms the final payment. final_amount defaults to what is still\nowed (agreed total minus the payments recorded); 0 records no payment row."
       },
       "ContactOut": {
         "properties": {
@@ -11307,10 +11830,30 @@
               }
             ]
           },
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DisputeJobSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "order_detail": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/OrderOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "job_detail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobOut"
               },
               {
                 "type": "null"
@@ -11335,10 +11878,12 @@
           "created_at",
           "resolved_at",
           "order",
-          "order_detail"
+          "job",
+          "order_detail",
+          "job_detail"
         ],
         "title": "DisputeDetailOut",
-        "description": "The order with its full status history, the evidence the admin decides from."
+        "description": "The order or job with its full status history (and for a job its payments, handovers\nand settlement), the evidence the admin decides from."
       },
       "DisputeIn": {
         "properties": {
@@ -11356,6 +11901,88 @@
         ],
         "title": "DisputeIn",
         "description": "What went wrong. Shown to the other party and the admin, and kept in the history."
+      },
+      "DisputeJobSummaryOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "agreed_total": {
+            "type": "integer",
+            "title": "Agreed Total"
+          },
+          "paid_total": {
+            "type": "integer",
+            "title": "Paid Total"
+          },
+          "customer_name": {
+            "type": "string",
+            "title": "Customer Name"
+          },
+          "craftsman_name": {
+            "type": "string",
+            "title": "Craftsman Name"
+          },
+          "agreed_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agreed Date"
+          },
+          "ready_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ready At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "status",
+          "agreed_total",
+          "paid_total",
+          "customer_name",
+          "craftsman_name",
+          "agreed_date",
+          "ready_at",
+          "completed_at"
+        ],
+        "title": "DisputeJobSummaryOut"
       },
       "DisputeOrderSummaryOut": {
         "properties": {
@@ -11535,6 +12162,16 @@
                 "type": "null"
               }
             ]
+          },
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DisputeJobSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -11553,7 +12190,8 @@
           "resolved_by",
           "created_at",
           "resolved_at",
-          "order"
+          "order",
+          "job"
         ],
         "title": "DisputeOut"
       },
@@ -11578,7 +12216,7 @@
           "restore_stock": {
             "type": "boolean",
             "title": "Restore Stock",
-            "description": "cancelled only",
+            "description": "Order disputes, cancelled only",
             "default": false
           }
         },
@@ -11589,7 +12227,7 @@
           "note"
         ],
         "title": "DisputeResolveIn",
-        "description": "completed: the work stands. cancelled: the order is called off; set restore_stock to put\nthe items back on sale. settled: the parties agreed something else, described in note.\nNo money moves through the platform (C7)."
+        "description": "completed: the work stands. cancelled: the order or job is called off; for an order,\nset restore_stock to put the items back on sale. settled: the parties agreed something\nelse, described in note. No money moves through the platform (C7)."
       },
       "ErrorCodeOut": {
         "properties": {
@@ -11722,6 +12360,58 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HandoverIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "material",
+              "piece",
+              "leftover"
+            ],
+            "title": "Kind"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Description"
+          },
+          "handed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handed At",
+            "description": "Defaults to now; cannot be in the future"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "description"
+        ],
+        "title": "HandoverIn",
+        "description": "material: the customer's own material reached the workshop (materials_pending or\nin_progress). piece: the finished piece was handed over or delivered (ready or completed).\nleftover: what happened to the offcuts (ready, completed, cancelled or settled)."
       },
       "HealthOut": {
         "properties": {
@@ -11971,6 +12661,137 @@
         ],
         "title": "InvitationOut"
       },
+      "JobDisputeOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "resolved"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "raised_by": {
+            "type": "integer",
+            "title": "Raised By"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "completed",
+                  "cancelled",
+                  "settled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "reason",
+          "raised_by",
+          "outcome",
+          "resolution_note",
+          "created_at",
+          "resolved_at"
+        ],
+        "title": "JobDisputeOut"
+      },
+      "JobHandoverOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "material",
+              "piece",
+              "leftover"
+            ],
+            "title": "Kind"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "recorded_by": {
+            "type": "integer",
+            "title": "Recorded By"
+          },
+          "handed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Handed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "description",
+          "note",
+          "recorded_by",
+          "handed_at"
+        ],
+        "title": "JobHandoverOut"
+      },
       "JobHistoryOut": {
         "properties": {
           "from_status": {
@@ -12146,6 +12967,124 @@
             "title": "Orders",
             "description": "Linked material orders to the workshop (leg 1)"
           },
+          "failed_order_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Failed Order Ids",
+            "description": "Linked orders that were rejected, cancelled or expired and wait for the customer to re-source or cancel (T25)"
+          },
+          "paid_total": {
+            "type": "integer",
+            "title": "Paid Total",
+            "description": "Every payment recorded so far"
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/JobPaymentOut"
+            },
+            "type": "array",
+            "title": "Payments"
+          },
+          "settlement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobSettlementOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Recorded when the job is cancelled (C42)"
+          },
+          "handovers": {
+            "items": {
+              "$ref": "#/components/schemas/JobHandoverOut"
+            },
+            "type": "array",
+            "title": "Handovers"
+          },
+          "dispute": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobDisputeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The job's dispute, if it has one"
+          },
+          "agreed_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agreed Date",
+            "description": "Started + timeline_days; set when work starts"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "ready_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ready At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Actions",
+            "description": "What the viewer can do now; the server still checks each one"
+          },
           "history": {
             "items": {
               "$ref": "#/components/schemas/JobHistoryOut"
@@ -12187,6 +13126,18 @@
           "customer",
           "craftsman",
           "orders",
+          "failed_order_ids",
+          "paid_total",
+          "payments",
+          "settlement",
+          "handovers",
+          "dispute",
+          "agreed_date",
+          "started_at",
+          "ready_at",
+          "completed_at",
+          "closed_at",
+          "actions",
           "history",
           "created_at",
           "updated_at"
@@ -12223,6 +13174,103 @@
           "phone"
         ],
         "title": "JobPartyOut"
+      },
+      "JobPaymentOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "advance",
+              "final",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "recorded_by": {
+            "type": "integer",
+            "title": "Recorded By"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "amount",
+          "recorded_by",
+          "received_at",
+          "note"
+        ],
+        "title": "JobPaymentOut"
+      },
+      "JobSettlementOut": {
+        "properties": {
+          "materials_spent": {
+            "type": "integer",
+            "title": "Materials Spent"
+          },
+          "refund_amount": {
+            "type": "integer",
+            "title": "Refund Amount"
+          },
+          "leftover_handling": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leftover Handling"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "recorded_by": {
+            "type": "integer",
+            "title": "Recorded By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "materials_spent",
+          "refund_amount",
+          "leftover_handling",
+          "note",
+          "recorded_by",
+          "created_at"
+        ],
+        "title": "JobSettlementOut"
       },
       "LayoutOut": {
         "properties": {
@@ -13391,25 +14439,6 @@
         ],
         "title": "NewItemOut",
         "description": "Parts no listing covers, priced new on whole standard units (E9). Bought elsewhere."
-      },
-      "NoteIn": {
-        "properties": {
-          "note": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 500
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          }
-        },
-        "type": "object",
-        "title": "NoteIn",
-        "description": "Optional note for approve, unsuspend and activate."
       },
       "OrderActionIn": {
         "properties": {
@@ -14687,6 +15716,57 @@
           "role"
         ],
         "title": "PartyOut"
+      },
+      "PaymentIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "advance",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "amount": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amount"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received At",
+            "description": "Defaults to now; cannot be in the future"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "amount"
+        ],
+        "title": "PaymentIn",
+        "description": "The craftsman records cash received (C7). The final payment is recorded by complete."
       },
       "Pin": {
         "properties": {
@@ -18247,6 +19327,90 @@
         ],
         "title": "RequestOut"
       },
+      "ResourceIn": {
+        "properties": {
+          "delivery_method": {
+            "type": "string",
+            "enum": [
+              "pickup",
+              "seller_delivery",
+              "platform_arranged"
+            ],
+            "title": "Delivery Method",
+            "default": "pickup"
+          },
+          "delivery_by_seller": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "pickup",
+                "seller_delivery",
+                "platform_arranged"
+              ]
+            },
+            "type": "object",
+            "title": "Delivery By Seller",
+            "description": "A different leg-1 method for some sellers, by seller id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Copied to each linked order"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceLineIn"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Lines"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ResourceIn",
+        "description": "Replaces the failed linked orders (T25). New listings are ordered at their current\nprice and shipped to the workshop; with no lines, the material is covered another way\n(the craftsman's own stock or the customer's)."
+      },
+      "ResourceLineIn": {
+        "properties": {
+          "listing_id": {
+            "type": "integer",
+            "title": "Listing Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "description": "Whole units"
+          },
+          "payer": {
+            "type": "string",
+            "enum": [
+              "craftsman",
+              "customer"
+            ],
+            "title": "Payer",
+            "description": "craftsman: as a marketplace line; customer: you pay (C33)",
+            "default": "craftsman"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "listing_id",
+          "quantity"
+        ],
+        "title": "ResourceLineIn"
+      },
       "RestockIn": {
         "properties": {
           "quantity": {
@@ -20138,6 +21302,44 @@
           "city"
         ],
         "title": "WorkshopOut"
+      },
+      "app__schemas__admin__NoteIn": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "title": "NoteIn",
+        "description": "Optional note for approve, unsuspend and activate."
+      },
+      "app__schemas__jobs__NoteIn": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NoteIn"
       },
       "app__schemas__orders__PlacementOut": {
         "properties": {
