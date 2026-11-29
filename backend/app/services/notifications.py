@@ -262,6 +262,30 @@ def item_moderated(db: Session, item_type: str, item_id: int, title: str, owner_
            reason, {f"{item_type}_id": item_id})
 
 
+# ---------- reviews (6.7) ----------
+
+def _review_payload(review) -> dict[str, Any]:
+    return {"review_id": review.id, "job_id": review.job_id, "order_id": review.order_id,
+            "product_id": review.product_id}
+
+
+def review_received(db: Session, review, craftsman_user_id: int) -> None:
+    stars = "star" if review.rating == 1 else "stars"
+    notify(db, craftsman_user_id, "review.received", CRAFTING, f"New review: {review.rating} {stars}",
+           review.comment, _review_payload(review))
+
+
+def review_replied(db: Session, review, craftsman_name: str) -> None:
+    notify(db, review.reviewer_id, "review.replied", BUYING, f"{craftsman_name} replied to your review",
+           review.reply, _review_payload(review))
+
+
+def review_moderated(db: Session, review, action: str, reason: str | None) -> None:
+    """The admin hid a review or showed it again; the reviewer is told."""
+    title = "Your review was hidden" if action == "hide" else "Your review is visible again"
+    notify(db, review.reviewer_id, f"review.{action}", GENERAL, title, reason, _review_payload(review))
+
+
 # ---------- reading (GET /notifications) ----------
 
 def list_for(db: Session, user: User, params: PageParams, chip: str | None,

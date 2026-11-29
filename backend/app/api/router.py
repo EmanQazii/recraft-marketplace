@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.routes import (
     admin,
     auth,
+    chat,
     craftsmen,
     delivery,
     jobs,
@@ -17,6 +18,7 @@ from app.api.routes import (
     projects,
     reference,
     requests,
+    reviews,
 )
 
 api_router = APIRouter()
@@ -40,4 +42,7 @@ api_router.include_router(jobs.quotes_router)
 api_router.include_router(jobs.router)
 api_router.include_router(delivery.router)
 api_router.include_router(notifications.router)
+api_router.include_router(reviews.router)
+api_router.include_router(reviews.public)
+api_router.include_router(chat.router)
 api_router.include_router(admin.router)

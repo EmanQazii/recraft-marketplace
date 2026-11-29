@@ -113,6 +113,11 @@ _CODES = [
     ErrorCode("DISPUTE_NOT_YET", 409, "It is too early to dispute this job. See opens_at."),
     ErrorCode("PAYMENT_EXCEEDS_TOTAL", 409, "The payments recorded would be more than the agreed total."),
     ErrorCode("JOB_RECORD_NOT_ALLOWED", 409, "This record cannot be added at this stage of the job."),
+    # Phase 21: reviews and chat
+    ErrorCode("REVIEW_NOT_ALLOWED", 409, "Only a completed job or product order can be reviewed."),
+    ErrorCode("REVIEW_EXISTS", 409, "This job or order has already been reviewed."),
+    ErrorCode("REPLY_EXISTS", 409, "This review already has a reply."),
+    ErrorCode("CHAT_NOT_AVAILABLE", 409, "A conversation cannot be started about this item."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings
