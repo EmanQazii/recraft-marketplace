@@ -286,6 +286,19 @@ def review_moderated(db: Session, review, action: str, reason: str | None) -> No
     notify(db, review.reviewer_id, f"review.{action}", GENERAL, title, reason, _review_payload(review))
 
 
+# ---------- reports (5.12) ----------
+
+def report_handled(db: Session, report) -> None:
+    """The admin acted on a report or dismissed it; the reporter is told. The admin's note is
+    internal (it goes to the admin log), so only the outcome is shown."""
+    if report.status == "actioned":
+        title, body = "Thanks for your report", "We looked into it and took action."
+    else:
+        title, body = "Your report was reviewed", "We looked into it and found nothing that breaks the rules."
+    notify(db, report.reporter_id, f"report.{report.status}", GENERAL, title, body,
+           {"report_id": report.id, "target_type": report.target_type, "target_id": report.target_id})
+
+
 # ---------- reading (GET /notifications) ----------
 
 def list_for(db: Session, user: User, params: PageParams, chip: str | None,

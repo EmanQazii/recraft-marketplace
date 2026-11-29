@@ -9,6 +9,8 @@ from app.models import BuyerPreferences, User
 from app.schemas.auth import UserOut
 from app.schemas.preferences import PreferencesIn, PreferencesOut
 from app.schemas.profiles import CapabilitiesOut, FeatureOut, ProfileCapOut
+from app.schemas.stats import MeStatsOut
+from app.services import stats as stats_svc
 from app.services.capabilities import capabilities_for
 
 router = APIRouter(prefix="/me", tags=["me"])
@@ -66,3 +68,10 @@ def put_preferences(
     prefs.location = to_point(body.location)
     db.commit()
     return _load(db, user.id)
+
+
+@router.get("/stats", response_model=MeStatsOut)
+def my_stats(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> MeStatsOut:
+    """The Studio Stats chip (C31): seller and craftsman numbers, all time. A section is null
+    without an approved (or suspended) profile of that kind."""
+    return stats_svc.for_user(db, user)

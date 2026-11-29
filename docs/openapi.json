@@ -331,6 +331,33 @@
         ]
       }
     },
+    "/api/v1/me/stats": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "My Stats",
+        "description": "The Studio Stats chip (C31): seller and craftsman numbers, all time. A section is null\nwithout an approved (or suspended) profile of that kind.",
+        "operationId": "my_stats_api_v1_me_stats_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeStatsOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/sellers/me": {
       "get": {
         "tags": [
@@ -1181,6 +1208,33 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/craftsmen/me/products/source-options": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Source Options",
+        "description": "Material orders and completed jobs the craftsman can link as a product's source.",
+        "operationId": "source_options_api_v1_craftsmen_me_products_source_options_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceOptionsOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v1/craftsmen/me/products/{product_id}": {
@@ -2897,6 +2951,24 @@
             "description": "false also shows sold-out products"
           },
           {
+            "name": "reclaimed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "true: only products with the reclaimed tag",
+              "title": "Reclaimed"
+            },
+            "description": "true: only products with the reclaimed tag"
+          },
+          {
             "name": "lat",
             "in": "query",
             "required": false,
@@ -3459,6 +3531,64 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products/{product_id}/sources": {
+      "put": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Set Sources",
+        "description": "The \"Made from reclaimed material\" tag (C19): replaces the product's sources, up to 5;\nan empty list removes the tag. A source shows as verified only through a completed order.\nOptions come from GET /craftsmen/me/products/source-options; listings from search.",
+        "operationId": "set_sources_api_v1_products__product_id__sources_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Product Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourcesIn"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -7270,6 +7400,346 @@
         }
       }
     },
+    "/api/v1/saved": {
+      "get": {
+        "tags": [
+          "saved"
+        ],
+        "summary": "List Saved",
+        "description": "Newest first. Items that are no longer public stay, with available=false.",
+        "operationId": "list_saved_api_v1_saved_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "listing",
+                    "template",
+                    "product",
+                    "craftsman"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_SavedItemOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/saved/ids": {
+      "get": {
+        "tags": [
+          "saved"
+        ],
+        "summary": "Saved Ids",
+        "description": "Every saved id by type, to fill in the save icons.",
+        "operationId": "saved_ids_api_v1_saved_ids_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedIdsOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/saved/{item_type}/{item_id}": {
+      "post": {
+        "tags": [
+          "saved"
+        ],
+        "summary": "Save Item",
+        "description": "201 when saved now, 200 when it was already saved. 404 when the item is not public.",
+        "operationId": "save_item_api_v1_saved__item_type___item_id__post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "listing",
+                "template",
+                "product",
+                "craftsman"
+              ],
+              "type": "string",
+              "title": "Item Type"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedItemOut"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Already saved"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "saved"
+        ],
+        "summary": "Unsave Item",
+        "description": "Idempotent: 204 whether or not it was saved.",
+        "operationId": "unsave_item_api_v1_saved__item_type___item_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "listing",
+                "template",
+                "product",
+                "craftsman"
+              ],
+              "type": "string",
+              "title": "Item Type"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports": {
+      "post": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Create Report",
+        "description": "Never one's own item or account (REPORT_NOT_ALLOWED); a job only by its two parties.\nOne open report per item (REPORT_EXISTS). The admin reviews it in the dashboard.",
+        "operationId": "create_report_api_v1_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/mine": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "My Reports",
+        "description": "Newest first, with the outcome once the admin has handled each one.",
+        "operationId": "my_reports_api_v1_reports_mine_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ReportOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/approvals": {
       "get": {
         "tags": [
@@ -10798,6 +11268,347 @@
           }
         }
       }
+    },
+    "/api/v1/admin/reports": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Report List",
+        "description": "Open reports oldest first; handled ones most recently handled first.",
+        "operationId": "report_list_api_v1_admin_reports_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "reviewed",
+                    "actioned",
+                    "dismissed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "const": "all",
+                  "type": "string"
+                }
+              ],
+              "description": "all for every status",
+              "default": "open",
+              "title": "Status"
+            },
+            "description": "all for every status"
+          },
+          {
+            "name": "target_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "listing",
+                    "product",
+                    "craftsman",
+                    "job",
+                    "user",
+                    "review"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target Type"
+            }
+          },
+          {
+            "name": "target_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target Id"
+            }
+          },
+          {
+            "name": "reporter_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reporter Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AdminReportOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reports/{report_id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Report Detail",
+        "operationId": "report_detail_api_v1_admin_reports__report_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reports/{report_id}/resolve": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Resolve",
+        "description": "open -> actioned. The reason says what was done; it goes to the log, not the reporter.",
+        "operationId": "resolve_api_v1_admin_reports__report_id__resolve_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reports/{report_id}/dismiss": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Dismiss",
+        "description": "open -> dismissed: nothing breaks the rules.",
+        "operationId": "dismiss_api_v1_admin_reports__report_id__dismiss_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/app__schemas__admin__NoteIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/overview": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Overview",
+        "description": "Counts for every queue (each matches that queue's default view) and platform totals.",
+        "operationId": "admin_overview_api_v1_admin_overview_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOverviewOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -11046,6 +11857,68 @@
         ],
         "title": "AdminLogOut"
       },
+      "AdminOverviewOut": {
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "queues": {
+            "$ref": "#/components/schemas/QueueCounts"
+          },
+          "users": {
+            "$ref": "#/components/schemas/UserCounts"
+          },
+          "orders_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Orders By Status"
+          },
+          "jobs_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Jobs By Status"
+          },
+          "requests_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Requests By Status"
+          },
+          "listings_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Listings By Status"
+          },
+          "products_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Products By Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "generated_at",
+          "queues",
+          "users",
+          "orders_by_status",
+          "jobs_by_status",
+          "requests_by_status",
+          "listings_by_status",
+          "products_by_status"
+        ],
+        "title": "AdminOverviewOut"
+      },
       "AdminPortfolioOut": {
         "properties": {
           "item": {
@@ -11116,6 +11989,141 @@
           "profile"
         ],
         "title": "AdminProfileOut"
+      },
+      "AdminReportOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "target_type": {
+            "type": "string",
+            "enum": [
+              "listing",
+              "product",
+              "craftsman",
+              "job",
+              "user",
+              "review"
+            ],
+            "title": "Target Type"
+          },
+          "target_id": {
+            "type": "integer",
+            "title": "Target Id"
+          },
+          "target_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Label",
+            "description": "Null when the item no longer exists"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "spam",
+              "scam",
+              "inappropriate",
+              "wrong_information",
+              "unsafe",
+              "harassment",
+              "other"
+            ],
+            "title": "Reason"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "reviewed",
+              "actioned",
+              "dismissed"
+            ],
+            "title": "Status",
+            "description": "open, then actioned or dismissed by the admin"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "handled_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handled At"
+          },
+          "reporter": {
+            "$ref": "#/components/schemas/ReportPartyOut"
+          },
+          "target_owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportPartyOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whose item or account is reported, if anyone's"
+          },
+          "open_reports_on_target": {
+            "type": "integer",
+            "title": "Open Reports On Target",
+            "description": "Open reports about the same item, from anyone"
+          },
+          "handled_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handled By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "target_type",
+          "target_id",
+          "target_label",
+          "reason",
+          "details",
+          "status",
+          "created_at",
+          "handled_at",
+          "reporter",
+          "target_owner",
+          "open_reports_on_target",
+          "handled_by"
+        ],
+        "title": "AdminReportOut"
       },
       "AdminReviewOut": {
         "properties": {
@@ -13062,7 +14070,7 @@
           },
           "rates": {
             "items": {
-              "$ref": "#/components/schemas/RateOut"
+              "$ref": "#/components/schemas/app__schemas__craftsmen__RateOut"
             },
             "type": "array",
             "title": "Rates"
@@ -13093,6 +14101,88 @@
         ],
         "title": "CraftsmanPublic",
         "description": "GET /craftsmen/{id}. The workshop pin itself is never shown, only the distance."
+      },
+      "CraftsmanStatsOut": {
+        "properties": {
+          "profile_status": {
+            "type": "string",
+            "title": "Profile Status"
+          },
+          "jobs_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Jobs By Status"
+          },
+          "jobs_completed": {
+            "type": "integer",
+            "title": "Jobs Completed"
+          },
+          "jobs_active": {
+            "type": "integer",
+            "title": "Jobs Active"
+          },
+          "job_earnings": {
+            "type": "integer",
+            "title": "Job Earnings",
+            "description": "Agreed totals of completed jobs, in rupees"
+          },
+          "quotes": {
+            "$ref": "#/components/schemas/QuoteStats"
+          },
+          "response_rate": {
+            "$ref": "#/components/schemas/app__schemas__stats__RateOut",
+            "description": "Invitations quoted or declined before the response window closed"
+          },
+          "rating_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Avg"
+          },
+          "rating_count": {
+            "type": "integer",
+            "title": "Rating Count"
+          },
+          "products_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Products By Status"
+          },
+          "product_sales_count": {
+            "type": "integer",
+            "title": "Product Sales Count",
+            "description": "Completed product orders"
+          },
+          "product_sales_total": {
+            "type": "integer",
+            "title": "Product Sales Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile_status",
+          "jobs_by_status",
+          "jobs_completed",
+          "jobs_active",
+          "job_earnings",
+          "quotes",
+          "response_rate",
+          "rating_avg",
+          "rating_count",
+          "products_by_status",
+          "product_sales_count",
+          "product_sales_total"
+        ],
+        "title": "CraftsmanStatsOut"
       },
       "DeclineIn": {
         "properties": {
@@ -16053,6 +17143,40 @@
         ],
         "title": "ListingSearchPage"
       },
+      "ListingStat": {
+        "properties": {
+          "listing_id": {
+            "type": "integer",
+            "title": "Listing Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "project_count": {
+            "type": "integer",
+            "title": "Project Count",
+            "description": "Published projects this listing can supply (GET /listings/{id}/projects)"
+          },
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          }
+        },
+        "type": "object",
+        "required": [
+          "listing_id",
+          "title",
+          "status",
+          "project_count",
+          "views"
+        ],
+        "title": "ListingStat"
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -16249,6 +17373,37 @@
           "has_grain"
         ],
         "title": "MaterialTypeOut"
+      },
+      "MeStatsOut": {
+        "properties": {
+          "seller": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SellerStatsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "craftsman": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CraftsmanStatsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "seller",
+          "craftsman"
+        ],
+        "title": "MeStatsOut",
+        "description": "A section is null when the user has no approved or suspended profile of that kind."
       },
       "MessageIn": {
         "properties": {
@@ -17202,6 +18357,38 @@
         ],
         "title": "Page[AdminProductOut]"
       },
+      "Page_AdminReportOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminReportOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows matching the filters, ignoring limit and offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[AdminReportOut]"
+      },
       "Page_AdminReviewOut_": {
         "properties": {
           "items": {
@@ -17586,6 +18773,38 @@
         ],
         "title": "Page[ProjectCard]"
       },
+      "Page_ReportOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows matching the filters, ignoring limit and offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[ReportOut]"
+      },
       "Page_RequestOut_": {
         "properties": {
           "items": {
@@ -17617,6 +18836,38 @@
           "offset"
         ],
         "title": "Page[RequestOut]"
+      },
+      "Page_SavedItemOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SavedItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows matching the filters, ignoring limit and offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[SavedItemOut]"
       },
       "Page_TransportOut_": {
         "properties": {
@@ -18143,7 +19394,7 @@
           },
           "sources": {
             "items": {
-              "$ref": "#/components/schemas/SourceOut"
+              "$ref": "#/components/schemas/app__schemas__plans__SourceOut"
             },
             "type": "array",
             "title": "Sources"
@@ -18292,7 +19543,7 @@
           },
           "sources": {
             "items": {
-              "$ref": "#/components/schemas/SourceOut"
+              "$ref": "#/components/schemas/app__schemas__plans__SourceOut"
             },
             "type": "array",
             "title": "Sources"
@@ -19203,6 +20454,15 @@
               }
             ],
             "title": "Published At"
+          },
+          "reclaimed": {
+            "type": "boolean",
+            "title": "Reclaimed",
+            "description": "Shows the reclaimed-material tag"
+          },
+          "reclaimed_verified": {
+            "type": "boolean",
+            "title": "Reclaimed Verified"
           }
         },
         "type": "object",
@@ -19222,7 +20482,9 @@
           "image",
           "craftsman",
           "distance_km",
-          "published_at"
+          "published_at",
+          "reclaimed",
+          "reclaimed_verified"
         ],
         "title": "ProductCard"
       },
@@ -19546,6 +20808,16 @@
             "type": "boolean",
             "title": "Is Own"
           },
+          "reclaimed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReclaimedPublicOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "safety_note": {
             "type": "string",
             "title": "Safety Note",
@@ -19588,6 +20860,7 @@
           "distance_note",
           "within_delivery_radius",
           "is_own",
+          "reclaimed",
           "published_at"
         ],
         "title": "ProductDetail"
@@ -19893,6 +21166,17 @@
             "type": "array",
             "title": "Allowed Actions",
             "description": "Craftsman actions valid in the current status"
+          },
+          "reclaimed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReclaimedOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reclaimed-material tag; null without sources"
           }
         },
         "type": "object",
@@ -19919,7 +21203,8 @@
           "updated_at",
           "images",
           "missing_for_submit",
-          "allowed_actions"
+          "allowed_actions",
+          "reclaimed"
         ],
         "title": "ProductOut",
         "description": "The craftsman's own view (and the admin's): every status, the pin, the rejection reason."
@@ -20457,6 +21742,61 @@
         ],
         "title": "PublicPortfolioItem"
       },
+      "QueueCounts": {
+        "properties": {
+          "seller_approvals": {
+            "type": "integer",
+            "title": "Seller Approvals"
+          },
+          "craftsman_approvals": {
+            "type": "integer",
+            "title": "Craftsman Approvals"
+          },
+          "listings": {
+            "type": "integer",
+            "title": "Listings",
+            "description": "pending_review"
+          },
+          "products": {
+            "type": "integer",
+            "title": "Products",
+            "description": "pending_review"
+          },
+          "portfolio_items": {
+            "type": "integer",
+            "title": "Portfolio Items",
+            "description": "pending"
+          },
+          "disputes": {
+            "type": "integer",
+            "title": "Disputes",
+            "description": "open"
+          },
+          "reports": {
+            "type": "integer",
+            "title": "Reports",
+            "description": "open"
+          },
+          "transport": {
+            "type": "integer",
+            "title": "Transport",
+            "description": "pending: no transporter booked yet"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seller_approvals",
+          "craftsman_approvals",
+          "listings",
+          "products",
+          "portfolio_items",
+          "disputes",
+          "reports",
+          "transport"
+        ],
+        "title": "QueueCounts",
+        "description": "Items waiting for the admin; each matches the default view of its queue."
+      },
       "QuoteDraftOut": {
         "properties": {
           "labour_fee": {
@@ -20810,6 +22150,49 @@
         ],
         "title": "QuoteOut"
       },
+      "QuoteStats": {
+        "properties": {
+          "invitations": {
+            "type": "integer",
+            "title": "Invitations"
+          },
+          "quoted": {
+            "type": "integer",
+            "title": "Quoted",
+            "description": "Invitations answered with at least one quote"
+          },
+          "accepted": {
+            "type": "integer",
+            "title": "Accepted"
+          },
+          "waiting": {
+            "type": "integer",
+            "title": "Waiting",
+            "description": "Quoted and still valid, so not decided yet"
+          },
+          "acceptance_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceptance Ratio",
+            "description": "accepted / (quoted - waiting), 0 to 1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "invitations",
+          "quoted",
+          "accepted",
+          "waiting",
+          "acceptance_ratio"
+        ],
+        "title": "QuoteStats"
+      },
       "RankScoreOut": {
         "properties": {
           "score": {
@@ -20918,52 +22301,6 @@
         ],
         "title": "RateIn"
       },
-      "RateOut": {
-        "properties": {
-          "template_id": {
-            "type": "integer",
-            "title": "Template Id"
-          },
-          "template_slug": {
-            "type": "string",
-            "title": "Template Slug"
-          },
-          "template_title": {
-            "type": "string",
-            "title": "Template Title"
-          },
-          "labour_fee": {
-            "type": "integer",
-            "title": "Labour Fee"
-          },
-          "notes": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Notes"
-          },
-          "note": {
-            "type": "string",
-            "title": "Note",
-            "description": "Rates are estimates until confirmed in a quote",
-            "default": "Estimate at the project's default sizes. The craftsman confirms the fee in a quote (C15)."
-          }
-        },
-        "type": "object",
-        "required": [
-          "template_id",
-          "template_slug",
-          "template_title",
-          "labour_fee",
-          "notes"
-        ],
-        "title": "RateOut"
-      },
       "RatesIn": {
         "properties": {
           "rates": {
@@ -20987,7 +22324,7 @@
         "properties": {
           "rates": {
             "items": {
-              "$ref": "#/components/schemas/RateOut"
+              "$ref": "#/components/schemas/app__schemas__craftsmen__RateOut"
             },
             "type": "array",
             "title": "Rates"
@@ -21067,6 +22404,87 @@
         ],
         "title": "ReasonIn",
         "description": "Body for reject, suspend and deactivate. The reason is shown to the user and logged."
+      },
+      "ReclaimedOut": {
+        "properties": {
+          "verified": {
+            "type": "boolean",
+            "title": "Verified",
+            "description": "At least one source is verified"
+          },
+          "reused_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reused Kg",
+            "description": "Sum over verified sources with a known weight"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__products__SourceOut"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": "Verified sources were bought through ReCraft in a completed order. Kilograms are estimated from the material's size and density."
+          }
+        },
+        "type": "object",
+        "required": [
+          "verified",
+          "reused_kg",
+          "sources"
+        ],
+        "title": "ReclaimedOut"
+      },
+      "ReclaimedPublicOut": {
+        "properties": {
+          "verified": {
+            "type": "boolean",
+            "title": "Verified",
+            "description": "At least one source is verified"
+          },
+          "reused_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reused Kg",
+            "description": "Sum over verified sources with a known weight"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourcePublicOut"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": "Verified sources were bought through ReCraft in a completed order. Kilograms are estimated from the material's size and density."
+          }
+        },
+        "type": "object",
+        "required": [
+          "verified",
+          "reused_kg",
+          "sources"
+        ],
+        "title": "ReclaimedPublicOut",
+        "description": "The \"Made from reclaimed material\" tag (C19)."
       },
       "RefreshIn": {
         "properties": {
@@ -21149,6 +22567,187 @@
           "reply"
         ],
         "title": "ReplyIn"
+      },
+      "ReportIn": {
+        "properties": {
+          "target_type": {
+            "type": "string",
+            "enum": [
+              "listing",
+              "product",
+              "craftsman",
+              "job",
+              "user",
+              "review"
+            ],
+            "title": "Target Type",
+            "description": "craftsman is a craftsman profile id; user is a user id"
+          },
+          "target_id": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Target Id"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "spam",
+              "scam",
+              "inappropriate",
+              "wrong_information",
+              "unsafe",
+              "harassment",
+              "other"
+            ],
+            "title": "Reason"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details",
+            "description": "Required when the reason is other"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "target_type",
+          "target_id",
+          "reason"
+        ],
+        "title": "ReportIn"
+      },
+      "ReportOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "target_type": {
+            "type": "string",
+            "enum": [
+              "listing",
+              "product",
+              "craftsman",
+              "job",
+              "user",
+              "review"
+            ],
+            "title": "Target Type"
+          },
+          "target_id": {
+            "type": "integer",
+            "title": "Target Id"
+          },
+          "target_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Label",
+            "description": "Null when the item no longer exists"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "spam",
+              "scam",
+              "inappropriate",
+              "wrong_information",
+              "unsafe",
+              "harassment",
+              "other"
+            ],
+            "title": "Reason"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "reviewed",
+              "actioned",
+              "dismissed"
+            ],
+            "title": "Status",
+            "description": "open, then actioned or dismissed by the admin"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "handled_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handled At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "target_type",
+          "target_id",
+          "target_label",
+          "reason",
+          "details",
+          "status",
+          "created_at",
+          "handled_at"
+        ],
+        "title": "ReportOut",
+        "description": "The reporter's own view."
+      },
+      "ReportPartyOut": {
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "name",
+          "email"
+        ],
+        "title": "ReportPartyOut"
       },
       "RequestIn": {
         "properties": {
@@ -21870,6 +23469,137 @@
         ],
         "title": "RowOut"
       },
+      "SavedIdsOut": {
+        "properties": {
+          "listing": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Listing"
+          },
+          "template": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Template"
+          },
+          "product": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Product"
+          },
+          "craftsman": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Craftsman"
+          }
+        },
+        "type": "object",
+        "required": [
+          "listing",
+          "template",
+          "product",
+          "craftsman"
+        ],
+        "title": "SavedIdsOut",
+        "description": "Every saved id by type, so the client can fill in the save icons on any screen."
+      },
+      "SavedItemOut": {
+        "properties": {
+          "item_type": {
+            "type": "string",
+            "enum": [
+              "listing",
+              "template",
+              "product",
+              "craftsman"
+            ],
+            "title": "Item Type",
+            "description": "listing (a material), template (a project), product or craftsman"
+          },
+          "item_id": {
+            "type": "integer",
+            "title": "Item Id"
+          },
+          "saved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Saved At"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available",
+            "description": "Public and, for listings and products, in stock"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "Null when the item no longer exists"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtitle",
+            "description": "The seller, craftsman, category or city"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price",
+            "description": "Rupees, for listings and products"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url",
+            "description": "A thumbnail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_type",
+          "item_id",
+          "saved_at",
+          "available",
+          "title",
+          "subtitle",
+          "price",
+          "image_url"
+        ],
+        "title": "SavedItemOut",
+        "description": "One saved item with enough to draw a card. An item that is no longer public stays in the\nlist with available=false, so the user sees why it is gone, and can remove it."
+      },
       "SavedPlanOut": {
         "properties": {
           "id": {
@@ -22330,6 +24060,66 @@
         ],
         "title": "SellerProfileOut"
       },
+      "SellerStatsOut": {
+        "properties": {
+          "profile_status": {
+            "type": "string",
+            "title": "Profile Status"
+          },
+          "listings_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Listings By Status"
+          },
+          "orders_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Orders By Status"
+          },
+          "sales_count": {
+            "type": "integer",
+            "title": "Sales Count",
+            "description": "Completed material orders"
+          },
+          "sales_total": {
+            "type": "integer",
+            "title": "Sales Total",
+            "description": "Rupees for the items in completed orders, without delivery fees"
+          },
+          "units_sold": {
+            "type": "integer",
+            "title": "Units Sold"
+          },
+          "response_rate": {
+            "$ref": "#/components/schemas/app__schemas__stats__RateOut",
+            "description": "New orders confirmed, fee-revised or rejected before they expired"
+          },
+          "top_listings": {
+            "items": {
+              "$ref": "#/components/schemas/ListingStat"
+            },
+            "type": "array",
+            "title": "Top Listings",
+            "description": "Live listings, most projects first, up to 10"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile_status",
+          "listings_by_status",
+          "orders_by_status",
+          "sales_count",
+          "sales_total",
+          "units_sold",
+          "response_rate",
+          "top_listings"
+        ],
+        "title": "SellerStatsOut"
+      },
       "ServiceOfferIn": {
         "properties": {
           "title": {
@@ -22657,90 +24447,263 @@
         "title": "SizeParseOut",
         "description": "Prefills the listing form; the seller still confirms every field (D2)."
       },
-      "SourceOut": {
+      "SourceIn": {
         "properties": {
           "listing_id": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Listing Id"
           },
-          "seller_id": {
-            "type": "integer",
-            "title": "Seller Id"
+          "order_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Id"
           },
-          "seller_name": {
-            "type": "string",
-            "title": "Seller Name"
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SourceIn",
+        "description": "Exactly one of listing_id (the material it came from), order_id (a material order you\nbought) or job_id (a completed job of yours, for its offcuts)."
+      },
+      "SourceJobOption": {
+        "properties": {
+          "job_id": {
+            "type": "integer",
+            "title": "Job Id"
           },
           "title": {
             "type": "string",
             "title": "Title"
           },
-          "material_type": {
-            "type": "string",
-            "title": "Material Type"
-          },
-          "thickness_mm": {
-            "type": "integer",
-            "title": "Thickness Mm"
-          },
-          "length_mm": {
-            "type": "integer",
-            "title": "Length Mm"
-          },
-          "width_mm": {
-            "type": "integer",
-            "title": "Width Mm"
-          },
-          "grade": {
-            "type": "string",
-            "title": "Grade"
-          },
-          "unit_price": {
-            "type": "integer",
-            "title": "Unit Price"
-          },
-          "units": {
-            "type": "integer",
-            "title": "Units"
-          },
-          "units_available": {
-            "type": "integer",
-            "title": "Units Available"
-          },
-          "cost": {
-            "type": "integer",
-            "title": "Cost"
-          },
-          "parts": {
-            "items": {
-              "$ref": "#/components/schemas/PartCountOut"
-            },
-            "type": "array",
-            "title": "Parts"
-          },
-          "layout": {
-            "$ref": "#/components/schemas/LayoutOut"
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
           }
         },
         "type": "object",
         "required": [
-          "listing_id",
-          "seller_id",
-          "seller_name",
+          "job_id",
           "title",
-          "material_type",
-          "thickness_mm",
-          "length_mm",
-          "width_mm",
-          "grade",
-          "unit_price",
-          "units",
-          "units_available",
-          "cost",
-          "parts",
-          "layout"
+          "completed_at"
         ],
-        "title": "SourceOut"
+        "title": "SourceJobOption"
+      },
+      "SourceOptionsOut": {
+        "properties": {
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOrderOption"
+            },
+            "type": "array",
+            "title": "Orders"
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/SourceJobOption"
+            },
+            "type": "array",
+            "title": "Jobs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orders",
+          "jobs"
+        ],
+        "title": "SourceOptionsOut",
+        "description": "What the craftsman can link: their material orders (completed ones verify the tag) and\ntheir completed jobs. Listings are picked from search."
+      },
+      "SourceOrderOption": {
+        "properties": {
+          "order_id": {
+            "type": "integer",
+            "title": "Order Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "title",
+          "status",
+          "weight_kg",
+          "job_id",
+          "created_at"
+        ],
+        "title": "SourceOrderOption"
+      },
+      "SourcePublicOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "listing",
+              "order",
+              "job"
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "Null when the source no longer exists"
+          },
+          "listing_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Id"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified",
+            "description": "Bought through ReCraft in a completed order"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg",
+            "description": "Material reused, from the weight formula"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "title",
+          "listing_id",
+          "verified",
+          "weight_kg",
+          "note"
+        ],
+        "title": "SourcePublicOut"
+      },
+      "SourcesIn": {
+        "properties": {
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceIn"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Sources",
+            "description": "Replaces every source; empty removes the tag"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sources"
+        ],
+        "title": "SourcesIn"
       },
       "SuggestedPriceOut": {
         "properties": {
@@ -23584,6 +25547,53 @@
         ],
         "title": "UnreadCountsOut"
       },
+      "UserCounts": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Every account except admins"
+          },
+          "active": {
+            "type": "integer",
+            "title": "Active"
+          },
+          "deactivated": {
+            "type": "integer",
+            "title": "Deactivated"
+          },
+          "sellers": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Sellers",
+            "description": "Seller profiles by status"
+          },
+          "craftsmen": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Craftsmen",
+            "description": "Craftsman profiles by status"
+          },
+          "new_last_7_days": {
+            "type": "integer",
+            "title": "New Last 7 Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "active",
+          "deactivated",
+          "sellers",
+          "craftsmen",
+          "new_last_7_days"
+        ],
+        "title": "UserCounts"
+      },
       "UserOut": {
         "properties": {
           "id": {
@@ -23808,6 +25818,52 @@
         "title": "NoteIn",
         "description": "Optional note for approve, unsuspend and activate."
       },
+      "app__schemas__craftsmen__RateOut": {
+        "properties": {
+          "template_id": {
+            "type": "integer",
+            "title": "Template Id"
+          },
+          "template_slug": {
+            "type": "string",
+            "title": "Template Slug"
+          },
+          "template_title": {
+            "type": "string",
+            "title": "Template Title"
+          },
+          "labour_fee": {
+            "type": "integer",
+            "title": "Labour Fee"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "description": "Rates are estimates until confirmed in a quote",
+            "default": "Estimate at the project's default sizes. The craftsman confirms the fee in a quote (C15)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_id",
+          "template_slug",
+          "template_title",
+          "labour_fee",
+          "notes"
+        ],
+        "title": "RateOut"
+      },
       "app__schemas__jobs__NoteIn": {
         "properties": {
           "note": {
@@ -23979,6 +26035,227 @@
           "rotated"
         ],
         "title": "PlacementOut"
+      },
+      "app__schemas__plans__SourceOut": {
+        "properties": {
+          "listing_id": {
+            "type": "integer",
+            "title": "Listing Id"
+          },
+          "seller_id": {
+            "type": "integer",
+            "title": "Seller Id"
+          },
+          "seller_name": {
+            "type": "string",
+            "title": "Seller Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "material_type": {
+            "type": "string",
+            "title": "Material Type"
+          },
+          "thickness_mm": {
+            "type": "integer",
+            "title": "Thickness Mm"
+          },
+          "length_mm": {
+            "type": "integer",
+            "title": "Length Mm"
+          },
+          "width_mm": {
+            "type": "integer",
+            "title": "Width Mm"
+          },
+          "grade": {
+            "type": "string",
+            "title": "Grade"
+          },
+          "unit_price": {
+            "type": "integer",
+            "title": "Unit Price"
+          },
+          "units": {
+            "type": "integer",
+            "title": "Units"
+          },
+          "units_available": {
+            "type": "integer",
+            "title": "Units Available"
+          },
+          "cost": {
+            "type": "integer",
+            "title": "Cost"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/PartCountOut"
+            },
+            "type": "array",
+            "title": "Parts"
+          },
+          "layout": {
+            "$ref": "#/components/schemas/LayoutOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "listing_id",
+          "seller_id",
+          "seller_name",
+          "title",
+          "material_type",
+          "thickness_mm",
+          "length_mm",
+          "width_mm",
+          "grade",
+          "unit_price",
+          "units",
+          "units_available",
+          "cost",
+          "parts",
+          "layout"
+        ],
+        "title": "SourceOut"
+      },
+      "app__schemas__products__SourceOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "listing",
+              "order",
+              "job"
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "Null when the source no longer exists"
+          },
+          "listing_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Id"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified",
+            "description": "Bought through ReCraft in a completed order"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg",
+            "description": "Material reused, from the weight formula"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "order_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Id"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "title",
+          "listing_id",
+          "verified",
+          "weight_kg",
+          "note",
+          "id",
+          "order_id",
+          "job_id"
+        ],
+        "title": "SourceOut"
+      },
+      "app__schemas__stats__RateOut": {
+        "properties": {
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate",
+            "description": "answered / (answered + missed), 0 to 1"
+          },
+          "answered": {
+            "type": "integer",
+            "title": "Answered"
+          },
+          "missed": {
+            "type": "integer",
+            "title": "Missed",
+            "description": "Left without an answer until the deadline passed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rate",
+          "answered",
+          "missed"
+        ],
+        "title": "RateOut",
+        "description": "A share of answered requests. rate is null until something has been answered or missed."
       },
       "app__schemas__templates__ExtraOut": {
         "properties": {

@@ -67,6 +67,105 @@ class RestockIn(BaseModel):
     quantity: int = Field(ge=1, le=1_000, description="The new number of items ready to sell")
 
 
+# ---------- reclaimed-material tag (task 7.2, C19) ----------
+
+MAX_SOURCES = 5
+SourceKind = Literal["listing", "order", "job"]
+RECLAIMED_NOTE = ("Verified sources were bought through ReCraft in a completed order. Kilograms are estimated "
+                  "from the material's size and density.")
+
+
+class SourceIn(BaseModel):
+    """Exactly one of listing_id (the material it came from), order_id (a material order you
+    bought) or job_id (a completed job of yours, for its offcuts)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    listing_id: int | None = Field(default=None, ge=1)
+    order_id: int | None = Field(default=None, ge=1)
+    job_id: int | None = Field(default=None, ge=1)
+    note: str | None = Field(default=None, max_length=200)
+
+    @field_validator("note")
+    @classmethod
+    def _note(cls, v: str | None) -> str | None:
+        return _clean(v)
+
+    @model_validator(mode="after")
+    def _one(self) -> "SourceIn":
+        if sum(x is not None for x in (self.listing_id, self.order_id, self.job_id)) != 1:
+            raise ValueError("Give exactly one of listing_id, order_id or job_id")
+        return self
+
+    def key(self) -> tuple[str, int]:
+        kind = "listing" if self.listing_id else "order" if self.order_id else "job"
+        return kind, self.listing_id or self.order_id or self.job_id  # type: ignore[return-value]
+
+
+class SourcesIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    sources: list[SourceIn] = Field(max_length=MAX_SOURCES, description="Replaces every source; empty removes the tag")
+
+    @model_validator(mode="after")
+    def _unique(self) -> "SourcesIn":
+        keys = [s.key() for s in self.sources]
+        if len(keys) != len(set(keys)):
+            raise ValueError("Each source can be linked once")
+        return self
+
+
+class SourcePublicOut(BaseModel):
+    kind: SourceKind
+    title: str | None = Field(description="Null when the source no longer exists")
+    listing_id: int | None
+    verified: bool = Field(description="Bought through ReCraft in a completed order")
+    weight_kg: float | None = Field(description="Material reused, from the weight formula")
+    note: str | None
+
+
+class SourceOut(SourcePublicOut):
+    id: int
+    order_id: int | None
+    job_id: int | None
+
+
+class ReclaimedPublicOut(BaseModel):
+    """The "Made from reclaimed material" tag (C19)."""
+
+    verified: bool = Field(description="At least one source is verified")
+    reused_kg: float | None = Field(description="Sum over verified sources with a known weight")
+    sources: list[SourcePublicOut]
+    note: str = RECLAIMED_NOTE
+
+
+class ReclaimedOut(ReclaimedPublicOut):
+    sources: list[SourceOut]  # type: ignore[assignment]
+
+
+class SourceOrderOption(BaseModel):
+    order_id: int
+    title: str
+    status: str
+    weight_kg: float | None
+    job_id: int | None
+    created_at: datetime
+
+
+class SourceJobOption(BaseModel):
+    job_id: int
+    title: str
+    completed_at: datetime | None
+
+
+class SourceOptionsOut(BaseModel):
+    """What the craftsman can link: their material orders (completed ones verify the tag) and
+    their completed jobs. Listings are picked from search."""
+
+    orders: list[SourceOrderOption]
+    jobs: list[SourceJobOption]
+
+
 class ProductOut(BaseModel):
     """The craftsman's own view (and the admin's): every status, the pin, the rejection reason."""
 
@@ -93,6 +192,7 @@ class ProductOut(BaseModel):
     images: list[ImageOut]
     missing_for_submit: list[str] = Field(description="What must be fixed before submit; empty when ready")
     allowed_actions: list[str] = Field(description="Craftsman actions valid in the current status")
+    reclaimed: ReclaimedOut | None = Field(description="The reclaimed-material tag; null without sources")
 
 
 # ---------- public ----------
@@ -110,6 +210,7 @@ class ProductSearchParams(BaseModel):
     max_price: int | None = Field(default=None, ge=0)
     delivery_available: bool | None = None
     in_stock: bool = Field(default=True, description="false also shows sold-out products")
+    reclaimed: bool | None = Field(default=None, description="true: only products with the reclaimed tag")
     lat: float | None = Field(default=None, ge=-90, le=90,
                               description="Distance origin. Without lat/lng the signed-in user's pin is used")
     lng: float | None = Field(default=None, ge=-180, le=180)
@@ -155,6 +256,8 @@ class ProductCard(BaseModel):
     craftsman: ProductCraftsmanBrief
     distance_km: float | None = Field(description="Straight-line, when an origin is known (O4)")
     published_at: datetime | None
+    reclaimed: bool = Field(description="Shows the reclaimed-material tag")
+    reclaimed_verified: bool
 
 
 class ProductSearchPage(Page[ProductCard]):
@@ -196,6 +299,7 @@ class ProductDetail(BaseModel):
     within_delivery_radius: bool | None = Field(
         description="The craftsman delivers and the origin is inside their radius; null when unknown")
     is_own: bool
+    reclaimed: ReclaimedPublicOut | None
     safety_note: str = SAFETY_NOTE
     published_at: datetime | None
 

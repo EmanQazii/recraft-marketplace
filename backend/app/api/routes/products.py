@@ -25,9 +25,12 @@ from app.schemas.products import (
     ProductSearchParams,
     ProductStatus,
     RestockIn,
+    SourceOptionsOut,
+    SourcesIn,
 )
 from app.schemas.templates import TemplateCategoryOut
 from app.services import products as svc
+from app.services import reclaimed
 
 router = APIRouter(prefix="/products", tags=["products"])
 mine = APIRouter(prefix="/craftsmen/me/products", tags=["products"])
@@ -117,6 +120,15 @@ def relist_product(product_id: int, craftsman: CraftsmanProfile = Depends(crafts
     return svc.to_out(db, svc.craftsman_action(db, craftsman, product_id, "relist"))
 
 
+@router.put("/{product_id}/sources", response_model=ProductOut)
+def set_sources(product_id: int, body: SourcesIn, craftsman: CraftsmanProfile = Depends(craftsman_active),
+                db: Session = Depends(get_db)):
+    """The "Made from reclaimed material" tag (C19): replaces the product's sources, up to 5;
+    an empty list removes the tag. A source shows as verified only through a completed order.
+    Options come from GET /craftsmen/me/products/source-options; listings from search."""
+    return svc.to_out(db, reclaimed.set_sources(db, craftsman, product_id, body))
+
+
 @router.post("/{product_id}/images", response_model=ProductOut, status_code=status.HTTP_201_CREATED)
 def upload_image(product_id: int, file: UploadFile = File(description="JPEG, PNG or WebP"),
                  is_primary: bool | None = Form(default=None, description="Empty: the first photo becomes primary"),
@@ -151,6 +163,12 @@ def my_products(status: ProductStatus | None = None, page: PageParams = Depends(
     """Newest change first, every status unless filtered."""
     items, total = svc.list_own(db, craftsman, page, status)
     return Page(items=items, total=total, limit=page.limit, offset=page.offset)
+
+
+@mine.get("/source-options", response_model=SourceOptionsOut)
+def source_options(craftsman: CraftsmanProfile = Depends(craftsman_any), db: Session = Depends(get_db)):
+    """Material orders and completed jobs the craftsman can link as a product's source."""
+    return reclaimed.source_options(db, craftsman)
 
 
 @mine.get("/{product_id}", response_model=ProductOut)

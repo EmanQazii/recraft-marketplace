@@ -32,7 +32,7 @@ from app.schemas.products import ProductCard, ProductIn, ProductOut, ProductSear
 from app.schemas.search import DISTANCE_NOTE
 from app.schemas.templates import TemplateCategoryOut
 from app.services import images as img_svc
-from app.services import notifications
+from app.services import notifications, reclaimed
 from app.services.admin_log import log_admin_action
 from app.services.search import _CFG, _SIMPLE, _km, _prefix, _words, resolve_origin
 from app.services.settings import get_setting
@@ -169,6 +169,7 @@ def to_out_many(db: Session, products: list[Product], craftsman_status: dict[int
     if craftsman_status is None:
         craftsman_status = dict(db.execute(select(CraftsmanProfile.id, CraftsmanProfile.status).where(
             CraftsmanProfile.id.in_({p.craftsman_id for p in products}))).all())
+    tags = reclaimed.tags_for(db, products)
 
     out = []
     for p in products:
@@ -184,6 +185,7 @@ def to_out_many(db: Session, products: list[Product], craftsman_status: dict[int
             images=[img_svc.to_out(i) for i in imgs[p.id]],
             missing_for_submit=missing if p.status in ("draft", "rejected") else [],
             allowed_actions=allowed_actions(p.status, craftsman_status.get(p.craftsman_id, "approved")),
+            reclaimed=tags.get(p.id),
         ))
     return out
 
@@ -426,6 +428,8 @@ def search(db: Session, user: User | None, p: ProductSearchParams) -> dict[str, 
         stmt = stmt.where(Product.price <= p.max_price)
     if p.delivery_available is not None:
         stmt = stmt.where(Product.delivery_available.is_(p.delivery_available))
+    if p.reclaimed is not None:
+        stmt = stmt.where(reclaimed.has_tag() if p.reclaimed else ~reclaimed.has_tag())
     if p.radius_km is not None:
         stmt = stmt.where(func.ST_DWithin(Product.location, origin, p.radius_km * 1000))
 
@@ -447,12 +451,14 @@ def search(db: Session, user: User | None, p: ProductSearchParams) -> dict[str, 
 
     cats = _categories(db, {r[0].category_id for r in rows})
     images = _primary_images(db, [r[0].id for r in rows])
+    flags = reclaimed.card_flags(db, [r[0] for r in rows])
     items = [ProductCard(
         id=x.id, title=x.title, category=cats[x.category_id], price=x.price, quantity=x.quantity,
         in_stock=x.status == "active" and x.quantity > 0, length_mm=x.length_mm, width_mm=x.width_mm,
         height_mm=x.height_mm, delivery_available=x.delivery_available, rating_avg=_rating(x),
         rating_count=x.rating_count, image=img_svc.to_out(images[x.id]) if x.id in images else None,
         craftsman=_brief(c), distance_km=_km(dist), published_at=x.published_at,
+        reclaimed=flags.get(x.id, (False, False))[0], reclaimed_verified=flags.get(x.id, (False, False))[1],
     ) for x, c, dist in rows]
     return dict(items=items, total=total, limit=p.limit, offset=p.offset, origin=source,
                 distance_note=DISTANCE_NOTE if source else None)
@@ -497,6 +503,7 @@ def detail(db: Session, user: User | None, product_id: int, lat: float | None, l
                        active_products=active, member_since=owner.created_at),
         distance_km=km, origin=source, distance_note=DISTANCE_NOTE if source else None,
         within_delivery_radius=within, is_own=is_own, published_at=product.published_at,
+        reclaimed=reclaimed.public(reclaimed.tags_for(db, [product]).get(product.id)),
     )
 
 

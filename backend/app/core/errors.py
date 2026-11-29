@@ -118,6 +118,11 @@ _CODES = [
     ErrorCode("REVIEW_EXISTS", 409, "This job or order has already been reviewed."),
     ErrorCode("REPLY_EXISTS", 409, "This review already has a reply."),
     ErrorCode("CHAT_NOT_AVAILABLE", 409, "A conversation cannot be started about this item."),
+    # Phase 23: extras
+    ErrorCode("SAVED_LIMIT_REACHED", 409, "You have saved the maximum number of items. Remove some first."),
+    ErrorCode("REPORT_NOT_ALLOWED", 409, "This cannot be reported."),
+    ErrorCode("REPORT_EXISTS", 409, "You already have an open report about this."),
+    ErrorCode("SOURCE_NOT_ALLOWED", 409, "This cannot be linked as the material source of a product."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings

@@ -17,8 +17,10 @@ from app.api.routes import (
     profiles,
     projects,
     reference,
+    reports,
     requests,
     reviews,
+    saved,
 )
 
 api_router = APIRouter()
@@ -45,4 +47,6 @@ api_router.include_router(notifications.router)
 api_router.include_router(reviews.router)
 api_router.include_router(reviews.public)
 api_router.include_router(chat.router)
+api_router.include_router(saved.router)
+api_router.include_router(reports.router)
 api_router.include_router(admin.router)
