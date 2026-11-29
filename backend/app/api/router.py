@@ -14,6 +14,7 @@ from app.api.routes import (
     profiles,
     projects,
     reference,
+    requests,
 )
 
 api_router = APIRouter()
@@ -32,5 +33,6 @@ api_router.include_router(products.router)
 api_router.include_router(projects.router)
 api_router.include_router(plans.router)
 api_router.include_router(orders.router)
+api_router.include_router(requests.router)
 api_router.include_router(delivery.router)
 api_router.include_router(admin.router)

@@ -103,6 +103,12 @@ _CODES = [
     ErrorCode("DISPUTE_WINDOW_CLOSED", 409, "The time to dispute this order has passed."),
     ErrorCode("DISPUTE_EXISTS", 409, "This order has already been disputed."),
     ErrorCode("DISPUTE_NOT_OPEN", 409, "This dispute has already been resolved."),
+    # Phase 17: requests and quotes
+    ErrorCode("REQUEST_LIMIT_REACHED", 409, "You have reached the limit of open job requests."),
+    ErrorCode("CRAFTSMAN_UNAVAILABLE", 409, "This craftsman is not taking new requests right now."),
+    ErrorCode("INVITATION_EXPIRED", 409, "The time to respond to this request has passed."),
+    ErrorCode("QUOTE_EXPIRED", 409, "This quote is no longer valid. Ask the craftsman for a new version."),
+    ErrorCode("MATERIAL_SOURCE_NOT_ALLOWED", 422, "This material source does not match the request's material mode."),
     # State machines
     ErrorCode("ILLEGAL_TRANSITION", 409, "This status change is not allowed."),
     # System settings

@@ -116,10 +116,10 @@ def save(db: Session, user: User, body: PlanRequest) -> SavedPlanOut:
     db.add(run)
     db.commit()
     db.refresh(run)
-    return _saved_out(db, run)
+    return saved_out(db, run)
 
 
-def _saved_out(db: Session, run: PlanRun) -> SavedPlanOut:
+def saved_out(db: Session, run: PlanRun) -> SavedPlanOut:
     plan: AnyPlanResult = PlanResult(**run.result)
     if savings_visible(db):
         savings = None
@@ -139,7 +139,7 @@ def _own_run(db: Session, user: User, plan_id: int, check: Callable[[User, int],
 
 
 def get(db: Session, user: User, plan_id: int, check: Callable[[User, int], None]) -> SavedPlanOut:
-    return _saved_out(db, _own_run(db, user, plan_id, check))
+    return saved_out(db, _own_run(db, user, plan_id, check))
 
 
 def recost(db: Session, user: User, plan_id: int, body: DestinationIn,

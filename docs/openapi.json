@@ -5053,6 +5053,537 @@
         }
       }
     },
+    "/api/v1/requests": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Create Request",
+        "description": "Invite up to 3 approved craftsmen who are taking work (C13). template: attach your saved\nplan (plan_id). custom: a title, a description and optional sizes; add photos next.\n\nAt most max_open_requests open requests (409 REQUEST_LIMIT_REACHED, C36). Inviting\nyourself is 403 SELF_DEALING (C17). Each craftsman has request_response_hours to quote or\ndecline. The leg-2 destination defaults to your saved pin.",
+        "operationId": "create_request_api_v1_requests_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "My Requests",
+        "description": "customer: requests you sent. crafting: requests you were invited to (your invitation\nonly). Newest first.",
+        "operationId": "my_requests_api_v1_requests_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "customer",
+                "crafting"
+              ],
+              "type": "string",
+              "default": "customer",
+              "title": "Role"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "open",
+                  "accepted",
+                  "cancelled",
+                  "expired",
+                  "closed"
+                ],
+                "type": "string"
+              },
+              "title": "Status"
+            }
+          },
+          {
+            "name": "open",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Open"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_RequestOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{request_id}": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Request Detail",
+        "description": "The customer sees every invitation and every quote version; an invited craftsman sees\nonly their own; an admin sees everything.",
+        "operationId": "request_detail_api_v1_requests__request_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{request_id}/cancel": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Cancel Request",
+        "description": "The customer withdraws an open request. Every live invitation and active quote closes.",
+        "operationId": "cancel_request_api_v1_requests__request_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{request_id}/images": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Upload Request Image",
+        "description": "Photos for the request (mostly custom ones), while it is open.",
+        "operationId": "upload_request_image_api_v1_requests__request_id__images_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_request_image_api_v1_requests__request_id__images_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{request_id}/images/{image_id}": {
+      "delete": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Delete Request Image",
+        "operationId": "delete_request_image_api_v1_requests__request_id__images__image_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Request Id"
+            }
+          },
+          {
+            "name": "image_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Image Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{request_id}/quote-draft": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Quote Draft",
+        "description": "A prefilled quote form; nothing is saved. Labour comes from your rate for the project\n(C15), material lines from the plan recomputed to your workshop (C14), the leg-2 line from\nyour delivery settings (C28).",
+        "operationId": "quote_draft_api_v1_requests__request_id__quote_draft_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteDraftOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{request_id}/quotes": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Submit Quote",
+        "description": "Version 1, or a re-quote: the active version is superseded and the new one is valid for\nquote_validity_hours (C4, C37). Material source per line must fit the request's material\nmode (422 MATERIAL_SOURCE_NOT_ALLOWED). After the response window or the quote's validity\nthe invitation has expired: 409 INVITATION_EXPIRED. Not while your profile is suspended.",
+        "operationId": "submit_quote_api_v1_requests__request_id__quotes_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{request_id}/decline": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Decline Request",
+        "description": "requested -> declined, with an optional reason. A suspended craftsman can still decline.",
+        "operationId": "decline_request_api_v1_requests__request_id__decline_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/DeclineIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/delivery/estimate": {
       "get": {
         "tags": [
@@ -8861,6 +9392,32 @@
         ],
         "title": "Body_upload_portfolio_image_api_v1_craftsmen_me_portfolio__item_id__images_post"
       },
+      "Body_upload_request_image_api_v1_requests__request_id__images_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "JPEG, PNG or WebP"
+          },
+          "is_primary": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Primary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_request_image_api_v1_requests__request_id__images_post"
+      },
       "BuildableProject": {
         "properties": {
           "id": {
@@ -9176,6 +9733,53 @@
           "per_unit"
         ],
         "title": "CostsOut"
+      },
+      "CraftsmanBriefOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "rating_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Avg"
+          },
+          "rating_count": {
+            "type": "integer",
+            "title": "Rating Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "city",
+          "rating_avg",
+          "rating_count"
+        ],
+        "title": "CraftsmanBriefOut"
       },
       "CraftsmanCard": {
         "properties": {
@@ -9828,6 +10432,25 @@
         ],
         "title": "CraftsmanPublic",
         "description": "GET /craftsmen/{id}. The workshop pin itself is never shown, only the distance."
+      },
+      "DeclineIn": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DeclineIn"
       },
       "DeliveryEstimateOut": {
         "properties": {
@@ -10720,6 +11343,37 @@
         ],
         "title": "ErrorCodeOut"
       },
+      "ExtraLineIn": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Description",
+            "description": "Screws, glue, finish, fittings"
+          },
+          "quantity": {
+            "type": "number",
+            "maximum": 10000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "amount": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Amount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "description",
+          "amount"
+        ],
+        "title": "ExtraLineIn"
+      },
       "FeatureOut": {
         "properties": {
           "allowed": {
@@ -10945,6 +11599,106 @@
         ],
         "title": "ImageOut",
         "description": "Shared by listings, products, portfolio items and job requests (DB4)."
+      },
+      "InvitationOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "craftsman": {
+            "$ref": "#/components/schemas/CraftsmanBriefOut"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "quoted",
+              "declined",
+              "expired",
+              "closed",
+              "accepted"
+            ],
+            "title": "Status",
+            "description": "Past its response window or quote validity shows as expired"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At",
+            "description": "Respond by (request_response_hours)"
+          },
+          "responded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responded At"
+          },
+          "decline_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decline Reason"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuoteOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The current version: the active one, else the latest"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteOut"
+            },
+            "type": "array",
+            "title": "Versions",
+            "description": "Every version, newest first"
+          },
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Actions",
+            "description": "What the viewer can do with this invitation now"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "craftsman",
+          "status",
+          "expires_at",
+          "responded_at",
+          "decline_reason",
+          "quote",
+          "versions",
+          "actions"
+        ],
+        "title": "InvitationOut"
       },
       "LayoutOut": {
         "properties": {
@@ -11916,6 +12670,72 @@
           "types"
         ],
         "title": "MaterialCategoryOut"
+      },
+      "MaterialLineIn": {
+        "properties": {
+          "part_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part Key",
+            "description": "The template part, if any"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Description"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "customer",
+              "craftsman",
+              "marketplace"
+            ],
+            "title": "Source"
+          },
+          "listing_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Id",
+            "description": "Needed for marketplace; optional for customer"
+          },
+          "quantity": {
+            "type": "number",
+            "maximum": 10000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "amount": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Amount",
+            "description": "Rs for the whole line"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "description",
+          "source",
+          "amount"
+        ],
+        "title": "MaterialLineIn"
       },
       "MaterialTypeBrief": {
         "properties": {
@@ -13064,6 +13884,38 @@
           "offset"
         ],
         "title": "Page[ProjectCard]"
+      },
+      "Page_RequestOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RequestOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows matching the filters, ignoring limit and offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[RequestOut]"
       },
       "Page_TransportOut_": {
         "properties": {
@@ -15853,6 +16705,359 @@
         ],
         "title": "PublicPortfolioItem"
       },
+      "QuoteDraftOut": {
+        "properties": {
+          "labour_fee": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labour Fee",
+            "description": "Your rate for the project x quantity; None without a rate"
+          },
+          "labour_note": {
+            "type": "string",
+            "title": "Labour Note"
+          },
+          "materials": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialLineIn"
+            },
+            "type": "array",
+            "title": "Materials"
+          },
+          "extras": {
+            "items": {
+              "$ref": "#/components/schemas/ExtraLineIn"
+            },
+            "type": "array",
+            "title": "Extras"
+          },
+          "leg2_method": {
+            "type": "string",
+            "enum": [
+              "collect",
+              "craftsman_delivery"
+            ],
+            "title": "Leg2 Method"
+          },
+          "delivery_fee": {
+            "type": "integer",
+            "title": "Delivery Fee"
+          },
+          "delivery_note": {
+            "type": "string",
+            "title": "Delivery Note"
+          },
+          "valid_hours": {
+            "type": "integer",
+            "title": "Valid Hours"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanResultWithSavings"
+              },
+              {
+                "$ref": "#/components/schemas/PlanResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          }
+        },
+        "type": "object",
+        "required": [
+          "labour_fee",
+          "labour_note",
+          "materials",
+          "extras",
+          "leg2_method",
+          "delivery_fee",
+          "delivery_note",
+          "valid_hours",
+          "plan"
+        ],
+        "title": "QuoteDraftOut",
+        "description": "A starting point for the quote form; nothing is saved. Template requests are planned\nagain with your workshop as the destination (C14), against current stock and prices."
+      },
+      "QuoteIn": {
+        "properties": {
+          "labour_fee": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Labour Fee"
+          },
+          "materials": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialLineIn"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Materials"
+          },
+          "extras": {
+            "items": {
+              "$ref": "#/components/schemas/ExtraLineIn"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Extras"
+          },
+          "leg2_method": {
+            "type": "string",
+            "enum": [
+              "collect",
+              "craftsman_delivery"
+            ],
+            "title": "Leg2 Method",
+            "description": "collect, or you deliver the finished piece",
+            "default": "collect"
+          },
+          "delivery_fee": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Delivery Fee",
+            "description": "Leg 2 line (C28); 0 when collected",
+            "default": 0
+          },
+          "timeline_days": {
+            "type": "integer",
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Timeline Days",
+            "description": "Working days from materials in hand"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "offcut_relist_consent": {
+            "type": "boolean",
+            "title": "Offcut Relist Consent",
+            "description": "May you relist the offcuts? (C18)",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "labour_fee",
+          "timeline_days"
+        ],
+        "title": "QuoteIn",
+        "description": "A new version each time. labour_fee is usually prefilled from your rate for the\nproject (C15; see the quote draft) and adjusted for the sizes."
+      },
+      "QuoteLineOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "line_type": {
+            "type": "string",
+            "enum": [
+              "material",
+              "labour",
+              "delivery",
+              "extra"
+            ],
+            "title": "Line Type"
+          },
+          "part_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part Key"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "material_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "customer",
+                  "craftsman",
+                  "marketplace"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Source"
+          },
+          "listing_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Id"
+          },
+          "quantity": {
+            "type": "number",
+            "title": "Quantity"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "in_total": {
+            "type": "boolean",
+            "title": "In Total",
+            "description": "False for customer-supplied material"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "line_type",
+          "part_key",
+          "description",
+          "material_source",
+          "listing_id",
+          "quantity",
+          "amount",
+          "in_total"
+        ],
+        "title": "QuoteLineOut"
+      },
+      "QuoteOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "invitation_id": {
+            "type": "integer",
+            "title": "Invitation Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "superseded",
+              "accepted",
+              "expired",
+              "withdrawn",
+              "closed"
+            ],
+            "title": "Status",
+            "description": "An active quote past valid_until shows as expired"
+          },
+          "labour_fee": {
+            "type": "integer",
+            "title": "Labour Fee"
+          },
+          "material_estimate": {
+            "type": "integer",
+            "title": "Material Estimate"
+          },
+          "delivery_fee": {
+            "type": "integer",
+            "title": "Delivery Fee"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "timeline_days": {
+            "type": "integer",
+            "title": "Timeline Days"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valid Until"
+          },
+          "leg2_method": {
+            "type": "string",
+            "enum": [
+              "collect",
+              "craftsman_delivery"
+            ],
+            "title": "Leg2 Method"
+          },
+          "offcut_relist_consent": {
+            "type": "boolean",
+            "title": "Offcut Relist Consent"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "invitation_id",
+          "version",
+          "status",
+          "labour_fee",
+          "material_estimate",
+          "delivery_fee",
+          "total",
+          "timeline_days",
+          "valid_until",
+          "leg2_method",
+          "offcut_relist_consent",
+          "notes",
+          "created_at",
+          "lines"
+        ],
+        "title": "QuoteOut"
+      },
       "RankScoreOut": {
         "properties": {
           "score": {
@@ -16124,6 +17329,352 @@
           "password"
         ],
         "title": "RegisterIn"
+      },
+      "RequestIn": {
+        "properties": {
+          "request_type": {
+            "type": "string",
+            "enum": [
+              "template",
+              "custom"
+            ],
+            "title": "Request Type"
+          },
+          "plan_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Id",
+            "description": "Template requests: your saved plan"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "Template requests default to the project title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "sizes": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "type": "object",
+                "maxProperties": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sizes",
+            "description": "Custom requests: free-form sizes, e.g. {\"width_mm\": 900}"
+          },
+          "material_mode": {
+            "type": "string",
+            "enum": [
+              "buyer_supplies",
+              "craftsman_sources",
+              "mixed"
+            ],
+            "title": "Material Mode",
+            "description": "Who provides the material (C5)",
+            "default": "craftsman_sources"
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
+          "delivery_location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the finished piece goes (leg 2); defaults to your pin"
+          },
+          "delivery_address": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Address"
+          },
+          "craftsman_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Craftsman Ids",
+            "description": "Up to 3 approved craftsmen (C13)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_type",
+          "craftsman_ids"
+        ],
+        "title": "RequestIn",
+        "description": "template: attach one of your saved plans (plan_id); the project and sizes come from it.\ncustom: describe the piece (description, optional sizes); add photos afterwards."
+      },
+      "RequestOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "request_type": {
+            "type": "string",
+            "enum": [
+              "template",
+              "custom"
+            ],
+            "title": "Request Type"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "accepted",
+              "cancelled",
+              "expired",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "sizes": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sizes"
+          },
+          "material_mode": {
+            "type": "string",
+            "enum": [
+              "buyer_supplies",
+              "craftsman_sources",
+              "mixed"
+            ],
+            "title": "Material Mode"
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
+          "delivery_location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "delivery_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Address"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateBriefOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plan_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Id"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanResultWithSavings"
+              },
+              {
+                "$ref": "#/components/schemas/PlanResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan",
+            "description": "The saved plan as the customer made it"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/ImageOut"
+            },
+            "type": "array",
+            "title": "Images"
+          },
+          "customer_name": {
+            "type": "string",
+            "title": "Customer Name"
+          },
+          "my_role": {
+            "type": "string",
+            "enum": [
+              "customer",
+              "craftsman",
+              "admin"
+            ],
+            "title": "My Role"
+          },
+          "invitations": {
+            "items": {
+              "$ref": "#/components/schemas/InvitationOut"
+            },
+            "type": "array",
+            "title": "Invitations",
+            "description": "A craftsman sees only their own"
+          },
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "contact_note": {
+            "type": "string",
+            "title": "Contact Note",
+            "default": "Phone numbers are shared once a quote is accepted (C40). Use chat until then."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "request_type",
+          "status",
+          "title",
+          "description",
+          "sizes",
+          "material_mode",
+          "budget",
+          "delivery_location",
+          "delivery_address",
+          "template",
+          "plan_id",
+          "plan",
+          "images",
+          "customer_name",
+          "my_role",
+          "invitations",
+          "actions",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RequestOut"
       },
       "RestockIn": {
         "properties": {
@@ -17099,6 +18650,29 @@
         ],
         "title": "SuggestedPriceOut",
         "description": "For a craftsman with a labour rate on the template (C16, C39). Always an estimate."
+      },
+      "TemplateBriefOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "title"
+        ],
+        "title": "TemplateBriefOut"
       },
       "TemplateCategoryOut": {
         "properties": {
