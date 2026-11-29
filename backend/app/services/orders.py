@@ -17,7 +17,8 @@ Placement runs in one transaction:
 
 The provider is the seller for material orders and the craftsman for product orders; the
 payer is the buyer (C33). The status flow after placement, disputes and the admin's
-transport fee are in order_flow; the delivery fee formula is in delivery (5.3).
+transport fee are in order_flow; the delivery fee formula is in delivery (5.3). Quote
+acceptance (6.3, services/jobs) reuses the same locks, checks and order builder.
 """
 
 from collections import defaultdict
@@ -33,6 +34,7 @@ from app.engine.search import Seller, estimate_delivery
 from app.models import (
     CraftsmanProfile,
     Dispute,
+    Job,
     Listing,
     MaterialType,
     Order,
@@ -113,7 +115,7 @@ def _lock_buyer(db: Session, user: User) -> None:
     db.execute(select(User.id).where(User.id == user.id).with_for_update())
 
 
-def _lock(db: Session, model, ids: list[int]) -> dict[int, Any]:
+def lock_rows(db: Session, model, ids: list[int]) -> dict[int, Any]:
     """Locks the rows in ascending id order and returns them freshly loaded."""
     stmt = (select(model).where(model.id.in_(sorted(set(ids)))).order_by(model.id)
             .with_for_update().execution_options(populate_existing=True))
@@ -122,7 +124,7 @@ def _lock(db: Session, model, ids: list[int]) -> dict[int, Any]:
 
 # ---------- delivery (5.3) ----------
 
-def _pin_of(db: Session, model, row_id: int, column: str = "location") -> Pin | None:
+def pin_of(db: Session, model, row_id: int, column: str = "location") -> Pin | None:
     row = db.execute(select(*lat_lng(getattr(model, column))).where(model.id == row_id)).first()
     return pin_or_none(row.lat, row.lng) if row else None
 
@@ -131,7 +133,7 @@ def _ship_to(db: Session, user: User, body: PlaceOrderIn, plan_pin: Pin | None) 
     return body.ship_to.location or plan_pin or saved_pin(db, user)
 
 
-def _delivery(db: Session, method: str, provider: SellerProfile | CraftsmanProfile, provider_pin: Pin | None,
+def delivery_for(db: Session, method: str, provider: SellerProfile | CraftsmanProfile, provider_pin: Pin | None,
               ship_to: Pin | None, items_deliver: bool, name: str, weight: float | None,
               longest: int | None) -> dict[str, Any]:
     """Fee, distance and transport class for one order. Pickup is free. Seller delivery uses
@@ -162,55 +164,60 @@ def _delivery(db: Session, method: str, provider: SellerProfile | CraftsmanProfi
 
 # ---------- building orders ----------
 
-def _new_order(db: Session, user: User, group: OrderGroup, body: PlaceOrderIn, *, order_type: str,
-               provider: SellerProfile | CraftsmanProfile, delivery: dict[str, Any], method: str,
-               items: list[OrderItem], weight: float | None, ship_to: Pin | None) -> Order:
+def new_order(db: Session, buyer_id: int, group: OrderGroup, *, order_type: str,
+              provider: SellerProfile | CraftsmanProfile, delivery: dict[str, Any], method: str,
+              items: list[OrderItem], weight: float | None, ship_to: Pin | None, ship_to_address: str | None,
+              buyer_note: str | None, payer_id: int | None = None, job_id: int | None = None,
+              actor_type: str = "buyer") -> Order:
+    """One placed order with its items, first history row and placed expiry. The payer is the
+    buyer unless given: a job-linked order for craftsman-sourced material is paid by the
+    craftsman (C33)."""
     items_total = sum(i.line_total for i in items)
     hours = int(get_setting(db, "order_expiry_placed_hours"))
     order = Order(
-        group_id=group.id, order_type=order_type, buyer_id=user.id, payer_id=user.id,
+        group_id=group.id, order_type=order_type, buyer_id=buyer_id, payer_id=payer_id or buyer_id,
         seller_id=provider.id if order_type == "material" else None,
-        craftsman_id=provider.id if order_type == "product" else None,
+        craftsman_id=provider.id if order_type == "product" else None, job_id=job_id,
         status="placed", delivery_method=method, ship_to_location=to_point(ship_to),
-        ship_to_address=body.ship_to.address, weight_kg=round(weight, 2) if weight is not None else None,
+        ship_to_address=ship_to_address, weight_kg=round(weight, 2) if weight is not None else None,
         items_total=items_total, total=items_total + delivery["delivery_fee"],
-        expires_at=_now() + timedelta(hours=hours), buyer_note=body.buyer_note, **delivery,
+        expires_at=_now() + timedelta(hours=hours), buyer_note=buyer_note, **delivery,
     )
     db.add(order)
     db.flush()
     for item in items:
         item.order_id = order.id
     db.add_all(items)
-    db.add(OrderStatusHistory(order_id=order.id, from_status=None, to_status="placed", actor_type="buyer",
-                              actor_id=user.id))
+    db.add(OrderStatusHistory(order_id=order.id, from_status=None, to_status="placed", actor_type=actor_type,
+                              actor_id=buyer_id))
     if method == "platform_arranged":
         db.add(TransportArrangement(order_id=order.id, status="pending"))  # the admin queue (5.11)
     return order
 
 
-def _listing_item(listing: Listing, qty: int) -> OrderItem:
+def listing_item(listing: Listing, qty: int) -> OrderItem:
     return OrderItem(listing_id=listing.id, title=listing.title, quantity=qty, unit_price=listing.price,
                      line_total=qty * listing.price, length_mm=listing.length_mm, width_mm=listing.width_mm,
                      thickness_mm=listing.thickness_mm, grade=listing.grade)
 
 
-def _listing_weight(db: Session, listing: Listing, qty: int) -> float | None:
+def listing_weight(db: Session, listing: Listing, qty: int) -> float | None:
     density = db.scalar(select(MaterialType.density_kg_m3).where(MaterialType.id == listing.material_type_id))
     w = listing_svc.weight_kg(listing, density)
     return None if w is None else w * qty
 
 
-def _longest(listings: list[Listing]) -> int | None:
+def longest(listings: list[Listing]) -> int | None:
     return delivery_svc.longest_side(*(d for x in listings for d in (x.length_mm, x.width_mm, x.thickness_mm)))
 
 
-def _sellers(db: Session, ids: set[int]) -> dict[int, tuple[SellerProfile, User]]:
+def sellers_of(db: Session, ids: set[int]) -> dict[int, tuple[SellerProfile, User]]:
     rows = db.execute(select(SellerProfile, User).join(User, User.id == SellerProfile.user_id)
                       .where(SellerProfile.id.in_(ids)))
     return {s.id: (s, u) for s, u in rows}
 
 
-def _check_listing(listing: Listing | None, seller: SellerProfile | None, owner: User | None, user: User,
+def check_listing(listing: Listing | None, seller: SellerProfile | None, owner: User | None, user: User,
                    qty: int, listing_id: int) -> None:
     if listing is None or seller is None or owner is None:
         raise AppError("NOT_FOUND", details={"listing_id": listing_id})
@@ -244,32 +251,33 @@ def place(db: Session, user: User, body: PlaceOrderIn) -> PlacementOut:
 
 def _place_listing(db: Session, user: User, body: PlaceOrderIn) -> tuple[OrderGroup, list[Order]]:
     qty = body.quantity
-    listing = _lock(db, Listing, [body.listing_id]).get(body.listing_id)
+    listing = lock_rows(db, Listing, [body.listing_id]).get(body.listing_id)
     seller, owner = (None, None)
     if listing is not None:
-        seller, owner = _sellers(db, {listing.seller_id})[listing.seller_id]
-    _check_listing(listing, seller, owner, user, qty, body.listing_id)
+        seller, owner = sellers_of(db, {listing.seller_id})[listing.seller_id]
+    check_listing(listing, seller, owner, user, qty, body.listing_id)
     if body.expected_unit_price is not None and body.expected_unit_price != listing.price:
         raise AppError("PRICE_CHANGED", details={"listing_id": listing.id, "expected": body.expected_unit_price,
                                                  "price": listing.price})
     check_limits(db, user.id, 1, [listing.id], [])
     ship_to = _ship_to(db, user, body, None)
-    weight = _listing_weight(db, listing, qty)
-    delivery = _delivery(db, body.delivery_method, seller, _pin_of(db, Listing, listing.id), ship_to,
-                         listing.delivery_available, seller.business_name, weight, _longest([listing]))
-    item = _listing_item(listing, qty)
+    weight = listing_weight(db, listing, qty)
+    delivery = delivery_for(db, body.delivery_method, seller, pin_of(db, Listing, listing.id), ship_to,
+                         listing.delivery_available, seller.business_name, weight, longest([listing]))
+    item = listing_item(listing, qty)
     listing_svc.take_stock(db, listing, qty, user.id)
     group = OrderGroup(buyer_id=user.id)
     db.add(group)
     db.flush()
-    order = _new_order(db, user, group, body, order_type="material", provider=seller, delivery=delivery,
-                       method=body.delivery_method, items=[item], weight=weight, ship_to=ship_to)
+    order = new_order(db, user.id, group, order_type="material", provider=seller, delivery=delivery,
+                      method=body.delivery_method, items=[item], weight=weight, ship_to=ship_to,
+                      ship_to_address=body.ship_to.address, buyer_note=body.buyer_note)
     return group, [order]
 
 
 def _place_product(db: Session, user: User, body: PlaceOrderIn) -> tuple[OrderGroup, list[Order]]:
     qty = body.quantity
-    product = _lock(db, Product, [body.product_id]).get(body.product_id)
+    product = lock_rows(db, Product, [body.product_id]).get(body.product_id)
     if product is None:
         raise AppError("NOT_FOUND", details={"product_id": body.product_id})
     craftsman = db.get(CraftsmanProfile, product.craftsman_id)
@@ -287,7 +295,7 @@ def _place_product(db: Session, user: User, body: PlaceOrderIn) -> tuple[OrderGr
     check_limits(db, user.id, 1, [], [product.id])
     ship_to = _ship_to(db, user, body, None)
     weight = float(product.weight_kg) * qty if product.weight_kg is not None else None
-    delivery = _delivery(db, body.delivery_method, craftsman, _pin_of(db, Product, product.id), ship_to,
+    delivery = delivery_for(db, body.delivery_method, craftsman, pin_of(db, Product, product.id), ship_to,
                          product.delivery_available, craftsman.display_name, weight,
                          delivery_svc.longest_side(product.length_mm, product.width_mm, product.height_mm))
     item = OrderItem(product_id=product.id, title=product.title, quantity=qty, unit_price=product.price,
@@ -297,8 +305,9 @@ def _place_product(db: Session, user: User, body: PlaceOrderIn) -> tuple[OrderGr
     group = OrderGroup(buyer_id=user.id)
     db.add(group)
     db.flush()
-    order = _new_order(db, user, group, body, order_type="product", provider=craftsman, delivery=delivery,
-                       method=body.delivery_method, items=[item], weight=weight, ship_to=ship_to)
+    order = new_order(db, user.id, group, order_type="product", provider=craftsman, delivery=delivery,
+                      method=body.delivery_method, items=[item], weight=weight, ship_to=ship_to,
+                      ship_to_address=body.ship_to.address, buyer_note=body.buyer_note)
     return group, [order]
 
 
@@ -322,8 +331,8 @@ def _place_plan(db: Session, user: User, body: PlaceOrderIn) -> tuple[OrderGroup
     if not before:
         raise AppError("NOTHING_TO_ORDER", details={"plan_id": run.id})
 
-    listings = _lock(db, Listing, list(before))  # held until commit; the recompute sees fresh rows
-    plan_pin = _pin_of(db, PlanRun, run.id, "destination")
+    listings = lock_rows(db, Listing, list(before))  # held until commit; the recompute sees fresh rows
+    plan_pin = pin_of(db, PlanRun, run.id, "destination")
     dest = resolve_destination(db, user, DestinationIn(
         destination=None if run.destination_craftsman_id else plan_pin,
         destination_craftsman_id=run.destination_craftsman_id))
@@ -337,10 +346,10 @@ def _place_plan(db: Session, user: User, body: PlaceOrderIn) -> tuple[OrderGroup
         raise AppError("STALE_PLAN", details={"plan_id": run.id, "changes": changes,
                                               "plan": fresh.model_dump(mode="json")})
 
-    sellers = _sellers(db, {listings[lid].seller_id for lid in before})
+    sellers = sellers_of(db, {listings[lid].seller_id for lid in before})
     by_seller: dict[int, list[int]] = defaultdict(list)
     for lid in sorted(before):
-        _check_listing(listings[lid], *sellers[listings[lid].seller_id], user, before[lid][0], lid)
+        check_listing(listings[lid], *sellers[listings[lid].seller_id], user, before[lid][0], lid)
         by_seller[listings[lid].seller_id].append(lid)
     check_limits(db, user.id, len(by_seller), list(before), [])
 
@@ -351,11 +360,11 @@ def _place_plan(db: Session, user: User, body: PlaceOrderIn) -> tuple[OrderGroup
         method = body.delivery_by_seller.get(seller_id, body.delivery_method)
         weight: float | None = 0.0
         for lid in lids:
-            w = _listing_weight(db, listings[lid], before[lid][0])
+            w = listing_weight(db, listings[lid], before[lid][0])
             weight = None if weight is None or w is None else weight + w
-        delivery = _delivery(db, method, seller, _pin_of(db, SellerProfile, seller_id), ship_to,
+        delivery = delivery_for(db, method, seller, pin_of(db, SellerProfile, seller_id), ship_to,
                              all(listings[lid].delivery_available for lid in lids), seller.business_name,
-                             weight, _longest([listings[lid] for lid in lids]))
+                             weight, longest([listings[lid] for lid in lids]))
         plans.append((seller, method, delivery, lids, weight))
 
     group = OrderGroup(buyer_id=user.id, plan_run_id=run.id)
@@ -366,10 +375,11 @@ def _place_plan(db: Session, user: User, body: PlaceOrderIn) -> tuple[OrderGroup
         items = []
         for lid in lids:
             qty = before[lid][0]
-            items.append(_listing_item(listings[lid], qty))
+            items.append(listing_item(listings[lid], qty))
             listing_svc.take_stock(db, listings[lid], qty, user.id)
-        orders.append(_new_order(db, user, group, body, order_type="material", provider=seller, delivery=delivery,
-                                 method=method, items=items, weight=weight, ship_to=ship_to))
+        orders.append(new_order(db, user.id, group, order_type="material", provider=seller, delivery=delivery,
+                                method=method, items=items, weight=weight, ship_to=ship_to,
+                                ship_to_address=body.ship_to.address, buyer_note=body.buyer_note))
     return group, orders
 
 
@@ -387,6 +397,15 @@ def provider_of(db: Session, order: Order) -> tuple[dict[str, Any], User]:
     return dict(kind="craftsman", id=c.id, name=c.display_name, city=c.city), db.get(User, c.user_id)
 
 
+def workshop_user_id(db: Session, order: Order) -> int | None:
+    """For a job-linked order: the user behind the job's craftsman (the material goes to
+    their workshop, and they pay for craftsman-sourced material)."""
+    if order.job_id is None:
+        return None
+    return db.scalar(select(CraftsmanProfile.user_id).join(Job, Job.craftsman_id == CraftsmanProfile.id)
+                     .where(Job.id == order.job_id))
+
+
 def order_out(db: Session, viewer: User, order: Order) -> OrderOut:
     db.refresh(order)
     provider, provider_user = provider_of(db, order)
@@ -395,11 +414,13 @@ def order_out(db: Session, viewer: User, order: Order) -> OrderOut:
     elif viewer.id == provider_user.id:
         role, other = "provider", db.get(User, order.buyer_id)
         other_name = other.full_name
+    elif viewer.id == workshop_user_id(db, order):
+        role, other_name, other = "workshop", provider["name"], provider_user
     else:
         role, other = "admin", provider_user
         other_name = provider["name"]
     visible = order.confirmed_at is not None or role == "admin"
-    pin = _pin_of(db, Order, order.id, "ship_to_location") if order.ship_to_location is not None else None
+    pin = pin_of(db, Order, order.id, "ship_to_location") if order.ship_to_location is not None else None
     items = db.scalars(select(OrderItem).where(OrderItem.order_id == order.id).order_by(OrderItem.id))
     history = db.scalars(select(OrderStatusHistory).where(OrderStatusHistory.order_id == order.id)
                          .order_by(OrderStatusHistory.created_at, OrderStatusHistory.id))
@@ -448,7 +469,7 @@ def get_order(db: Session, user: User, order_id: int) -> OrderOut:
     if order is None:
         raise AppError("NOT_FOUND", details={"order_id": order_id})
     _, provider_user = provider_of(db, order)
-    if not user.is_admin and user.id not in (order.buyer_id, provider_user.id):
+    if not user.is_admin and user.id not in (order.buyer_id, provider_user.id, workshop_user_id(db, order)):
         raise AppError("NOT_A_PARTY")
     return order_out(db, user, order)
 

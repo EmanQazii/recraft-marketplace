@@ -42,6 +42,7 @@ RequestRole = Literal["customer", "crafting"]
 
 MAX_MONEY = 10_000_000
 CONTACT_HIDDEN_NOTE = "Phone numbers are shared once a quote is accepted (C40). Use chat until then."
+CONTACT_ON_JOB_NOTE = "A quote was accepted: phone numbers are on the job (GET /jobs/{id})."
 
 
 def _squash(v: str | None) -> str | None:
@@ -122,8 +123,8 @@ class MaterialLineIn(BaseModel):
     description: str = Field(min_length=2, max_length=200)
     source: MaterialSource
     listing_id: int | None = Field(default=None, description="Needed for marketplace; optional for customer")
-    quantity: float = Field(default=1, gt=0, le=10_000)
-    amount: int = Field(ge=0, le=MAX_MONEY, description="Rs for the whole line")
+    quantity: float = Field(default=1, gt=0, le=10_000, description="Whole units when a listing is named")
+    amount: int = Field(ge=0, le=MAX_MONEY, description="Rs for the whole line; units x price for a listing")
 
     @field_validator("description")
     @classmethod
@@ -136,6 +137,8 @@ class MaterialLineIn(BaseModel):
             raise ValueError("A marketplace line needs listing_id")
         if self.source == "craftsman" and self.listing_id is not None:
             raise ValueError("Use source marketplace for a listing; craftsman means your own stock")
+        if self.listing_id is not None and self.quantity != int(self.quantity):
+            raise ValueError("A listing line is in whole units")
         return self
 
 
@@ -253,6 +256,7 @@ class RequestOut(BaseModel):
     my_role: Literal["customer", "craftsman", "admin"]
     invitations: list[InvitationOut] = Field(description="A craftsman sees only their own")
     actions: list[str]
+    job_id: int | None = Field(default=None, description="Set once a quote is accepted")
     contact_note: str = CONTACT_HIDDEN_NOTE
     created_at: datetime
     updated_at: datetime

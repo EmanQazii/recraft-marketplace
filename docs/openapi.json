@@ -5584,6 +5584,217 @@
         }
       }
     },
+    "/api/v1/quotes/{quote_id}/accept": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Accept Quote",
+        "description": "The customer accepts the current version of one craftsman's quote (C11, C14, C34).\n\nEvery listing the quote names must still be active with enough units at the quoted unit\nprice, else 409 STALE_PLAN with the changes and the plan recomputed at the workshop; the\nquote stays quoted (T22). Then the job is created, one linked order per seller and payer\nis placed to the workshop pin, all stock is reserved, the other invitations close and\nphone numbers are shown (C40). The payer is the craftsman for marketplace lines and you\nfor customer lines (C33). Linked orders do not count toward your open-order limit (C36).\n\nAn expired version is 409 QUOTE_EXPIRED; a superseded one is 409 ILLEGAL_TRANSITION.",
+        "operationId": "accept_quote_api_v1_quotes__quote_id__accept_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "quote_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Quote Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/AcceptIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "My Jobs",
+        "description": "customer: jobs you commissioned. crafting: jobs for your craftsman profile. Newest first.",
+        "operationId": "my_jobs_api_v1_jobs_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "customer",
+                "crafting"
+              ],
+              "type": "string",
+              "default": "customer",
+              "title": "Role"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "accepted",
+                  "materials_pending",
+                  "in_progress",
+                  "ready",
+                  "completed",
+                  "cancelled",
+                  "disputed",
+                  "settled"
+                ],
+                "type": "string"
+              },
+              "title": "Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_JobOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Job Detail",
+        "description": "The customer, the craftsman or an admin: the agreed amounts, both phone numbers, the\nworkshop pin, the linked orders and the timeline.",
+        "operationId": "job_detail_api_v1_jobs__job_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/delivery/estimate": {
       "get": {
         "tags": [
@@ -8677,6 +8888,66 @@
   },
   "components": {
     "schemas": {
+      "AcceptIn": {
+        "properties": {
+          "delivery_method": {
+            "type": "string",
+            "enum": [
+              "pickup",
+              "seller_delivery",
+              "platform_arranged"
+            ],
+            "title": "Delivery Method",
+            "default": "pickup"
+          },
+          "delivery_by_seller": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "pickup",
+                "seller_delivery",
+                "platform_arranged"
+              ]
+            },
+            "type": "object",
+            "title": "Delivery By Seller",
+            "description": "A different leg-1 method for some sellers, by seller id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Copied to each linked order"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AcceptIn",
+        "description": "How the linked material orders travel to the workshop (leg 1). Pickup means the\ncraftsman collects from the seller."
+      },
+      "AcceptOut": {
+        "properties": {
+          "job": {
+            "$ref": "#/components/schemas/JobOut"
+          },
+          "request": {
+            "$ref": "#/components/schemas/RequestOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job",
+          "request"
+        ],
+        "title": "AcceptOut"
+      },
       "AdminListingDetailOut": {
         "properties": {
           "listing": {
@@ -11700,6 +11971,259 @@
         ],
         "title": "InvitationOut"
       },
+      "JobHistoryOut": {
+        "properties": {
+          "from_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Status"
+          },
+          "to_status": {
+            "type": "string",
+            "title": "To Status"
+          },
+          "actor_type": {
+            "type": "string",
+            "title": "Actor Type"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from_status",
+          "to_status",
+          "actor_type",
+          "note",
+          "created_at"
+        ],
+        "title": "JobHistoryOut"
+      },
+      "JobOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "request_id": {
+            "type": "integer",
+            "title": "Request Id"
+          },
+          "quote_id": {
+            "type": "integer",
+            "title": "Quote Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "materials_pending",
+              "in_progress",
+              "ready",
+              "completed",
+              "cancelled",
+              "disputed",
+              "settled"
+            ],
+            "title": "Status"
+          },
+          "my_role": {
+            "type": "string",
+            "enum": [
+              "customer",
+              "craftsman",
+              "admin"
+            ],
+            "title": "My Role"
+          },
+          "agreed_total": {
+            "type": "integer",
+            "title": "Agreed Total",
+            "description": "The accepted quote's total: labour + material estimate + leg 2"
+          },
+          "labour_fee": {
+            "type": "integer",
+            "title": "Labour Fee"
+          },
+          "material_estimate": {
+            "type": "integer",
+            "title": "Material Estimate"
+          },
+          "delivery_fee": {
+            "type": "integer",
+            "title": "Delivery Fee",
+            "description": "Leg 2 line (C28)"
+          },
+          "timeline_days": {
+            "type": "integer",
+            "title": "Timeline Days"
+          },
+          "leg2_method": {
+            "type": "string",
+            "enum": [
+              "collect",
+              "craftsman_delivery"
+            ],
+            "title": "Leg2 Method"
+          },
+          "offcut_relist_consent": {
+            "type": "boolean",
+            "title": "Offcut Relist Consent"
+          },
+          "advance_amount": {
+            "type": "integer",
+            "title": "Advance Amount"
+          },
+          "advance_received": {
+            "type": "boolean",
+            "title": "Advance Received"
+          },
+          "final_received": {
+            "type": "boolean",
+            "title": "Final Received"
+          },
+          "plan_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Id",
+            "description": "The plan recomputed at the workshop on acceptance (C14)"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanResultWithSavings"
+              },
+              {
+                "$ref": "#/components/schemas/PlanResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/JobPartyOut"
+          },
+          "craftsman": {
+            "$ref": "#/components/schemas/WorkshopOut"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OrderOut"
+            },
+            "type": "array",
+            "title": "Orders",
+            "description": "Linked material orders to the workshop (leg 1)"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/JobHistoryOut"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "request_id",
+          "quote_id",
+          "title",
+          "status",
+          "my_role",
+          "agreed_total",
+          "labour_fee",
+          "material_estimate",
+          "delivery_fee",
+          "timeline_days",
+          "leg2_method",
+          "offcut_relist_consent",
+          "advance_amount",
+          "advance_received",
+          "final_received",
+          "plan_id",
+          "plan",
+          "customer",
+          "craftsman",
+          "orders",
+          "history",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "JobOut"
+      },
+      "JobPartyOut": {
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "Shown from acceptance (C40)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "name",
+          "phone"
+        ],
+        "title": "JobPartyOut"
+      },
       "LayoutOut": {
         "properties": {
           "strategy": {
@@ -12718,6 +13242,7 @@
             "maximum": 10000.0,
             "exclusiveMinimum": 0.0,
             "title": "Quantity",
+            "description": "Whole units when a listing is named",
             "default": 1
           },
           "amount": {
@@ -12725,7 +13250,7 @@
             "maximum": 10000000.0,
             "minimum": 0.0,
             "title": "Amount",
-            "description": "Rs for the whole line"
+            "description": "Rs for the whole line; units x price for a listing"
           }
         },
         "additionalProperties": false,
@@ -13076,9 +13601,11 @@
             "enum": [
               "buyer",
               "provider",
+              "workshop",
               "admin"
             ],
-            "title": "My Role"
+            "title": "My Role",
+            "description": "workshop: the craftsman of the job this order is linked to (read only)"
           },
           "provider": {
             "$ref": "#/components/schemas/ProviderOut"
@@ -13724,6 +14251,38 @@
           "offset"
         ],
         "title": "Page[DisputeOut]"
+      },
+      "Page_JobOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/JobOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows matching the filters, ignoring limit and offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[JobOut]"
       },
       "Page_ListingOut_": {
         "properties": {
@@ -17635,6 +18194,18 @@
             "type": "array",
             "title": "Actions"
           },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id",
+            "description": "Set once a quote is accepted"
+          },
           "contact_note": {
             "type": "string",
             "title": "Contact Note",
@@ -19496,6 +20067,77 @@
           "weights"
         ],
         "title": "WhatCanIBuildPage"
+      },
+      "WorkshopOut": {
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "Shown from acceptance (C40)"
+          },
+          "craftsman_id": {
+            "type": "integer",
+            "title": "Craftsman Id"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "name",
+          "phone",
+          "craftsman_id",
+          "location",
+          "address",
+          "city"
+        ],
+        "title": "WorkshopOut"
       },
       "app__schemas__orders__PlacementOut": {
         "properties": {

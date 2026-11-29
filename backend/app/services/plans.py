@@ -100,11 +100,21 @@ def save(db: Session, user: User, body: PlanRequest) -> SavedPlanOut:
     outcome = _run(db, user, template, body.params, body.quantity, body.budget, dest)
     if outcome.problems:
         raise AppError("INVALID_PARAMETERS", details={"problems": list(outcome.problems)})
+    run = store_run(db, user.id, template, outcome, dest, body.budget)
+    db.commit()
+    db.refresh(run)
+    return saved_out(db, run)
+
+
+def store_run(db: Session, user_id: int, template: Template, outcome: PlanOutcome, dest: Destination,
+              budget: int | None) -> PlanRun:
+    """Adds one plan_runs row (flushed, not committed). Quote acceptance stores the plan it
+    recomputed at the workshop the same way (C14)."""
     stored = plan_result(template, outcome, show_savings=False, destination=dest.out)  # savings live in columns
     c, s = outcome.costs, outcome.savings
     run = PlanRun(
-        user_id=user.id, template_id=template.id, params=outcome.params, quantity=outcome.quantity,
-        destination=to_point(dest.pin), destination_craftsman_id=dest.craftsman_id, budget=body.budget,
+        user_id=user_id, template_id=template.id, params=outcome.params, quantity=outcome.quantity,
+        destination=to_point(dest.pin), destination_craftsman_id=dest.craftsman_id, budget=budget,
         result=stored.model_dump(mode="json"), verdict=outcome.verdict, over_budget=outcome.over_budget,
         seller_count=outcome.seller_count,
         material_cost=c.material + c.missing,  # listings plus parts bought new; the split is in result
@@ -114,9 +124,8 @@ def save(db: Session, user: User, body: PlanRequest) -> SavedPlanOut:
         listing_ids=outcome.listing_ids,
     )
     db.add(run)
-    db.commit()
-    db.refresh(run)
-    return saved_out(db, run)
+    db.flush()
+    return run
 
 
 def saved_out(db: Session, run: PlanRun) -> SavedPlanOut:

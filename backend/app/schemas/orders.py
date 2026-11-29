@@ -146,7 +146,8 @@ class OrderOut(BaseModel):
     order_type: OrderType
     status: OrderStatus
     delivery_status: DeliveryStatus = Field(description="Derived from status (section 8)")
-    my_role: Literal["buyer", "provider", "admin"]
+    my_role: Literal["buyer", "provider", "workshop", "admin"] = Field(
+        description="workshop: the craftsman of the job this order is linked to (read only)")
     provider: ProviderOut
     buyer_id: int
     payer_id: int

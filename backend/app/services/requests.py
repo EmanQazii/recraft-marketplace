@@ -12,8 +12,9 @@ Each invitation has its own state until a quote is accepted:
     requested -> expired    no answer within request_response_hours
     quoted    -> quoted     a re-quote: a new version, the old one superseded, validity restarts
     quoted    -> expired    the current version passed its validity
-    any live  -> closed     the customer cancelled the request (or, in phase 18, accepted
-                            another craftsman's quote)
+    any live  -> closed     the customer cancelled the request, or accepted another
+                            craftsman's quote
+    quoted    -> accepted   the customer accepted the current version (services/jobs, 6.3)
 
 Expiry is applied lazily here: reads show an overdue invitation or quote as expired, and
 every write stores it first. The job sweep (6.5, phase 19) will store it on a schedule. A
@@ -22,6 +23,9 @@ else closed), so it stops counting toward the limit.
 
 Every write locks the request row, then its invitations and quotes in id order, so two
 writes to one request run one after the other. Phones stay hidden until acceptance (C40).
+
+A material line that names a listing is in whole units at the listing's price, so that
+acceptance can tell whether the price or the stock changed since the quote (T22).
 """
 
 from datetime import UTC, datetime, timedelta
@@ -36,6 +40,7 @@ from app.engine.search import Seller, estimate_delivery
 from app.models import (
     CraftsmanProfile,
     CraftsmanTemplateRate,
+    Job,
     Listing,
     PlanRun,
     Quote,
@@ -50,6 +55,8 @@ from app.models.enums import MATERIAL_SOURCES
 from app.schemas.common import PageParams, paginate
 from app.schemas.plans import plan_result
 from app.schemas.requests import (
+    CONTACT_HIDDEN_NOTE,
+    CONTACT_ON_JOB_NOTE,
     CraftsmanBriefOut,
     ExtraLineIn,
     InvitationOut,
@@ -171,7 +178,7 @@ def _settle(req: ServiceRequest, invs: list[RequestInvitation], quotes: dict[int
         req.status = _closed_status([i.status for i in invs]) or "open"
 
 
-def _lock_all(db: Session, request_id: int, now: datetime):
+def lock_all(db: Session, request_id: int, now: datetime):
     req = _lock_request(db, request_id)
     invs = _invitations(db, req.id, lock=True)
     quotes = _quotes(db, [i.id for i in invs], lock=True)
@@ -206,7 +213,7 @@ def _settle_open(db: Session, customer_id: int, now: datetime) -> int:
         ServiceRequest.customer_id == customer_id, ServiceRequest.status == "open").order_by(ServiceRequest.id)))
     still_open = 0
     for rid in ids:
-        req, _, _ = _lock_all(db, rid, now)
+        req, _, _ = lock_all(db, rid, now)
         still_open += req.status == "open"
     return still_open
 
@@ -254,7 +261,7 @@ def create(db: Session, user: User, body: RequestIn) -> RequestOut:
 def cancel(db: Session, user: User, request_id: int) -> RequestOut:
     """The customer withdraws an open request: live invitations and active quotes close."""
     try:
-        req, invs, quotes = _lock_all(db, request_id, _now())
+        req, invs, quotes = lock_all(db, request_id, _now())
         if req.customer_id != user.id:
             raise AppError("NOT_OWNER")
         if req.status != "open":
@@ -278,7 +285,7 @@ def decline(db: Session, user: User, request_id: int, reason: str | None) -> Req
     profile = _craftsman(db, user)
     now = _now()
     try:
-        req, invs, quotes = _lock_all(db, request_id, now)
+        req, invs, quotes = lock_all(db, request_id, now)
         inv = _mine(invs, profile)
         if inv.status == "expired":
             raise AppError("INVITATION_EXPIRED", details={"invitation_id": inv.id})
@@ -311,12 +318,21 @@ def _quote_lines(db: Session, req: ServiceRequest, craftsman_user: User, body: Q
                 "line": i, "source": m.source, "material_mode": req.material_mode, "allowed": sorted(allowed)})
         if m.listing_id is not None:
             listing, owner_id = listings.get(m.listing_id, (None, None))
+            units = int(m.quantity)
             if listing is None or listing.status != "active" or listing.quantity <= 0:
                 raise AppError("ITEM_UNAVAILABLE", details={"line": i, "listing_id": m.listing_id})
             payer = req.customer_id if m.source == "customer" else craftsman_user.id
-            if owner_id == payer:  # nobody buys their own listing (C17); use your own stock instead
+            # Nobody buys their own listing (C17), and the customer is the buyer of every linked
+            # order, so a listing of the customer's is never bought for them either.
+            if owner_id in (payer, req.customer_id):
                 raise AppError("SELF_DEALING", details={"action": "buy_listing", "line": i,
                                                          "listing_id": m.listing_id})
+            if units > listing.quantity:
+                raise AppError("ITEM_UNAVAILABLE", details={"line": i, "listing_id": listing.id,
+                                                            "available": listing.quantity, "asked": units})
+            if m.amount != units * listing.price:  # acceptance checks this price again (T22)
+                raise AppError("PRICE_CHANGED", details={"line": i, "listing_id": listing.id, "unit_price":
+                                                         listing.price, "expected_amount": units * listing.price})
         lines.append(QuoteLine(line_type="material", part_key=m.part_key, description=m.description,
                                material_source=m.source, listing_id=m.listing_id, quantity=m.quantity,
                                amount=m.amount))
@@ -336,7 +352,7 @@ def submit_quote(db: Session, user: User, profile: CraftsmanProfile, request_id:
     superseded and validity restarts). Needs an approved craftsman profile (C24)."""
     now = _now()
     try:
-        req, invs, quotes = _lock_all(db, request_id, now)
+        req, invs, quotes = lock_all(db, request_id, now)
         inv = _mine(invs, profile)
         if inv.status == "expired":
             raise AppError("INVITATION_EXPIRED", details={"invitation_id": inv.id})
@@ -529,7 +545,7 @@ def request_out(db: Session, user: User, req: ServiceRequest, now: datetime | No
         eff = effective[inv.id]
         actions: list[str] = []
         if status == "open" and role == "customer" and eff == "quoted" and current and current.status == "active":
-            actions.append("accept")  # phase 18
+            actions.append("accept")  # POST /quotes/{id}/accept
         if status == "open" and role == "craftsman":
             if eff in LIVE and profile.status == "approved":
                 actions.append("quote")
@@ -546,6 +562,7 @@ def request_out(db: Session, user: User, req: ServiceRequest, now: datetime | No
     template = db.get(Template, req.template_id) if req.template_id else None
     run = db.get(PlanRun, req.plan_run_id) if req.plan_run_id else None
     customer = db.get(User, req.customer_id)
+    job_id = db.scalar(select(Job.id).where(Job.request_id == req.id))
     return RequestOut(
         id=req.id, request_type=req.request_type, status=status, title=req.title, description=req.description,
         sizes=req.sizes, material_mode=req.material_mode, budget=req.budget,
@@ -557,6 +574,7 @@ def request_out(db: Session, user: User, req: ServiceRequest, now: datetime | No
         images=[images.to_out(i) for i in images.images_for(db, OWNER, req.id)],
         customer_name=customer.full_name, my_role=role, invitations=invitations,
         actions=["cancel"] if status == "open" and role == "customer" else [],
+        job_id=job_id, contact_note=CONTACT_ON_JOB_NOTE if job_id else CONTACT_HIDDEN_NOTE,
         created_at=req.created_at, updated_at=req.updated_at)
 
 
