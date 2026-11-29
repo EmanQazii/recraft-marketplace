@@ -23,3 +23,5 @@ Thumbs.db
 
 # Word lock files
 ~$*
+coverage.xml
+.coverage

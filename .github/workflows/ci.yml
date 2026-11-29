@@ -35,8 +35,18 @@ jobs:
       - run: ruff check .
       - run: python -m scripts.validate_templates
       - run: alembic upgrade head
+      - name: Migrations match the models
+        run: alembic check
+      - name: docs/openapi.json matches the app
+        run: python -m scripts.export_openapi --check
       - run: python -m scripts.load_templates
-      - run: pytest
+      - name: Tests with coverage (fails under 94%)
+        run: pytest --cov --cov-report=term --cov-report=xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: backend/coverage.xml
 
   docker:
     # The deploy image must build (task 2.9); it is not pushed anywhere.
