@@ -30,6 +30,7 @@ from app.models import Image, Listing, ListingEvent, MaterialCategory, MaterialT
 from app.schemas.common import PageParams, paginate
 from app.schemas.listings import ListingIn, ListingOut, MaterialTypeBrief
 from app.services import images as img_svc
+from app.services import notifications
 from app.services.admin_log import log_admin_action
 
 MOVES: set[tuple[str, str]] = {
@@ -415,6 +416,8 @@ def admin_action(db: Session, admin: User, listing_id: int, action: str, reason:
     _move(db, listing, to, admin.id, {"cause": f"admin_{action}", "reason": reason})
     log_admin_action(db, admin, f"listing.{action}", "listing", listing.id, reason,
                      {"from": before, "to": to, "seller_id": listing.seller_id})
+    owner_id = db.scalar(select(SellerProfile.user_id).where(SellerProfile.id == listing.seller_id))
+    notifications.item_moderated(db, "listing", listing.id, listing.title, owner_id, action, reason)
     db.commit()
     return admin_detail(db, listing.id)
 

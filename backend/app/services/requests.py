@@ -69,7 +69,7 @@ from app.schemas.requests import (
     RequestOut,
     TemplateBriefOut,
 )
-from app.services import images
+from app.services import images, notifications
 from app.services import plans as plans_svc
 from app.services.capabilities import load_profile
 from app.services.planner import compute_plan, savings_visible
@@ -165,15 +165,19 @@ def _closed_status(statuses: list[str]) -> str | None:
     return "expired" if "expired" in statuses else "closed"
 
 
-def _settle(req: ServiceRequest, invs: list[RequestInvitation], quotes: dict[int, list[Quote]],
+def _settle(db: Session, req: ServiceRequest, invs: list[RequestInvitation], quotes: dict[int, list[Quote]],
             now: datetime) -> None:
-    """Stores the overdue expiries (rows already locked) and closes a request with nothing live."""
+    """Stores the overdue expiries (rows already locked), notifies them, and closes a request
+    with nothing live. Reads only show expiry, so each one is notified once, when stored."""
     for inv in invs:
         active = _active(quotes.get(inv.id, []))
         if _overdue(inv, active, now):
             inv.status = "expired"
             if active is not None:
                 active.status = "expired"
+                notifications.quote_expired(db, req, inv.craftsman_id, active.id)
+            else:
+                notifications.invitation_expired(db, req, inv.craftsman_id)
     if req.status == "open":
         req.status = _closed_status([i.status for i in invs]) or "open"
 
@@ -182,7 +186,7 @@ def lock_all(db: Session, request_id: int, now: datetime):
     req = _lock_request(db, request_id)
     invs = _invitations(db, req.id, lock=True)
     quotes = _quotes(db, [i.id for i in invs], lock=True)
-    _settle(req, invs, quotes, now)
+    _settle(db, req, invs, quotes, now)
     return req, invs, quotes
 
 
@@ -251,6 +255,7 @@ def create(db: Session, user: User, body: RequestIn) -> RequestOut:
         expires = now + _hours(db, "request_response_hours")
         for c in invitees:
             db.add(RequestInvitation(request_id=req.id, craftsman_id=c.id, expires_at=expires))
+            notifications.request_received(db, req, c.id)
         db.commit()
     except Exception:
         db.rollback()
@@ -270,6 +275,7 @@ def cancel(db: Session, user: User, request_id: int) -> RequestOut:
         for inv in invs:
             if inv.status in LIVE:
                 inv.status = "closed"
+                notifications.request_cancelled(db, req, inv.craftsman_id)
             for q in quotes[inv.id]:
                 if q.status == "active":
                     q.status = "closed"
@@ -293,7 +299,8 @@ def decline(db: Session, user: User, request_id: int, reason: str | None) -> Req
             raise _illegal("invitation", inv.status, "declined")
         inv.status, inv.responded_at = "declined", now
         inv.decline_reason = " ".join(reason.split()) or None if reason else None
-        _settle(req, invs, quotes, now)
+        notifications.request_declined(db, req, inv.craftsman_id, inv.decline_reason)
+        _settle(db, req, invs, quotes, now)
         db.commit()
     except Exception:
         db.rollback()
@@ -377,6 +384,7 @@ def submit_quote(db: Session, user: User, profile: CraftsmanProfile, request_id:
             db.add(line)
         inv.status = "quoted"
         inv.responded_at = inv.responded_at or now
+        notifications.quote_received(db, req, inv.craftsman_id, quote.id, quote.version, quote.total)
         db.commit()
     except Exception:
         db.rollback()

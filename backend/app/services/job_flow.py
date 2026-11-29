@@ -16,7 +16,8 @@ After acceptance (services/jobs) a job has one state:
     completed         -> disputed           either party within dispute_window_days (C32)
     disputed          -> completed, cancelled or settled   admin (services/disputes)
 
-Every move goes through move(), which writes job_status_history. Any other move is 409
+Every move goes through move(), which writes job_status_history and notifies the other
+party (both for a system or admin move; 6.6). Any other move is 409
 ILLEGAL_TRANSITION (T21). No job is cancelled automatically: once work starts the piece may
 already be made. A job is disputed at most once, like an order.
 
@@ -37,7 +38,8 @@ writes the job, so the order sweep does not need the job lock.
 The sweep (6.5) runs in the same APScheduler worker as order expiry and claims rows the same
 way (FOR UPDATE SKIP LOCKED, recheck, commit each). It stores expired invitations and quotes
 (request_response_hours, quote_validity_hours), which reads already apply lazily, and stamps
-the 7-day ready reminder (job_ready_reminder_days; the notification itself is phase 20).
+the 7-day ready reminder (job_ready_reminder_days) and the quote-expiring reminder
+(quote_expiry_reminder_hours before validity ends), each sent once and notified (6.6).
 The two dispute options of C38 need no stored state: they appear in actions once due.
 """
 
@@ -65,7 +67,7 @@ from app.models import (
     ServiceRequest,
     User,
 )
-from app.services import order_flow
+from app.services import notifications, order_flow
 from app.services import orders as orders_svc
 from app.services import requests as requests_svc
 from app.services.settings import get_setting
@@ -130,6 +132,7 @@ def move(db: Session, job: Job, to: str, actor: str, actor_id: int | None, *, no
     job.closed_at = now if to in CLOSED else None  # a disputed job is open again
     db.add(JobStatusHistory(job_id=job.id, from_status=before, to_status=to, actor_type=actor,
                             actor_id=actor_id, note=note))
+    notifications.job_moved(db, job, before, to, actor_id, note)
     db.flush()
 
 
@@ -375,6 +378,7 @@ def record_payment(db: Session, user: User, job_id: int, kind: str, amount: int,
         if kind == "advance":
             job.advance_amount += amount
             job.advance_received = True
+        notifications.job_payment(db, job, kind, amount, user.id)
         db.flush()
         return job
     return _run(db, go)
@@ -392,6 +396,7 @@ def record_handover(db: Session, user: User, job_id: int, kind: str, description
                                                               "allowed": list(HANDOVER_STATUSES[kind])})
         db.add(JobHandover(job_id=job.id, kind=kind, description=description, note=order_flow._clean(note),
                            recorded_by=user.id, handed_at=_when(handed_at, "handed_at", now)))
+        notifications.job_handover(db, job, kind, description, user.id)
         db.flush()
         return job
     return _run(db, go)
@@ -463,8 +468,8 @@ def expire_requests(db: Session, now: datetime | None = None, limit: int = 500) 
 
 
 def ready_reminders(db: Session, now: datetime | None = None, limit: int = 500) -> list[int]:
-    """Stamps ready_reminder_sent_at on jobs ready for job_ready_reminder_days (C38). Phase 20
-    sends the notification to both parties from here."""
+    """Reminds both parties of jobs ready for job_ready_reminder_days (C38), once:
+    ready_reminder_sent_at marks it sent."""
     now = now or _now()
     cutoff = now - _days(db, "job_ready_reminder_days")
     done: list[int] = []
@@ -481,8 +486,40 @@ def ready_reminders(db: Session, now: datetime | None = None, limit: int = 500) 
             db.rollback()
             continue
         job.ready_reminder_sent_at = now
+        notifications.job_ready_reminder(db, job)
         db.commit()
         done.append(job.id)
+    db.rollback()
+    return done
+
+
+def quote_reminders(db: Session, now: datetime | None = None, limit: int = 500) -> list[int]:
+    """Tells the customer once when a live quote has quote_expiry_reminder_hours left (module
+    14). Claims each quote with SKIP LOCKED and rechecks it under the lock; nothing else is
+    locked after it, so it cannot deadlock with a request write. Returns the quote ids."""
+    now = now or _now()
+    horizon = now + timedelta(hours=int(get_setting(db, "quote_expiry_reminder_hours")))
+    done: list[int] = []
+    seen: set[int] = set()
+    while len(done) < limit:
+        quote = db.scalars(select(Quote).where(
+            Quote.status == "active", Quote.expiry_reminder_sent_at.is_(None), Quote.valid_until > now,
+            Quote.valid_until <= horizon, Quote.id.notin_(seen or {-1}))
+            .order_by(Quote.valid_until, Quote.id).limit(1).with_for_update(skip_locked=True)
+            .execution_options(populate_existing=True)).first()
+        if quote is None:
+            break
+        seen.add(quote.id)
+        inv = db.get(RequestInvitation, quote.invitation_id)
+        req = db.get(ServiceRequest, inv.request_id)
+        if (quote.status != "active" or quote.expiry_reminder_sent_at is not None or quote.valid_until <= now
+                or inv.status != "quoted" or req.status != "open"):
+            db.rollback()
+            continue
+        quote.expiry_reminder_sent_at = now
+        notifications.quote_expiring(db, req, inv.craftsman_id, quote.id, quote.valid_until)
+        db.commit()
+        done.append(quote.id)
     db.rollback()
     return done
 
@@ -491,8 +528,10 @@ def ready_reminders(db: Session, now: datetime | None = None, limit: int = 500) 
 class SweepResult:
     requests: list[int]
     reminders: list[int]
+    quote_reminders: list[int]
 
 
 def sweep(db: Session, now: datetime | None = None) -> SweepResult:
     now = now or _now()
-    return SweepResult(requests=expire_requests(db, now), reminders=ready_reminders(db, now))
+    return SweepResult(requests=expire_requests(db, now), reminders=ready_reminders(db, now),
+                       quote_reminders=quote_reminders(db, now))

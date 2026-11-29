@@ -24,7 +24,7 @@ from app.models import CraftsmanProfile, Listing, Order, OrderItem, Product, Sel
 from app.models.orders import OPEN_ORDER_STATUS
 from app.schemas.common import PageParams, paginate
 from app.schemas.transport import TransportUpdateIn
-from app.services import delivery, order_flow
+from app.services import delivery, notifications, order_flow
 from app.services import orders as order_svc
 from app.services.admin_log import log_admin_action
 
@@ -141,6 +141,7 @@ def update(db: Session, admin: User, order_id: int, body: TransportUpdateIn) -> 
             t.final_fee = body.final_fee
         if body.status is not None and body.status != t.status:
             _move(order, t, body.status)
+            notifications.transport_changed(db, order, body.status, admin.id)
             changes["status"] = {"old": t.status, "new": body.status}
             t.status = body.status
             order.is_arranged = body.status in ARRANGED

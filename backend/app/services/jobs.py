@@ -70,7 +70,7 @@ from app.schemas.jobs import (
     WorkshopOut,
 )
 from app.schemas.plans import plan_result
-from app.services import job_flow
+from app.services import job_flow, notifications
 from app.services import listings as listing_svc
 from app.services import orders as orders_svc
 from app.services import plans as plans_svc
@@ -185,12 +185,14 @@ def accept(db: Session, user: User, quote_id: int, body: AcceptIn) -> AcceptOut:
             if other.id != inv.id:
                 if other.status in LIVE:
                     other.status = "closed"
+                    notifications.request_closed(db, req, other.craftsman_id)
                 for q in quotes[other.id]:
                     if q.status == "active":
                         q.status = "closed"
         job_flow.move(db, job, "materials_pending" if orders else "in_progress", job_flow.SYSTEM, None,
                       note=f"{len(orders)} linked material order(s)" if orders else "No linked material orders",
                       now=now)
+        notifications.quote_accepted(db, req, job)
         db.commit()
     except Exception:
         db.rollback()

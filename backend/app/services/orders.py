@@ -60,7 +60,7 @@ from app.schemas.orders import (
 from app.schemas.plans import DestinationIn, plan_result
 from app.services import delivery as delivery_svc
 from app.services import listings as listing_svc
-from app.services import order_flow
+from app.services import notifications, order_flow
 from app.services import products as product_svc
 from app.services.planner import compute_plan, savings_visible
 from app.services.plans import resolve_destination, saved_pin
@@ -192,6 +192,7 @@ def new_order(db: Session, buyer_id: int, group: OrderGroup, *, order_type: str,
                               actor_id=buyer_id))
     if method == "platform_arranged":
         db.add(TransportArrangement(order_id=order.id, status="pending"))  # the admin queue (5.11)
+    notifications.order_placed(db, order)
     return order
 
 

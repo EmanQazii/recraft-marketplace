@@ -120,6 +120,7 @@ class Quote(CreatedAtMixin, Base):
     total: Mapped[int] = mapped_column(Integer, nullable=False)
     timeline_days: Mapped[int] = mapped_column(Integer, nullable=False)
     valid_until: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    expiry_reminder_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # 6.6
     leg2_method: Mapped[str] = mapped_column(String(20), server_default="collect", nullable=False)
     offcut_relist_consent: Mapped[bool] = mapped_column(Boolean, server_default="false", nullable=False)  # C18
     notes: Mapped[str | None] = mapped_column(Text)

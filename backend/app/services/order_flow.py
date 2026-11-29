@@ -24,6 +24,8 @@ queue, through the same fee_revised step as a provider revision, so the buyer ha
 fee_revision_hold_hours to accept. The provider cannot confirm such an order before the fee
 is set, nor send it out before the transport is arranged.
 
+Every move also notifies the other party, or both for a system or admin move (6.6).
+
 Job-linked orders (phase 19): lock_order locks the job row before a linked order, the same
 order as job actions (job_flow), and a linked order reaching confirmed may move its job from
 materials_pending to in_progress.
@@ -52,6 +54,7 @@ from app.models import (
 )
 from app.models.orders import OPEN_ORDER_STATUS
 from app.services import listings as listing_svc
+from app.services import notifications
 from app.services import products as product_svc
 from app.services.settings import get_setting
 
@@ -159,6 +162,7 @@ def move(db: Session, order: Order, to: str, actor: str, actor_id: int | None, *
         order.cancel_reason = note
     db.add(OrderStatusHistory(order_id=order.id, from_status=before, to_status=to, actor_type=actor,
                               actor_id=actor_id, note=note))
+    notifications.order_moved(db, order, before, to, actor_id, note)
     if (rule.restores if restore_stock is None else restore_stock):
         _restore(db, order, actor_id)
     if order.delivery_method == "platform_arranged" and to in TRANSPORT_ON_CLOSE:

@@ -9,6 +9,7 @@ from app.api.routes import (
     listings,
     me,
     meta,
+    notifications,
     orders,
     plans,
     products,
@@ -38,4 +39,5 @@ api_router.include_router(requests.router)
 api_router.include_router(jobs.quotes_router)
 api_router.include_router(jobs.router)
 api_router.include_router(delivery.router)
+api_router.include_router(notifications.router)
 api_router.include_router(admin.router)

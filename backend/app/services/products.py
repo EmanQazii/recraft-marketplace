@@ -32,6 +32,7 @@ from app.schemas.products import ProductCard, ProductIn, ProductOut, ProductSear
 from app.schemas.search import DISTANCE_NOTE
 from app.schemas.templates import TemplateCategoryOut
 from app.services import images as img_svc
+from app.services import notifications
 from app.services.admin_log import log_admin_action
 from app.services.search import _CFG, _SIMPLE, _km, _prefix, _words, resolve_origin
 from app.services.settings import get_setting
@@ -559,5 +560,7 @@ def admin_action(db: Session, admin: User, product_id: int, action: str, reason:
     _move(product, to)
     log_admin_action(db, admin, f"product.{action}", "product", product.id, reason,
                      {"from": before, "to": to, "craftsman_id": product.craftsman_id})
+    owner_id = db.scalar(select(CraftsmanProfile.user_id).where(CraftsmanProfile.id == product.craftsman_id))
+    notifications.item_moderated(db, "product", product.id, product.title, owner_id, action, reason)
     db.commit()
     return admin_detail(db, product.id)

@@ -19,7 +19,7 @@ from app.core.errors import AppError
 from app.models import AdminLog, CraftsmanProfile, PortfolioItem, SellerProfile, SystemSetting, User
 from app.schemas.admin import AdminProfileOut, ApprovalItemOut, OwnerOut
 from app.schemas.common import PageParams, paginate
-from app.services import delivery, profiles
+from app.services import delivery, notifications, profiles
 from app.services.admin_log import log_admin_action
 from app.services.auth import revoke_all_tokens
 
@@ -122,6 +122,7 @@ def act_on_profile(
 
     log_admin_action(db, admin, f"{ENTITY[kind]}.{action}", ENTITY[kind], profile.id, reason,
                      {"from": before, "to": to, "user_id": profile.user_id})
+    notifications.profile_moderated(db, kind, profile.id, profile.user_id, action, reason)
     db.commit()
     return profile_detail(db, kind, profile.id, profile)
 

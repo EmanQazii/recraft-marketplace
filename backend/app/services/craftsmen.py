@@ -47,7 +47,7 @@ from app.schemas.craftsmen import (
 )
 from app.schemas.search import DISTANCE_NOTE
 from app.schemas.templates import TemplateCategoryOut
-from app.services import images
+from app.services import images, notifications
 from app.services import profiles as profile_svc
 from app.services.admin_log import log_admin_action
 from app.services.search import resolve_origin
@@ -449,5 +449,7 @@ def admin_action(db: Session, admin: User, item_id: int, action: str, reason: st
     item.reviewed_by = admin.id
     log_admin_action(db, admin, f"portfolio_item.{action}", "portfolio_item", item.id, reason,
                      {"from": before, "to": to, "craftsman_id": item.craftsman_id})
+    owner_id = db.scalar(select(CraftsmanProfile.user_id).where(CraftsmanProfile.id == item.craftsman_id))
+    notifications.item_moderated(db, "portfolio_item", item.id, item.title, owner_id, action, reason)
     db.commit()
     return admin_detail(db, item.id)

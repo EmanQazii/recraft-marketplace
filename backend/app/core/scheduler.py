@@ -35,8 +35,9 @@ def sweep_jobs() -> None:
     db = SessionLocal()
     try:
         result = sweep(db)
-        if result.requests or result.reminders:
-            log.info("job sweep: requests %s, ready reminders %s", result.requests, result.reminders)
+        if result.requests or result.reminders or result.quote_reminders:
+            log.info("job sweep: requests %s, ready reminders %s, quote reminders %s", result.requests,
+                     result.reminders, result.quote_reminders)
     except Exception:  # a failed run is logged and retried on the next tick
         log.exception("job sweep failed")
     finally:
