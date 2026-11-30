@@ -2,7 +2,7 @@ from logging.config import fileConfig
 
 from alembic import context
 from geoalchemy2 import alembic_helpers
-from sqlalchemy import create_engine, pool
+from sqlalchemy import create_engine, pool, text
 
 import app.models  # noqa: F401  (registers every table on Base.metadata)
 from app.core.config import get_settings
@@ -25,9 +25,17 @@ _POSTGIS_TABLES = {"spatial_ref_sys", "geometry_columns", "geography_columns", "
                    "raster_overviews"}
 
 
+# The postgis/postgis Docker image (CI, deploy) also installs the tiger geocoder and topology
+# extensions. Their tables live in their own schemas but show up through its search_path.
+_EXTENSION_SCHEMAS = ("tiger", "tiger_data", "topology")
+_extension_tables: set[str] = set()
+
+
 def _include_object(obj, name, type_, reflected, compare_to):
-    if type_ == "table" and reflected and compare_to is None and name in _POSTGIS_TABLES:
-        return False
+    if reflected and compare_to is None:
+        table = name if type_ == "table" else getattr(getattr(obj, "table", None), "name", None)
+        if table in _extension_tables or (type_ == "table" and name in _POSTGIS_TABLES):
+            return False
     return alembic_helpers.include_object(obj, name, type_, reflected, compare_to)
 
 
@@ -48,6 +56,10 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     engine = create_engine(_url(), poolclass=pool.NullPool)
     with engine.connect() as connection:
+        _extension_tables.update(connection.execute(
+            text("SELECT table_name FROM information_schema.tables WHERE table_schema = ANY(:s)"),
+            {"s": list(_EXTENSION_SCHEMAS)}).scalars())
+        connection.commit()  # end the autobegun read, or alembic would not commit its own work
         context.configure(connection=connection, **_OPTS)
         with context.begin_transaction():
             context.run_migrations()
