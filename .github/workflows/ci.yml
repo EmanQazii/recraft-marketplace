@@ -62,3 +62,40 @@ jobs:
       - run: docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example config --quiet
         env:
           POSTGRES_PASSWORD: ci-only
+
+  backup-drill:
+    # Task 7.6: the real stack takes a backup, the drill restores it into a scratch database,
+    # then a live restore brings back a deleted row.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deploy
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack
+        run: |
+          cp .env.example .env
+          sed -i 's/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=ci-drill-password/' .env
+          sed -i 's/^JWT_SECRET_KEY=.*/JWT_SECRET_KEY=ci-drill-secret-not-used-anywhere-else-0123456789/' .env
+          docker compose up -d --build --wait
+          # migrations run as the API starts; wait until it answers through Caddy
+          for i in $(seq 60); do curl -fs http://localhost/api/v1/health && break; sleep 2; done
+          curl -fs http://localhost/api/v1/health
+      - name: Add a row, back up
+        run: |
+          docker compose exec -T -e ADMIN_PASSWORD=drill-pass-123 api \
+            python -m scripts.create_admin drill@example.com --create --full-name "Drill Admin" --phone 03001234567
+          docker compose exec -T backup sh /scripts/backup.sh once
+          sh backup/restore.sh list
+      - name: Restore drill (scratch database)
+        run: sh backup/restore.sh check
+      - name: Live restore brings back a deleted row
+        run: |
+          q() { docker compose exec -T db psql -qtA -U recraft -d recraft -c "$1"; }
+          q "DELETE FROM users WHERE email = 'drill@example.com'"
+          [ "$(q "SELECT count(*) FROM users WHERE email = 'drill@example.com'")" = 0 ]
+          RESTORE_YES=1 sh backup/restore.sh database "$(docker compose exec -T backup sh -c 'ls /backups | grep ^recraft- | sort -r | head -1')"
+          [ "$(q "SELECT count(*) FROM users WHERE email = 'drill@example.com'")" = 1 ]
+          docker compose up -d --wait api
+      - if: failure()
+        run: docker compose logs

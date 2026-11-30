@@ -1,4 +1,4 @@
-# Minimal production stack (task 2.9): PostGIS, the API and Caddy in front.
+# Minimal production stack (task 2.9): PostGIS, the API, Caddy in front, nightly backups (7.6).
 #   cd deploy && cp .env.example .env   (fill it in)
 #   docker compose up -d --build
 # See deploy/README.md.
@@ -13,6 +13,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-recraft}
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - backups:/backups:ro  # so deploy/backup/restore.sh can pg_restore from inside
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-recraft} -d ${POSTGRES_DB:-recraft}"]
       interval: 5s
@@ -32,6 +33,28 @@ services:
     volumes:
       - media:/app/media  # uploads when STORAGE_BACKEND=local
 
+  backup:
+    # Nightly pg_dump + uploads archive into the backups volume (task 7.6). Same image as db,
+    # so pg_dump always matches the server version. See deploy/README.md, "Backups".
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    entrypoint: ["sh", "/scripts/backup.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-recraft}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-recraft}
+      TZ: ${TZ:-Asia/Karachi}
+      BACKUP_AT: ${BACKUP_AT:-03:00}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+    volumes:
+      - ./backup:/scripts:ro
+      - backups:/backups
+      - media:/media  # read for the nightly archive; written only by restore.sh media
+    depends_on:
+      db:
+        condition: service_healthy
+
   caddy:
     image: caddy:2
     restart: unless-stopped
@@ -50,5 +73,6 @@ services:
 volumes:
   pgdata:
   media:
+  backups:
   caddy_data:
   caddy_config:

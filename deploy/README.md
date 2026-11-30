@@ -53,11 +53,35 @@ cd deploy && docker compose up -d --build
 
 Database data, uploads and certificates live in named volumes, so they survive a rebuild.
 
-## Backup and restore
+## Backups (task 7.6)
+
+The `backup` service takes a backup every night at `BACKUP_AT` (default 03:00, time zone
+`TZ`, default Asia/Karachi). Each backup is a `pg_dump` of the database plus an archive of the
+uploads volume, saved in the `backups` volume. A dump is kept only once `pg_restore` can read
+it back, and the newest `BACKUP_KEEP` (default 14) of each are kept. Its log shows each run:
+`docker compose logs backup`.
 
 ```bash
-docker compose exec -T db pg_dump -U recraft -Fc recraft > recraft-$(date +%F).dump
-docker compose exec -T db pg_restore -U recraft -d recraft --clean < recraft-YYYY-MM-DD.dump
+docker compose exec backup sh /scripts/backup.sh once   # take one now (e.g. before a risky change)
+sh backup/restore.sh list                               # what is on hand
+sh backup/restore.sh check                              # restore drill, see below
+sh backup/restore.sh database recraft-20261129T030000.dump   # replace the live database
+sh backup/restore.sh media media-20261129T030000.tar.gz      # replace the uploads
+```
+
+`check` restores the newest dump (or the one named) into a scratch database, checks the
+migration version and PostGIS, prints each table's rows next to the live count, and drops the
+scratch database. Live data is not touched. Run it once a month, and before relying on a
+backup. CI runs the same drill on every push (`backup-drill` job).
+
+`database` asks you to type `restore`, stops the API, replaces the database, and starts the
+API again (which applies any migrations newer than the dump).
+
+The backups volume is on the same server, so it covers mistakes and bad deploys, not losing
+the server. Copy a dump off the server now and then:
+
+```bash
+docker compose cp backup:/backups/recraft-20261129T030000.dump .   # then scp it to your laptop
 ```
 
 ## Fallback
