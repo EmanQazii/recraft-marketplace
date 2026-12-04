@@ -23,10 +23,7 @@ class AuthSwitchPrompt extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 1,
       children: [
-        Text(
-          question,
-          style: context.type.bodySmall.copyWith(color: context.palette.textStrong),
-        ),
+        Text(question, style: context.type.bodySmall.copyWith(color: context.palette.textStrong)),
         AppTextLink(label: action, onPressed: onPressed),
       ],
     );

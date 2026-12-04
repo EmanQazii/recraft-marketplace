@@ -49,11 +49,8 @@ class _IntroScreenState extends State<IntroScreen> {
     super.dispose();
   }
 
-  void _goTo(int index) => _pages.animateToPage(
-    index,
-    duration: AppMotion.entrance,
-    curve: AppMotion.emphasized,
-  );
+  void _goTo(int index) =>
+      _pages.animateToPage(index, duration: AppMotion.entrance, curve: AppMotion.emphasized);
 
   void _next() => _isLast ? context.push(AppRoutes.onboardingInterests) : _goTo(_index + 1);
 

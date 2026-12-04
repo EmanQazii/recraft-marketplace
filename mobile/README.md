@@ -106,7 +106,11 @@ and sends users who have not finished onboarding there before home.
 | Onboarding 1–3 | Figma "Onboarding 1–3" as one swipeable carousel, plus Skip | — |
 | Interests | Figma "Onboarding 4" | stored on device per user |
 | Main focus | Figma "Onboarding 5" | stored on device per user |
-| Home | Placeholder (name, focus, sign out) until the home shell is built | `POST /auth/logout` |
+| Home shell | Figma "ReBuild / Bottom navigation": Explore, Plan, Activity, Chat, Studio. Tabs keep their state; the start tab follows the onboarding focus | `GET /conversations/unread-count`, `GET /notifications/unread-counts` (badges, every 60 s) |
+| Studio | Figma "Studio Home" (24:145); workspace cards for every application status | `GET /me/capabilities` |
+| Profile & Settings | Figma "Profile & Settings" (195:2653) without rows the backend cannot serve (addresses, privacy, editing details) | `/me`, `/me/capabilities`, `POST /auth/logout` |
+| Log out | Figma "Confirm log out" (195:2942) as a sheet | — |
+| Explore, Plan, Activity, Chat | Placeholders until their phases | — |
 
 Fonts (Roboto, Roboto Condensed) are bundled under `assets/fonts` (SIL Open Font License,
 `OFL-Roboto.txt`), so text looks the same offline and on first launch.

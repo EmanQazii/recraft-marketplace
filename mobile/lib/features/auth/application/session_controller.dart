@@ -10,9 +10,7 @@ import '../data/auth_user.dart';
 ///
 /// Failed sign-in attempts throw [ApiException] to the caller and leave the state alone, so
 /// the form can show the error.
-final sessionProvider = AsyncNotifierProvider<SessionController, AuthUser?>(
-  SessionController.new,
-);
+final sessionProvider = AsyncNotifierProvider<SessionController, AuthUser?>(SessionController.new);
 
 class SessionController extends AsyncNotifier<AuthUser?> {
   AuthRepository get _repository => ref.read(authRepositoryProvider);

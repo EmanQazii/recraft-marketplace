@@ -85,9 +85,7 @@ class _AppTextFieldState extends State<AppTextField> {
       children: [
         AnimatedDefaultTextStyle(
           duration: AppMotion.fast,
-          style: type.label.copyWith(
-            color: _focus.hasFocus ? palette.textStrong : palette.primary,
-          ),
+          style: type.label.copyWith(color: _focus.hasFocus ? palette.textStrong : palette.primary),
           child: Text(widget.label),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -142,10 +140,7 @@ class _VisibilityToggle extends StatelessWidget {
           scale: animation,
           child: FadeTransition(opacity: animation, child: child),
         ),
-        child: AppIcon(
-          hidden ? AppAssets.iconEye : AppAssets.iconEyeOff,
-          key: ValueKey(hidden),
-        ),
+        child: AppIcon(hidden ? AppAssets.iconEye : AppAssets.iconEyeOff, key: ValueKey(hidden)),
       ),
     );
   }

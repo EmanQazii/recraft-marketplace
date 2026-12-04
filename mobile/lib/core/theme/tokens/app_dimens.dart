@@ -13,6 +13,12 @@ abstract final class AppSpacing {
 
   /// Side margin of the header row (back action).
   static const headerGutter = 16.0;
+
+  /// Side margin of in-app screens (tabs, settings).
+  static const pageGutter = 20.0;
+
+  /// Inner padding of cards.
+  static const card = 15.0;
 }
 
 abstract final class AppRadii {
@@ -22,6 +28,9 @@ abstract final class AppRadii {
   /// Inputs and choice cards.
   static const field = 14.0;
   static const md = 16.0;
+
+  /// Cards in the app (Studio, settings groups).
+  static const card = 15.0;
   static const lg = 24.0;
 
   /// Fully rounded 48 px actions.
@@ -44,6 +53,13 @@ abstract final class AppSizes {
 
   /// Height of the brand and back-action row at the top of entry screens.
   static const headerHeight = 48.0;
+
+  /// Olive bar of an inner screen (back, title) and of a tab (big title, action).
+  static const appBarHeight = 56.0;
+  static const tabBarHeight = 69.0;
+
+  /// Bottom navigation, without the system gesture area.
+  static const navigationHeight = 62.0;
 
   /// Widest a content column grows on tablets.
   static const maxContentWidth = 440.0;

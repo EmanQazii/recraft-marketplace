@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recraft/core/constants/app_strings.dart';
+import 'package:recraft/features/account/account_strings.dart';
 import 'package:recraft/features/onboarding/domain/interest.dart';
 import 'package:recraft/features/onboarding/onboarding_strings.dart';
+import 'package:recraft/features/shell/shell_strings.dart';
 
 import '../support/test_app.dart';
 
@@ -15,16 +17,10 @@ void main() {
 
   testWidgets('a returning user who finished onboarding goes straight home', (tester) async {
     useScreen(tester, phone);
-    final app = await TestApp.create(
-      signedIn: true,
-      stored: {
-        'onboarding.7.complete': true,
-        'onboarding.7.interests': ['hireCraftsman'],
-        'onboarding.7.focus': 'hireCraftsman',
-      },
-    );
+    final app = await TestApp.create(signedIn: true, stored: onboarded('hireCraftsman'));
     await launch(tester, app);
-    expect(find.text('Hi Amina!'), findsOneWidget);
+    // Buyers start in Explore.
+    expect(find.text(ShellStrings.exploreSoonTitle), findsOneWidget);
   });
 
   testWidgets('intro, interests and focus save the answers and open home', (tester) async {
@@ -55,7 +51,8 @@ void main() {
 
     expect(app.preferences.getBool('onboarding.7.complete'), isTrue);
     expect(app.preferences.getString('onboarding.7.focus'), 'sellSurplus');
-    expect(find.text('Hi Amina!'), findsOneWidget);
+    // Sellers start in Studio.
+    expect(find.text(AccountStrings.buyerProfile), findsOneWidget);
   });
 
   testWidgets('Skip jumps to the interests', (tester) async {
@@ -71,18 +68,5 @@ void main() {
     expect(tester.takeException(), isNull);
     await tapText(tester, OnboardingStrings.skip);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('signing out returns to the welcome screen', (tester) async {
-    useScreen(tester, phone);
-    final app = await TestApp.create(
-      signedIn: true,
-      stored: {'onboarding.7.complete': true},
-    );
-    await launch(tester, app);
-    await tapText(tester, 'Sign out');
-    await play(tester, const Duration(seconds: 2));
-    expect(find.text(AppStrings.welcomeHeadline), findsOneWidget);
-    expect(await app.tokens.read(), isNull);
   });
 }

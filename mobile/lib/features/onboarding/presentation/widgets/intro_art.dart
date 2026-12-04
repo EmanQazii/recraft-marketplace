@@ -159,11 +159,7 @@ class IntroIllustration extends StatelessWidget {
           _i(29.77, 48.37, 59.94, 32.91),
           _b(1.62, 0.82, 1.62, 0.71),
         ),
-        piece(
-          OnboardingAssets.plan('wood_swatch'),
-          _i(65.93, 29.38, 21.11, 52.52),
-          _b(1.29, 0.74),
-        ),
+        piece(OnboardingAssets.plan('wood_swatch'), _i(65.93, 29.38, 21.11, 52.52), _b(1.29, 0.74)),
         piece(
           OnboardingAssets.plan('ceramic_swatch'),
           _i(72.59, 22.55, 16.3, 62.02),
@@ -183,11 +179,7 @@ class IntroIllustration extends StatelessWidget {
       IntroArt.create => [
         backdrop(OnboardingAssets.create('backdrop'), _i(9.14, 6.1, 9.63, 5.84)),
         piece(OnboardingAssets.create('craftsman'), _i(11.56, 42.43, 10.87, 23.41)),
-        piece(
-          OnboardingAssets.create('workbench'),
-          _i(62.96, 12.46, 11.11, 42.14),
-          _b(0.86, 0.42),
-        ),
+        piece(OnboardingAssets.create('workbench'), _i(62.96, 12.46, 11.11, 42.14), _b(0.86, 0.42)),
         piece(
           OnboardingAssets.create('side_table'),
           _i(45.63, 28.49, 32.59, 48.07),

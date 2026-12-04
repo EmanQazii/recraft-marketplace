@@ -74,9 +74,7 @@ class InterestsScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           AppButton.primary(
             label: AppStrings.continueLabel,
-            onPressed: draft.canContinue
-                ? () => context.push(AppRoutes.onboardingFocus)
-                : null,
+            onPressed: draft.canContinue ? () => context.push(AppRoutes.onboardingFocus) : null,
           ),
         ],
       ),

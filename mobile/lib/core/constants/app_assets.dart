@@ -11,6 +11,18 @@ abstract final class AppAssets {
   static const iconBack = '$_icons/back_arrow.svg';
   static const iconEye = '$_icons/eye.svg';
   static const iconEyeOff = '$_icons/eye_off.svg';
+  static const iconArrowLeft = '$_icons/arrow_left.svg';
+  static const iconChevronRight = '$_icons/chevron_right.svg';
+  static const iconBell = '$_icons/bell.svg';
+  static const iconStore = '$_icons/store.svg';
+  static const iconTool = '$_icons/tool.svg';
+
+  // Bottom navigation.
+  static const navExplore = '$_icons/nav_explore.svg';
+  static const navPlan = '$_icons/nav_plan.svg';
+  static const navActivity = '$_icons/nav_activity.svg';
+  static const navChat = '$_icons/nav_chat.svg';
+  static const navStudio = '$_icons/nav_studio.svg';
 
   // Welcome still life, one file per layer (exported from Figma).
   static const organicBackdrop = '$_welcome/organic_backdrop.svg';

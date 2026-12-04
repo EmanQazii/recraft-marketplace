@@ -22,6 +22,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.danger,
     required this.highlight,
     required this.warm,
+    required this.line,
+    required this.chrome,
+    required this.selection,
   });
 
   /// ReCraft V1.0 (Figma variables): warm ivory paper, olive brand, terracotta actions.
@@ -43,6 +46,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     danger: Color(0xFFB3261E),
     highlight: Color(0xFFEFE3CF), // blush/base
     warm: Color(0xFFB88531), // brand/secondary-ochre
+    line: Color(0xFFE6D8C2), // line/base
+    chrome: Color(0xFFF8F5EC), // bottom navigation
+    selection: Color(0xFFE4E8D5), // active olive pill
   );
 
   final Brightness brightness;
@@ -79,6 +85,15 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Secondary accent (ochre) for badges and small details.
   final Color warm;
 
+  /// Hairlines and card borders.
+  final Color line;
+
+  /// Bars that frame the content (bottom navigation).
+  final Color chrome;
+
+  /// Pill behind the selected navigation destination.
+  final Color selection;
+
   @override
   AppPalette copyWith({
     Brightness? brightness,
@@ -98,6 +113,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? danger,
     Color? highlight,
     Color? warm,
+    Color? line,
+    Color? chrome,
+    Color? selection,
   }) {
     return AppPalette(
       brightness: brightness ?? this.brightness,
@@ -117,6 +135,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
       danger: danger ?? this.danger,
       highlight: highlight ?? this.highlight,
       warm: warm ?? this.warm,
+      line: line ?? this.line,
+      chrome: chrome ?? this.chrome,
+      selection: selection ?? this.selection,
     );
   }
 
@@ -142,6 +163,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
       danger: mix(danger, other.danger),
       highlight: mix(highlight, other.highlight),
       warm: mix(warm, other.warm),
+      line: mix(line, other.line),
+      chrome: mix(chrome, other.chrome),
+      selection: mix(selection, other.selection),
     );
   }
 }

@@ -28,10 +28,9 @@ class OnboardingStore {
   }
 
   Future<void> save(int userId, OnboardingAnswers answers) async {
-    await _prefs.setStringList(
-      _key(userId, 'interests'),
-      [for (final i in answers.interests) i.name],
-    );
+    await _prefs.setStringList(_key(userId, 'interests'), [
+      for (final i in answers.interests) i.name,
+    ]);
     await _prefs.setString(_key(userId, 'focus'), answers.focus.name);
     await _prefs.setBool(_key(userId, 'complete'), true);
   }

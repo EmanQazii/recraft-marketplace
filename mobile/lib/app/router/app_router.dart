@@ -1,25 +1,31 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/motion/motion.dart';
+import '../../features/account/presentation/profile_settings_screen.dart';
+import '../../features/account/presentation/studio_screen.dart';
 import '../../features/auth/application/session_controller.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/sign_up_screen.dart';
-import '../../features/home/presentation/home_placeholder_screen.dart';
 import '../../features/onboarding/data/onboarding_store.dart';
 import '../../features/onboarding/presentation/focus_screen.dart';
 import '../../features/onboarding/presentation/interests_screen.dart';
 import '../../features/onboarding/presentation/intro_screen.dart';
+import '../../features/shell/domain/app_tab.dart';
+import '../../features/shell/presentation/app_shell.dart';
+import '../../features/shell/presentation/tab_placeholder_screen.dart';
+import '../../features/shell/shell_strings.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import '../../features/welcome/presentation/welcome_screen.dart';
 import 'app_routes.dart';
 
 /// Every screen and how it is shown. Screens navigate by [AppRoutes] only.
 ///
-/// The guard in [_redirect] keeps signed-out users on public screens, keeps signed-in users
-/// off them, and sends anyone who has not finished onboarding there before home. It runs
-/// again whenever the session changes (sign in, sign out, expired refresh token).
+/// The guard in `redirect` keeps signed-out users on public screens, keeps signed-in users
+/// off them, sends anyone who has not finished onboarding there before the app, and turns
+/// [AppRoutes.home] into the user's starting tab. It runs again whenever the session
+/// changes (sign in, sign out, expired refresh token).
 final routerProvider = Provider<GoRouter>((ref) {
   final sessionChanges = ValueNotifier<int>(0);
   ref.listen(sessionProvider, (_, _) => sessionChanges.value++);
@@ -32,11 +38,44 @@ final routerProvider = Provider<GoRouter>((ref) {
     final isPublic = AppRoutes.public.contains(location);
     if (user == null) return isPublic ? null : AppRoutes.welcome;
     if (isPublic) return AppRoutes.home;
-    if (location == AppRoutes.home && !ref.read(onboardingStoreProvider).isComplete(user.id)) {
+
+    final onboarding = ref.read(onboardingStoreProvider);
+    if (AppRoutes.isInApp(location) && !onboarding.isComplete(user.id)) {
       return AppRoutes.onboarding;
+    }
+    if (location == AppRoutes.home) {
+      return AppTab.startFor(onboarding.read(user.id)?.focus).path;
     }
     return null;
   }
+
+  Widget tabScreen(AppTab tab) => switch (tab) {
+    AppTab.explore => const TabPlaceholderScreen(
+      title: ShellStrings.explore,
+      heading: ShellStrings.exploreSoonTitle,
+      message: ShellStrings.exploreSoonBody,
+      icon: Icons.explore_outlined,
+    ),
+    AppTab.plan => const TabPlaceholderScreen(
+      title: ShellStrings.plan,
+      heading: ShellStrings.planSoonTitle,
+      message: ShellStrings.planSoonBody,
+      icon: Icons.architecture_outlined,
+    ),
+    AppTab.activity => const TabPlaceholderScreen(
+      title: ShellStrings.activity,
+      heading: ShellStrings.activitySoonTitle,
+      message: ShellStrings.activitySoonBody,
+      icon: Icons.receipt_long_outlined,
+    ),
+    AppTab.chat => const TabPlaceholderScreen(
+      title: ShellStrings.chat,
+      heading: ShellStrings.chatSoonTitle,
+      message: ShellStrings.chatSoonBody,
+      icon: Icons.forum_outlined,
+    ),
+    AppTab.studio => const StudioScreen(),
+  };
 
   final router = GoRouter(
     initialLocation: AppRoutes.splash,
@@ -73,10 +112,28 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      // Resolved by the guard above; this is only a fallback.
+      GoRoute(path: AppRoutes.home, redirect: (context, state) => AppRoutes.explore),
+      StatefulShellRoute(
+        builder: (context, state, shell) => shell,
+        navigatorContainerBuilder: (context, shell, children) =>
+            AppShell(shell: shell, children: children),
+        branches: [
+          for (final tab in AppTab.values)
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: tab.path,
+                  pageBuilder: (context, state) =>
+                      NoTransitionPage(key: state.pageKey, child: tabScreen(tab)),
+                ),
+              ],
+            ),
+        ],
+      ),
       GoRoute(
-        path: AppRoutes.home,
-        pageBuilder: (context, state) =>
-            PageTransitions.fade(state, const HomePlaceholderScreen()),
+        path: AppRoutes.account,
+        pageBuilder: (context, state) => PageTransitions.step(state, const ProfileSettingsScreen()),
       ),
     ],
   );

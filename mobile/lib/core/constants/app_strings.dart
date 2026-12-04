@@ -1,6 +1,7 @@
 /// User-facing copy, in one place so it can move to localisation (intl/ARB) later.
 abstract final class AppStrings {
   static const appName = 'ReCraft';
+  static const appVersion = '1.0.0';
   static const appTitle = 'ReCraft Marketplace';
   static const brandPromise = 'Reuse • Create • Reimagine';
 

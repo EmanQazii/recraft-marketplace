@@ -21,6 +21,10 @@ class AppTypography extends ThemeExtension<AppTypography> {
     required this.note,
     required this.caption,
     required this.micro,
+    required this.headline,
+    required this.barTitle,
+    required this.tabTitle,
+    required this.navLabel,
   });
 
   /// Sizes from ReCraft V1.0 (Figma variables size/12 to size/28, display 40/44).
@@ -83,6 +87,15 @@ class AppTypography extends ThemeExtension<AppTypography> {
       fontSize: 12,
       height: 16 / 12,
     ),
+    headline: TextStyle(
+      fontFamily: AppFonts.display,
+      fontWeight: FontWeight.w700,
+      fontSize: 23,
+      height: 1.23,
+    ),
+    barTitle: TextStyle(fontFamily: AppFonts.display, fontWeight: FontWeight.w700, fontSize: 19),
+    tabTitle: TextStyle(fontFamily: AppFonts.display, fontWeight: FontWeight.w700, fontSize: 29),
+    navLabel: TextStyle(fontFamily: AppFonts.body, fontWeight: FontWeight.w400, fontSize: 11),
   );
 
   /// Hero headlines (welcome, log in).
@@ -111,6 +124,18 @@ class AppTypography extends ThemeExtension<AppTypography> {
   /// Smallest text: card descriptions, password rules.
   final TextStyle micro;
 
+  /// Card and section headings (Studio cards, settings groups).
+  final TextStyle headline;
+
+  /// Centered title of an inner-screen header.
+  final TextStyle barTitle;
+
+  /// Big title in a tab header ("Studio").
+  final TextStyle tabTitle;
+
+  /// Bottom navigation labels.
+  final TextStyle navLabel;
+
   @override
   AppTypography copyWith({
     TextStyle? display,
@@ -123,6 +148,10 @@ class AppTypography extends ThemeExtension<AppTypography> {
     TextStyle? note,
     TextStyle? caption,
     TextStyle? micro,
+    TextStyle? headline,
+    TextStyle? barTitle,
+    TextStyle? tabTitle,
+    TextStyle? navLabel,
   }) {
     return AppTypography(
       display: display ?? this.display,
@@ -135,6 +164,10 @@ class AppTypography extends ThemeExtension<AppTypography> {
       note: note ?? this.note,
       caption: caption ?? this.caption,
       micro: micro ?? this.micro,
+      headline: headline ?? this.headline,
+      barTitle: barTitle ?? this.barTitle,
+      tabTitle: tabTitle ?? this.tabTitle,
+      navLabel: navLabel ?? this.navLabel,
     );
   }
 
@@ -153,6 +186,10 @@ class AppTypography extends ThemeExtension<AppTypography> {
       note: mix(note, other.note),
       caption: mix(caption, other.caption),
       micro: mix(micro, other.micro),
+      headline: mix(headline, other.headline),
+      barTitle: mix(barTitle, other.barTitle),
+      tabTitle: mix(tabTitle, other.tabTitle),
+      navLabel: mix(navLabel, other.navLabel),
     );
   }
 }

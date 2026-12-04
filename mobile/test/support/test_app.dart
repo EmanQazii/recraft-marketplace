@@ -26,6 +26,29 @@ const testUser = {
 
 const goodPassword = 'Craft-2024';
 
+/// Not a seller yet; craftsman application waiting for review.
+const testCapabilities = {
+  'is_admin': false,
+  'seller': {'profile_id': null, 'status': null, 'active': false},
+  'craftsman': {'profile_id': 4, 'status': 'pending', 'active': false},
+  'features': {
+    'list_material': {'allowed': false, 'reason': 'Activate a seller profile to unlock this.'},
+    'manage_craft': {
+      'allowed': false,
+      'reason': 'Your craftsman profile is waiting for admin approval.',
+    },
+  },
+  'activity_chips': ['buying'],
+  'studio_chips': <String>[],
+};
+
+/// Preferences of a user who finished onboarding with [focus].
+Map<String, Object> onboarded(String focus) => {
+  'onboarding.7.complete': true,
+  'onboarding.7.interests': [focus],
+  'onboarding.7.focus': focus,
+};
+
 Map<String, Object?> authBody() => {
   'user': testUser,
   'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_in': 900},
@@ -44,6 +67,9 @@ Map<String, Object?> authBody() => {
           ? (409, apiError('EMAIL_TAKEN', 'An account with this email already exists.'))
           : (201, authBody()),
     ('GET', '/me') => (200, testUser),
+    ('GET', '/me/capabilities') => (200, testCapabilities),
+    ('GET', '/conversations/unread-count') => (200, {'total': 3, 'conversations': 2}),
+    ('GET', '/notifications/unread-counts') => (200, {'total': 5, 'chips': <String, int>{}}),
     ('POST', '/auth/logout') => (204, null),
     _ => (404, apiError('NOT_FOUND')),
   };
