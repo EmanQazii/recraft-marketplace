@@ -65,10 +65,11 @@ class DetailScaffold extends StatelessWidget {
                 ],
               ),
             ),
-            ?bottomBar,
           ],
         ),
       ),
+      // In the scaffold's bottom slot so snack bars float above the actions.
+      bottomNavigationBar: bottomBar,
     );
   }
 }

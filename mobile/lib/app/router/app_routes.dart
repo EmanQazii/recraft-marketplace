@@ -31,6 +31,14 @@ abstract final class AppRoutes {
   static String product(int id) => '/products/$id';
   static String craftsman(int id) => '/craftsmen/$id';
 
+  // Purchasing.
+  static const selectedItems = '/items';
+  static const purchaseRequest = '/items/request';
+  static const requestSubmitted = '/items/submitted';
+  static const orders = '/orders';
+  static const orderPattern = '/orders/:id';
+  static String order(int id) => '/orders/$id';
+
   /// Open to signed-out users. Every other route except the splash needs a session.
   static const public = {welcome, login, register};
 
@@ -39,6 +47,8 @@ abstract final class AppRoutes {
       location == home ||
       location == account ||
       location == search ||
+      location.startsWith(selectedItems) ||
+      location.startsWith(orders) ||
       ['/materials/', '/products/', '/craftsmen/'].any(location.startsWith) ||
       [explore, plan, activity, chat, studio].any(location.startsWith);
 }

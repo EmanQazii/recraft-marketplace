@@ -7,6 +7,9 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/feedback/coming_soon.dart';
 import '../../../core/widgets/icons/app_icon.dart';
+import '../../purchasing/application/cart_controller.dart';
+import '../../purchasing/domain/cart_item.dart';
+import '../../purchasing/presentation/add_to_items.dart';
 import '../../saved/presentation/save_button.dart';
 import '../application/explore_providers.dart';
 import '../domain/material.dart';
@@ -36,16 +39,19 @@ class ListingDetailScreen extends ConsumerWidget {
   }
 }
 
-class _ListingDetail extends StatelessWidget {
+class _ListingDetail extends ConsumerWidget {
   const _ListingDetail({required this.listing});
 
   final Listing listing;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
     final type = context.type;
     final l = listing;
+    final inCart = ref.watch(
+      cartProvider.select((items) => items.any((i) => i.key == 'listing:${l.id}')),
+    );
     return DetailScaffold(
       actions: [SaveButton(type: ExploreKind.materials.savedType, id: l.id, size: 44)],
       bottomBar: l.isOwn
@@ -53,10 +59,12 @@ class _ListingDetail extends StatelessWidget {
           : DetailActionBar(
               secondaryLabel: ExploreStrings.contactSeller,
               onSecondary: () => showComingSoon(context, ExploreStrings.chat),
-              primaryLabel: ExploreStrings.addToItems,
-              onPrimary: l.inStock
-                  ? () => showComingSoon(context, ExploreStrings.purchaseRequests)
-                  : null,
+              primaryLabel: inCart ? ExploreStrings.viewItems : ExploreStrings.addToItems,
+              onPrimary: !l.inStock
+                  ? null
+                  : inCart
+                  ? () => openSelectedItems(context)
+                  : () => addToItems(context, ref, CartItem.fromListing(l)),
             ),
       children: [
         PhotoGallery(photos: l.photos, heroTag: 'listing-${l.id}'),

@@ -110,7 +110,20 @@ and sends users who have not finished onboarding there before home.
 | Studio | Figma "Studio Home" (24:145); workspace cards for every application status | `GET /me/capabilities` |
 | Profile & Settings | Figma "Profile & Settings" (195:2653) without rows the backend cannot serve (addresses, privacy, editing details) | `/me`, `/me/capabilities`, `POST /auth/logout` |
 | Log out | Figma "Confirm log out" (195:2942) as a sheet | — |
-| Explore, Plan, Activity, Chat | Placeholders until their phases | — |
+| Explore | Figma "Explore Materials / Products / Craftsmen": categories, a carousel and an endless list per tab | `/material-types`, `/products/categories`, `/template-categories`, `/listings`, `/products`, `/craftsmen` |
+| Results | Figma "Material / Product Category Results", also plain search: material-type chips, live search, sort, filters | same search endpoints |
+| Filters | Figma "Filters" as a sheet, with only the filters the backend supports | — |
+| Material, Product details, Craftsman profile | Figma 166:447, 166:453, 166:456: gallery with full-screen zoom, facts, seller or maker, more like this | `/listings/{id}`, `/products/{id}`, `/craftsmen/{id}` |
+| Save (heart) | On every card and detail page; updates at once, reverts if the server refuses | `/saved/ids`, `POST`/`DELETE /saved/{type}/{id}` |
+| Selected Items | Figma 171:1560: items from Explore with quantities, kept on the device per user (the backend has no cart) | — |
+| Purchase Request | Figma 171:1579: buyer details from the account, receiving options with live fees, address, note; one order per item | `/delivery/estimate`, `POST /orders` |
+| Request Submitted | Figma 171:1598, also listing items that could not be sent and why | — |
+| Purchase Request Details | Figma 171:1605 plus a timeline and the buyer actions the backend allows (cancel, accept/decline a new fee) | `GET /orders/{id}`, `/orders/{id}/cancel`, `accept-fee`, `decline-fee` |
+| My Purchase Requests | Simple list, reached from Activity until group 07 | `GET /orders?role=buying` |
+| Plan, Activity, Chat | Placeholders until their phases | — |
+
+Image URLs from a local backend (`localhost`) are rewritten to the API host
+(`AppConfig.mediaUrl`), so photos load on the emulator and on a phone.
 
 Fonts (Roboto, Roboto Condensed) are bundled under `assets/fonts` (SIL Open Font License,
 `OFL-Roboto.txt`), so text looks the same offline and on first launch.

@@ -41,4 +41,33 @@ abstract final class Formats {
   /// `1 piece`, `8 pieces`.
   static String count(int n, String singular, [String? plural]) =>
       '$n ${n == 1 ? singular : (plural ?? '${singular}s')}';
+
+  static const _months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  /// `4 December 2026`, in local time.
+  static String date(DateTime when) {
+    final d = when.toLocal();
+    return '${d.day} ${_months[d.month - 1]} ${d.year}';
+  }
+
+  /// `4 Dec, 3:05 PM`, in local time.
+  static String dateTime(DateTime when) {
+    final d = when.toLocal();
+    final hour = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    final minute = d.minute.toString().padLeft(2, '0');
+    return '${d.day} ${_months[d.month - 1].substring(0, 3)}, $hour:$minute ${d.hour < 12 ? 'AM' : 'PM'}';
+  }
 }

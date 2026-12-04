@@ -14,6 +14,7 @@ import '../../../core/widgets/inputs/search_field.dart';
 import '../../../core/widgets/layout/section_header.dart';
 import '../../../core/widgets/selection/segmented_tabs.dart';
 import '../../auth/application/session_controller.dart';
+import '../../purchasing/presentation/widgets/cart_button.dart';
 import '../../shell/presentation/widgets/notifications_button.dart';
 import '../application/explore_providers.dart';
 import '../application/explore_tab_provider.dart';
@@ -151,6 +152,8 @@ class _Header extends ConsumerWidget {
                   child: Entrance.pop(child: BrandLockup()),
                 ),
               ),
+              const CartButton(),
+              const SizedBox(width: AppSpacing.xs),
               const NotificationsButton(),
               const SizedBox(width: AppSpacing.xs),
               Semantics(

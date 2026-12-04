@@ -18,6 +18,12 @@ import '../../features/onboarding/data/onboarding_store.dart';
 import '../../features/onboarding/presentation/focus_screen.dart';
 import '../../features/onboarding/presentation/interests_screen.dart';
 import '../../features/onboarding/presentation/intro_screen.dart';
+import '../../features/purchasing/application/orders_providers.dart';
+import '../../features/purchasing/presentation/my_orders_screen.dart';
+import '../../features/purchasing/presentation/order_detail_screen.dart';
+import '../../features/purchasing/presentation/purchase_request_screen.dart';
+import '../../features/purchasing/presentation/request_submitted_screen.dart';
+import '../../features/purchasing/presentation/selected_items_screen.dart';
 import '../../features/shell/domain/app_tab.dart';
 import '../../features/shell/presentation/app_shell.dart';
 import '../../features/shell/presentation/tab_placeholder_screen.dart';
@@ -68,6 +74,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       heading: ShellStrings.activitySoonTitle,
       message: ShellStrings.activitySoonBody,
       icon: Icons.receipt_long_outlined,
+      actionLabel: ShellStrings.myPurchaseRequests,
+      actionRoute: AppRoutes.orders,
     ),
     AppTab.chat => const TabPlaceholderScreen(
       title: ShellStrings.chat,
@@ -151,6 +159,33 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.craftsmanPattern,
         pageBuilder: (context, state) =>
             PageTransitions.rise(state, CraftsmanProfileScreen(id: _id(state))),
+      ),
+      GoRoute(
+        path: AppRoutes.selectedItems,
+        pageBuilder: (context, state) => PageTransitions.rise(state, const SelectedItemsScreen()),
+        routes: [
+          GoRoute(
+            path: 'request',
+            pageBuilder: (context, state) =>
+                PageTransitions.step(state, const PurchaseRequestScreen()),
+          ),
+          GoRoute(
+            path: 'submitted',
+            pageBuilder: (context, state) => PageTransitions.fade(
+              state,
+              RequestSubmittedScreen(results: state.extra! as List<PlacementResult>),
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.orders,
+        pageBuilder: (context, state) => PageTransitions.rise(state, const MyOrdersScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.orderPattern,
+        pageBuilder: (context, state) =>
+            PageTransitions.rise(state, OrderDetailScreen(id: _id(state))),
       ),
       GoRoute(
         path: AppRoutes.account,

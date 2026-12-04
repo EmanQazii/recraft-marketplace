@@ -92,6 +92,7 @@ abstract final class ExploreStrings {
   static const yourListing = 'This is your listing';
   static const contactSeller = 'Contact Seller';
   static const addToItems = 'Add to Items';
+  static const viewItems = 'View Selected Items';
   static const contactMaker = 'Contact Maker';
   static const requestProduct = 'Request Product';
   static const contactCraftsman = 'Contact Craftsman';

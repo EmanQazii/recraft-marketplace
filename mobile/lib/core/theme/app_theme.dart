@@ -88,6 +88,7 @@ abstract final class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        elevation: 2,
         backgroundColor: palette.textStrong,
         contentTextStyle: typography.bodySmall.copyWith(color: palette.field),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.field)),

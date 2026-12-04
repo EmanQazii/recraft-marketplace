@@ -6,6 +6,8 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/avatar/initials_avatar.dart';
 import '../../../core/widgets/feedback/coming_soon.dart';
+import '../../purchasing/domain/cart_item.dart';
+import '../../purchasing/presentation/add_to_items.dart';
 import '../../saved/presentation/save_button.dart';
 import '../application/explore_providers.dart';
 import '../domain/product.dart';
@@ -37,13 +39,13 @@ class ProductDetailScreen extends ConsumerWidget {
   }
 }
 
-class _ProductDetail extends StatelessWidget {
+class _ProductDetail extends ConsumerWidget {
   const _ProductDetail({required this.product});
 
   final Product product;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
     final type = context.type;
     final p = product;
@@ -61,7 +63,7 @@ class _ProductDetail extends StatelessWidget {
               onSecondary: () => showComingSoon(context, ExploreStrings.chat),
               primaryLabel: ExploreStrings.requestProduct,
               onPrimary: p.inStock
-                  ? () => showComingSoon(context, ExploreStrings.purchaseRequests)
+                  ? () => addToItems(context, ref, CartItem.fromProduct(p), open: true)
                   : null,
             ),
       children: [

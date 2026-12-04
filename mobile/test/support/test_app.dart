@@ -82,10 +82,27 @@ Map<String, Object?> authBody() => {
     ('GET', '/products') => (200, page([productCard(1, 'Reclaimed Wood Bench')])),
     ('GET', '/craftsmen') => (200, page([craftsmanCard(9, 'Ustad Rafiq')])),
     ('GET', '/listings/1') => (200, listingDetail(1)),
+    ('GET', '/listings/2') => (200, {...listingDetail(2), 'title': 'Reclaimed Timber'}),
     ('GET', '/saved/ids') => (
       200,
       {'listing': <int>[], 'template': <int>[], 'product': <int>[], 'craftsman': <int>[]},
     ),
+    ('GET', '/delivery/estimate') => (200, deliveryEstimate),
+    ('POST', '/orders') =>
+      body['listing_id'] == 2
+          ? (409, apiError('OPEN_ORDER_EXISTS', 'You already have an open order for this item.'))
+          : (
+              201,
+              {
+                'group_id': 1,
+                'plan_id': null,
+                'orders': [order(501, quantity: body['quantity'] as int)],
+                'total': 0,
+              },
+            ),
+    ('GET', '/orders') => (200, page([order(501)])),
+    ('GET', '/orders/501') => (200, order(501)),
+    ('POST', '/orders/501/cancel') => (200, order(501, status: 'cancelled', actions: [])),
     ('POST', final path) when path.startsWith('/saved/') => (201, null),
     ('DELETE', final path) when path.startsWith('/saved/') => (204, null),
     _ => (404, apiError('NOT_FOUND')),
