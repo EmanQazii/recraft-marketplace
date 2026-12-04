@@ -39,6 +39,7 @@ dependencies:
   dio: ^5.11.1
   flutter_secure_storage: ^11.2.0
   flutter_svg: ^2.3.0
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
   flutter_test:
@@ -63,8 +64,13 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/icons/
     - assets/images/brand/
     - assets/images/welcome/
+    - assets/images/onboarding/discover/
+    - assets/images/onboarding/plan/
+    - assets/images/onboarding/create/
+    - assets/images/onboarding/interests/
 
   fonts:
     - family: Roboto

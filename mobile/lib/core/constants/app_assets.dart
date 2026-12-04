@@ -3,8 +3,14 @@
 abstract final class AppAssets {
   static const _brand = 'assets/images/brand';
   static const _welcome = 'assets/images/welcome';
+  static const _icons = 'assets/icons';
 
   static const timberMarkSprite = '$_brand/timber_mark_sprite.png';
+
+  // Line icons (24 px, olive stroke; recoloured from the palette by AppIcon).
+  static const iconBack = '$_icons/back_arrow.svg';
+  static const iconEye = '$_icons/eye.svg';
+  static const iconEyeOff = '$_icons/eye_off.svg';
 
   // Welcome still life, one file per layer (exported from Figma).
   static const organicBackdrop = '$_welcome/organic_backdrop.svg';

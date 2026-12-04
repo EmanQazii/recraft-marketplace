@@ -32,7 +32,9 @@ lib/
     router/                 every route (app_routes.dart) and how it is shown (app_router.dart)
   core/                     shared by all features; never imports from features/
     config/                 AppConfig from --dart-define
-    constants/              asset paths (app_assets.dart), user-facing text (app_strings.dart)
+    constants/              shared asset paths (app_assets.dart) and shared text (app_strings.dart)
+    forms/                  validators mirroring backend rules, FormSubmitter (submit/errors/shake)
+    storage/                SharedPreferences provider for small non-secret settings
     theme/
       tokens/               palette, typography, spacing/radii/sizes: the only place for values
       app_theme.dart        builds ThemeData from the tokens
@@ -40,10 +42,14 @@ lib/
       theme_context.dart    context.palette / context.type
     motion/                 animation tokens and reusable animations (import motion.dart)
     network/                API client, error type, token storage, token refresh
-    widgets/                design-system components (buttons, brand, illustration)
+    widgets/                design-system components: buttons, forms (text field, consent),
+                            selection (checkbox/radio mark, choice card), layout (brand header,
+                            entry layout), feedback (banner, sheet, step progress), icons
   features/<feature>/
+    <feature>_strings.dart  the feature's user-facing text
+    domain/                 plain models and enums
     application/            providers and controllers (state and logic)
-    data/                   repositories calling ApiClient (added with the first API feature)
+    data/                   repositories calling ApiClient, or local stores
     presentation/           screens, and widgets/ used only by this feature
 ```
 
@@ -82,13 +88,25 @@ lib/
 
 All of them respect the system "remove animations" setting.
 
+## Session and navigation
+
+`sessionProvider` holds the signed-in user (restored on launch with `GET /me`). The router
+guard keeps signed-out users on Welcome / Log In / Sign Up, keeps signed-in users off them,
+and sends users who have not finished onboarding there before home.
+
 ## Screens so far
 
-| Screen | Source |
-|---|---|
-| Splash | Own design on the welcome palette: mark, wordmark, tagline, progress thread |
-| Welcome | Figma "ReCraft · Welcome" (node 31:7986); illustration layers from Figma |
-| Log in, Create account | Placeholders until their Figma frames are built |
+| Screen | Source | Backend |
+|---|---|---|
+| Splash | Own design: mark, wordmark, tagline, progress thread | `GET /me` to restore a session |
+| Welcome | Figma "ReCraft · Welcome" (31:7986) | — |
+| Log In | Figma "ReCraft · Log In" (38:294) | `POST /auth/login` |
+| Sign Up | Figma "ReCraft · Sign Up" (38:283) + Phone field (backend requires it) | `POST /auth/register` |
+| Forgot password | Sheet: no reset endpoint exists yet | — |
+| Onboarding 1–3 | Figma "Onboarding 1–3" as one swipeable carousel, plus Skip | — |
+| Interests | Figma "Onboarding 4" | stored on device per user |
+| Main focus | Figma "Onboarding 5" | stored on device per user |
+| Home | Placeholder (name, focus, sign out) until the home shell is built | `POST /auth/logout` |
 
 Fonts (Roboto, Roboto Condensed) are bundled under `assets/fonts` (SIL Open Font License,
 `OFL-Roboto.txt`), so text looks the same offline and on first launch.

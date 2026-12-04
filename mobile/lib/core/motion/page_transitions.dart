@@ -38,4 +38,32 @@ abstract final class PageTransitions {
       },
     );
   }
+
+  /// Shared-axis step: the new screen slides in from the right while the old one slides a
+  /// little left and fades, for numbered steps (onboarding, applications).
+  static CustomTransitionPage<void> step(GoRouterState state, Widget child) {
+    return CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: AppMotion.entrance,
+      reverseTransitionDuration: AppMotion.medium,
+      transitionsBuilder: (context, animation, secondary, child) {
+        final incoming = CurvedAnimation(parent: animation, curve: AppMotion.emphasized);
+        final outgoing = CurvedAnimation(parent: secondary, curve: AppMotion.emphasized);
+        return SlideTransition(
+          position: Tween(begin: const Offset(0.25, 0), end: Offset.zero).animate(incoming),
+          child: FadeTransition(
+            opacity: incoming,
+            child: SlideTransition(
+              position: Tween(begin: Offset.zero, end: const Offset(-0.12, 0)).animate(outgoing),
+              child: FadeTransition(
+                opacity: Tween(begin: 1.0, end: 0.0).animate(outgoing),
+                child: child,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }

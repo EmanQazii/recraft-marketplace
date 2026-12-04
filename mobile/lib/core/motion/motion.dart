@@ -6,3 +6,5 @@ export 'entrance.dart';
 export 'idle_motion.dart';
 export 'page_transitions.dart';
 export 'press_scale.dart';
+export 'reveal.dart';
+export 'shake.dart';

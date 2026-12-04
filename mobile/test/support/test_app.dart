@@ -1,0 +1,132 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:recraft/app/app.dart';
+import 'package:recraft/core/config/app_config.dart';
+import 'package:recraft/core/network/network_providers.dart';
+import 'package:recraft/core/network/token_storage.dart';
+import 'package:recraft/core/storage/preferences_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_backend.dart';
+
+const splashTime = Duration(milliseconds: 500);
+
+/// The Figma frame size.
+const phone = Size(393, 852);
+
+const testUser = {
+  'id': 7,
+  'email': 'amina@example.com',
+  'full_name': 'Amina Khan',
+  'phone': '03001234567',
+  'is_admin': false,
+};
+
+const goodPassword = 'Craft-2024';
+
+Map<String, Object?> authBody() => {
+  'user': testUser,
+  'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_in': 900},
+};
+
+/// A small stand-in for the API: /auth/login, /auth/register, /me and /auth/logout.
+(int, Object?) defaultApi(RequestOptions r) {
+  final body = r.data is Map ? r.data as Map : const {};
+  return switch ((r.method, r.path)) {
+    ('POST', '/auth/login') =>
+      body['password'] == goodPassword
+          ? (200, authBody())
+          : (401, apiError('INVALID_CREDENTIALS', 'Email or password is incorrect.')),
+    ('POST', '/auth/register') =>
+      body['email'] == 'taken@example.com'
+          ? (409, apiError('EMAIL_TAKEN', 'An account with this email already exists.'))
+          : (201, authBody()),
+    ('GET', '/me') => (200, testUser),
+    ('POST', '/auth/logout') => (204, null),
+    _ => (404, apiError('NOT_FOUND')),
+  };
+}
+
+class TestApp {
+  TestApp._(this.widget, this.backend, this.tokens, this.preferences);
+
+  final Widget widget;
+  final FakeBackend backend;
+  final MemoryTokenStorage tokens;
+  final SharedPreferences preferences;
+
+  static Future<TestApp> create({
+    bool signedIn = false,
+    Map<String, Object> stored = const {},
+    (int, Object?) Function(RequestOptions)? api,
+  }) async {
+    SharedPreferences.setMockInitialValues(stored);
+    final preferences = await SharedPreferences.getInstance();
+    final tokens = MemoryTokenStorage();
+    if (signedIn) {
+      await tokens.write(const AuthTokens(accessToken: 'a1', refreshToken: 'r1'));
+    }
+    final backend = FakeBackend(api ?? defaultApi);
+    final dio = Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = backend;
+    final widget = ProviderScope(
+      overrides: [
+        appConfigProvider.overrideWithValue(
+          const AppConfig(
+            apiBaseUrl: 'http://api.test',
+            environment: 'test',
+            splashMinimum: splashTime,
+          ),
+        ),
+        tokenStorageProvider.overrideWithValue(tokens),
+        sharedPreferencesProvider.overrideWithValue(preferences),
+        dioProvider.overrideWithValue(dio),
+      ],
+      child: const RecraftApp(),
+    );
+    return TestApp._(widget, backend, tokens, preferences);
+  }
+}
+
+/// Sets the test screen size in logical pixels.
+void useScreen(WidgetTester tester, Size size) {
+  tester.view.physicalSize = size * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+}
+
+/// Runs frames for [duration]. pumpAndSettle cannot be used: illustrations sway forever.
+Future<void> play(WidgetTester tester, [Duration duration = const Duration(seconds: 1)]) async {
+  const frame = Duration(milliseconds: 16);
+  for (var t = Duration.zero; t < duration; t += frame) {
+    await tester.pump(frame);
+  }
+}
+
+/// Starts the app and lets the splash finish.
+Future<void> launch(WidgetTester tester, TestApp app) async {
+  await tester.pumpWidget(app.widget);
+  await play(tester, splashTime + const Duration(seconds: 3));
+}
+
+/// Scrolls [finder] into view, taps it and lets transitions finish.
+Future<void> tapOn(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pump();
+  await tester.tap(finder);
+  await play(tester);
+}
+
+Future<void> tapText(WidgetTester tester, String text) => tapOn(tester, find.text(text).last);
+
+/// Types into the field labelled [label].
+Future<void> fill(WidgetTester tester, String label, String value) async {
+  final field = find.descendant(
+    of: find.ancestor(of: find.text(label), matching: find.byType(Column)).first,
+    matching: find.byType(EditableText),
+  );
+  await tester.ensureVisible(field);
+  await tester.enterText(field, value);
+  await tester.pump();
+}

@@ -66,6 +66,22 @@ class ApiException implements Exception {
 
   bool get isNetwork => code == offline || code == timeout;
 
+  /// Per-field messages from a `VALIDATION_ERROR`, keyed by the request field name
+  /// (`{"errors": [{"loc": ["body", "phone"], "msg": "..."}]}` becomes `{"phone": "..."}`).
+  Map<String, String> get fieldErrors {
+    final errors = details?['errors'];
+    if (errors is! List) return const {};
+    final result = <String, String>{};
+    for (final error in errors.whereType<Map<String, dynamic>>()) {
+      final loc = error['loc'];
+      final msg = error['msg'];
+      if (loc is List && loc.isNotEmpty && msg is String) {
+        result.putIfAbsent('${loc.last}', () => msg.replaceFirst('Value error, ', ''));
+      }
+    }
+    return result;
+  }
+
   @override
   String toString() => 'ApiException($code, $statusCode): $message';
 }

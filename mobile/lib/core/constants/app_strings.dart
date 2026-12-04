@@ -11,6 +11,13 @@ abstract final class AppStrings {
   static const getStarted = 'Get Started';
   static const logIn = 'Log In';
 
+  // Shared controls.
+  static const back = 'Back';
+  static const continueLabel = 'Continue';
+  static const gotIt = 'Got it';
+  static const showPassword = 'Show password';
+  static const hidePassword = 'Hide password';
+
   static const splashTagline = 'Marketplace for reclaimed materials';
   static const comingSoon = 'This screen is coming next.';
 }

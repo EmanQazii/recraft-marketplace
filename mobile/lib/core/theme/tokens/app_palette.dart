@@ -8,34 +8,51 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.brightness,
     required this.background,
     required this.surface,
+    required this.field,
     required this.primary,
     required this.onPrimary,
     required this.accent,
     required this.onAccent,
     required this.textStrong,
     required this.textMuted,
+    required this.textSubtle,
     required this.outline,
+    required this.disabled,
+    required this.onDisabled,
+    required this.danger,
+    required this.highlight,
+    required this.warm,
   });
 
-  /// ReCraft V1.0 (Figma): warm ivory paper, olive brand, terracotta actions.
+  /// ReCraft V1.0 (Figma variables): warm ivory paper, olive brand, terracotta actions.
   static const recraft = AppPalette(
     brightness: Brightness.light,
     background: Color(0xFFF5F1E5),
     surface: Color(0xFFFFFCF4),
-    primary: Color(0xFF626C49),
+    field: Color(0xFFFCF5E9), // cream/base
+    primary: Color(0xFF626C49), // brand/primary
     onPrimary: Color(0xFFFFFFFF),
-    accent: Color(0xFFA44F2C),
+    accent: Color(0xFFA44F2C), // brand/secondary-terracotta
     onAccent: Color(0xFFFFFFFF),
-    textStrong: Color(0xFF303222),
+    textStrong: Color(0xFF303222), // ink/base
     textMuted: Color(0xFF626C49),
+    textSubtle: Color(0xFF6F6A58), // muted/base
     outline: Color(0xFF626C49),
+    disabled: Color(0xFFE3CDBC), // "Continue · Disabled"
+    onDisabled: Color(0xFF303222),
+    danger: Color(0xFFB3261E),
+    highlight: Color(0xFFEFE3CF), // blush/base
+    warm: Color(0xFFB88531), // brand/secondary-ochre
   );
 
   final Brightness brightness;
   final Color background;
   final Color surface;
 
-  /// Brand colour: wordmark, outlined actions, secondary text.
+  /// Fill of inputs and selectable cards.
+  final Color field;
+
+  /// Brand colour: wordmark, outlined actions, labels.
   final Color primary;
   final Color onPrimary;
 
@@ -44,49 +61,87 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color onAccent;
   final Color textStrong;
   final Color textMuted;
+
+  /// Quieter neutral text: hints and helper lines.
+  final Color textSubtle;
   final Color outline;
+
+  /// Fill and text of a disabled primary action.
+  final Color disabled;
+  final Color onDisabled;
+
+  /// Errors and destructive actions.
+  final Color danger;
+
+  /// Soft tint behind selected or emphasised content.
+  final Color highlight;
+
+  /// Secondary accent (ochre) for badges and small details.
+  final Color warm;
 
   @override
   AppPalette copyWith({
     Brightness? brightness,
     Color? background,
     Color? surface,
+    Color? field,
     Color? primary,
     Color? onPrimary,
     Color? accent,
     Color? onAccent,
     Color? textStrong,
     Color? textMuted,
+    Color? textSubtle,
     Color? outline,
+    Color? disabled,
+    Color? onDisabled,
+    Color? danger,
+    Color? highlight,
+    Color? warm,
   }) {
     return AppPalette(
       brightness: brightness ?? this.brightness,
       background: background ?? this.background,
       surface: surface ?? this.surface,
+      field: field ?? this.field,
       primary: primary ?? this.primary,
       onPrimary: onPrimary ?? this.onPrimary,
       accent: accent ?? this.accent,
       onAccent: onAccent ?? this.onAccent,
       textStrong: textStrong ?? this.textStrong,
       textMuted: textMuted ?? this.textMuted,
+      textSubtle: textSubtle ?? this.textSubtle,
       outline: outline ?? this.outline,
+      disabled: disabled ?? this.disabled,
+      onDisabled: onDisabled ?? this.onDisabled,
+      danger: danger ?? this.danger,
+      highlight: highlight ?? this.highlight,
+      warm: warm ?? this.warm,
     );
   }
 
   @override
   AppPalette lerp(AppPalette? other, double t) {
     if (other == null) return this;
+    Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
     return AppPalette(
       brightness: t < 0.5 ? brightness : other.brightness,
-      background: Color.lerp(background, other.background, t)!,
-      surface: Color.lerp(surface, other.surface, t)!,
-      primary: Color.lerp(primary, other.primary, t)!,
-      onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
-      accent: Color.lerp(accent, other.accent, t)!,
-      onAccent: Color.lerp(onAccent, other.onAccent, t)!,
-      textStrong: Color.lerp(textStrong, other.textStrong, t)!,
-      textMuted: Color.lerp(textMuted, other.textMuted, t)!,
-      outline: Color.lerp(outline, other.outline, t)!,
+      background: mix(background, other.background),
+      surface: mix(surface, other.surface),
+      field: mix(field, other.field),
+      primary: mix(primary, other.primary),
+      onPrimary: mix(onPrimary, other.onPrimary),
+      accent: mix(accent, other.accent),
+      onAccent: mix(onAccent, other.onAccent),
+      textStrong: mix(textStrong, other.textStrong),
+      textMuted: mix(textMuted, other.textMuted),
+      textSubtle: mix(textSubtle, other.textSubtle),
+      outline: mix(outline, other.outline),
+      disabled: mix(disabled, other.disabled),
+      onDisabled: mix(onDisabled, other.onDisabled),
+      danger: mix(danger, other.danger),
+      highlight: mix(highlight, other.highlight),
+      warm: mix(warm, other.warm),
     );
   }
 }

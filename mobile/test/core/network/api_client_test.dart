@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recraft/core/network/api_client.dart';
@@ -8,52 +5,24 @@ import 'package:recraft/core/network/api_exception.dart';
 import 'package:recraft/core/network/auth_interceptor.dart';
 import 'package:recraft/core/network/token_storage.dart';
 
-/// Answers requests from a handler instead of the network, and records them.
-class _FakeBackend implements HttpClientAdapter {
-  _FakeBackend(this.handle);
+import '../../support/fake_backend.dart';
 
-  final (int, Object) Function(RequestOptions request) handle;
-  final requests = <RequestOptions>[];
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? body,
-    Future<void>? _,
-  ) async {
-    requests.add(options);
-    final (status, json) = handle(options);
-    return ResponseBody.fromString(
-      jsonEncode(json),
-      status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
-
-Map<String, Object> _error(String code) => {
-  'error': {'code': code, 'message': 'msg $code', 'details': null},
-};
+Map<String, Object?> _error(String code) => apiError(code);
 
 ({
   ApiClient client,
-  _FakeBackend backend,
-  _FakeBackend refresh,
+  FakeBackend backend,
+  FakeBackend refresh,
   MemoryTokenStorage storage,
   List<int> expired,
 })
 _setUp({
-  required (int, Object) Function(RequestOptions) api,
-  (int, Object) Function(RequestOptions)? refresh,
+  required (int, Object?) Function(RequestOptions) api,
+  (int, Object?) Function(RequestOptions)? refresh,
 }) {
   final storage = MemoryTokenStorage();
-  final backend = _FakeBackend(api);
-  final refreshBackend = _FakeBackend(refresh ?? (_) => (401, _error('REFRESH_TOKEN_INVALID')));
+  final backend = FakeBackend(api);
+  final refreshBackend = FakeBackend(refresh ?? (_) => (401, _error('REFRESH_TOKEN_INVALID')));
   final expired = <int>[];
   final dio = Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = backend;
   final refreshDio = Dio(BaseOptions(baseUrl: 'http://api.test'))
