@@ -30,6 +30,15 @@ class AppConfig {
   final Duration splashMinimum;
 
   bool get isProduction => environment == 'prod';
+
+  /// Image URLs from a local backend name `localhost`, which the Android emulator or a phone
+  /// cannot reach. Such URLs are pointed at the API host instead; others are left alone.
+  String mediaUrl(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !const {'localhost', '127.0.0.1'}.contains(uri.host)) return url;
+    final api = Uri.parse(apiBaseUrl);
+    return uri.replace(scheme: api.scheme, host: api.host, port: api.port).toString();
+  }
 }
 
 /// Overridden in tests with a fixed config.

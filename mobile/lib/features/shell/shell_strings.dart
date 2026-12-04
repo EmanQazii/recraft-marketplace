@@ -7,10 +7,6 @@ abstract final class ShellStrings {
   static const studio = 'Studio';
   static const notifications = 'Notifications';
 
-  static const exploreSoonTitle = 'Materials, products and makers';
-  static const exploreSoonBody =
-      'Browse surplus materials, finished products and craftsmen near you. This tab is '
-      'built in the next phase.';
   static const planSoonTitle = 'Plan a project';
   static const planSoonBody =
       'Pick a template, enter your measurements and get a cut list with matching materials. '

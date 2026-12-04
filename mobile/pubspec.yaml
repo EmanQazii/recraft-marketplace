@@ -66,6 +66,7 @@ flutter:
   assets:
     - assets/icons/
     - assets/images/brand/
+    - assets/images/categories/
     - assets/images/welcome/
     - assets/images/onboarding/discover/
     - assets/images/onboarding/plan/

@@ -19,7 +19,7 @@ void main() {
     useScreen(tester, phone);
     await launch(tester, await TestApp.create(signedIn: true, stored: onboarded('findMaterials')));
 
-    expect(find.text(ShellStrings.exploreSoonTitle), findsOneWidget);
+    expect(find.text('Material Categories'), findsOneWidget);
     Finder badge(int count) => find.byWidgetPredicate((w) => w is CountBadge && w.count == count);
     expect(badge(3), findsOneWidget, reason: 'unread chat messages on the Chat tab');
     expect(badge(5), findsOneWidget, reason: 'unread notifications on the bell');
@@ -28,11 +28,11 @@ void main() {
     Finder visible(String text) => find.text(text).hitTestable();
     await tapText(tester, ShellStrings.plan);
     expect(visible(ShellStrings.planSoonTitle), findsOneWidget);
-    expect(visible(ShellStrings.exploreSoonTitle), findsNothing);
+    expect(visible('Material Categories'), findsNothing);
     await tapText(tester, ShellStrings.studio);
     expect(visible(AccountStrings.buyerProfile), findsOneWidget);
     await tapText(tester, ShellStrings.explore);
-    expect(visible(ShellStrings.exploreSoonTitle), findsOneWidget);
+    expect(visible('Material Categories'), findsOneWidget);
     expect(visible(AccountStrings.buyerProfile), findsNothing);
   });
 

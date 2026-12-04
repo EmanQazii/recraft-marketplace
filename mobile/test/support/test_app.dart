@@ -9,6 +9,7 @@ import 'package:recraft/core/network/token_storage.dart';
 import 'package:recraft/core/storage/preferences_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'explore_fixtures.dart';
 import 'fake_backend.dart';
 
 const splashTime = Duration(milliseconds: 500);
@@ -71,6 +72,22 @@ Map<String, Object?> authBody() => {
     ('GET', '/conversations/unread-count') => (200, {'total': 3, 'conversations': 2}),
     ('GET', '/notifications/unread-counts') => (200, {'total': 5, 'chips': <String, int>{}}),
     ('POST', '/auth/logout') => (204, null),
+    ('GET', '/material-types') => (200, materialTypes),
+    ('GET', '/products/categories') => (200, categories),
+    ('GET', '/template-categories') => (200, categories),
+    ('GET', '/listings') => (
+      200,
+      page([listingCard(1, 'Fir Wood Offcuts'), listingCard(2, 'Reclaimed Timber')], total: 2),
+    ),
+    ('GET', '/products') => (200, page([productCard(1, 'Reclaimed Wood Bench')])),
+    ('GET', '/craftsmen') => (200, page([craftsmanCard(9, 'Ustad Rafiq')])),
+    ('GET', '/listings/1') => (200, listingDetail(1)),
+    ('GET', '/saved/ids') => (
+      200,
+      {'listing': <int>[], 'template': <int>[], 'product': <int>[], 'craftsman': <int>[]},
+    ),
+    ('POST', final path) when path.startsWith('/saved/') => (201, null),
+    ('DELETE', final path) when path.startsWith('/saved/') => (204, null),
     _ => (404, apiError('NOT_FOUND')),
   };
 }

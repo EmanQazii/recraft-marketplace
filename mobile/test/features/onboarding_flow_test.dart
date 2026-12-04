@@ -4,7 +4,6 @@ import 'package:recraft/core/constants/app_strings.dart';
 import 'package:recraft/features/account/account_strings.dart';
 import 'package:recraft/features/onboarding/domain/interest.dart';
 import 'package:recraft/features/onboarding/onboarding_strings.dart';
-import 'package:recraft/features/shell/shell_strings.dart';
 
 import '../support/test_app.dart';
 
@@ -20,7 +19,7 @@ void main() {
     final app = await TestApp.create(signedIn: true, stored: onboarded('hireCraftsman'));
     await launch(tester, app);
     // Buyers start in Explore.
-    expect(find.text(ShellStrings.exploreSoonTitle), findsOneWidget);
+    expect(find.text('Material Categories'), findsOneWidget);
   });
 
   testWidgets('intro, interests and focus save the answers and open home', (tester) async {

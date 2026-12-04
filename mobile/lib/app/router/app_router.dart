@@ -8,6 +8,12 @@ import '../../features/account/presentation/studio_screen.dart';
 import '../../features/auth/application/session_controller.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/sign_up_screen.dart';
+import '../../features/explore/presentation/craftsman_profile_screen.dart';
+import '../../features/explore/presentation/explore_screen.dart';
+import '../../features/explore/presentation/listing_detail_screen.dart';
+import '../../features/explore/presentation/product_detail_screen.dart';
+import '../../features/explore/presentation/results_screen.dart';
+import '../../features/explore/presentation/widgets/explore_navigation.dart';
 import '../../features/onboarding/data/onboarding_store.dart';
 import '../../features/onboarding/presentation/focus_screen.dart';
 import '../../features/onboarding/presentation/interests_screen.dart';
@@ -50,12 +56,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   }
 
   Widget tabScreen(AppTab tab) => switch (tab) {
-    AppTab.explore => const TabPlaceholderScreen(
-      title: ShellStrings.explore,
-      heading: ShellStrings.exploreSoonTitle,
-      message: ShellStrings.exploreSoonBody,
-      icon: Icons.explore_outlined,
-    ),
+    AppTab.explore => const ExploreScreen(),
     AppTab.plan => const TabPlaceholderScreen(
       title: ShellStrings.plan,
       heading: ShellStrings.planSoonTitle,
@@ -132,6 +133,26 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(
+        path: AppRoutes.search,
+        pageBuilder: (context, state) =>
+            PageTransitions.rise(state, ResultsScreen(args: state.extra! as SearchArgs)),
+      ),
+      GoRoute(
+        path: AppRoutes.listingPattern,
+        pageBuilder: (context, state) =>
+            PageTransitions.rise(state, ListingDetailScreen(id: _id(state))),
+      ),
+      GoRoute(
+        path: AppRoutes.productPattern,
+        pageBuilder: (context, state) =>
+            PageTransitions.rise(state, ProductDetailScreen(id: _id(state))),
+      ),
+      GoRoute(
+        path: AppRoutes.craftsmanPattern,
+        pageBuilder: (context, state) =>
+            PageTransitions.rise(state, CraftsmanProfileScreen(id: _id(state))),
+      ),
+      GoRoute(
         path: AppRoutes.account,
         pageBuilder: (context, state) => PageTransitions.step(state, const ProfileSettingsScreen()),
       ),
@@ -144,3 +165,6 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+/// The numeric `:id` of a detail route.
+int _id(GoRouterState state) => int.parse(state.pathParameters['id']!);

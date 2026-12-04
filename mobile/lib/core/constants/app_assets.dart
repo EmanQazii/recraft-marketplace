@@ -17,6 +17,22 @@ abstract final class AppAssets {
   static const iconStore = '$_icons/store.svg';
   static const iconTool = '$_icons/tool.svg';
 
+  static const iconHeart = '$_icons/heart.svg';
+  static const iconSearch = '$_icons/search.svg';
+  static const iconSliders = '$_icons/sliders.svg';
+  static const iconPin = '$_icons/pin.svg';
+  static const iconChevronDown = '$_icons/chevron_down.svg';
+
+  // Hand-drawn category art (Figma "ReCraft / Category art").
+  static const _categories = 'assets/images/categories';
+  static const categoryArt = [
+    '$_categories/board.svg',
+    '$_categories/saw.svg',
+    '$_categories/crate.svg',
+    '$_categories/tiles.svg',
+  ];
+  static const flourish = '$_categories/flourish.svg';
+
   // Bottom navigation.
   static const navExplore = '$_icons/nav_explore.svg';
   static const navPlan = '$_icons/nav_plan.svg';

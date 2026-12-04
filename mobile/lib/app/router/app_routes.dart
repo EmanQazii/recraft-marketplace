@@ -22,6 +22,15 @@ abstract final class AppRoutes {
   /// Profile & Settings, above the shell.
   static const account = '/account';
 
+  // Explore, above the shell (the pages have their own bottom actions).
+  static const search = '/search';
+  static const listingPattern = '/materials/:id';
+  static const productPattern = '/products/:id';
+  static const craftsmanPattern = '/craftsmen/:id';
+  static String listing(int id) => '/materials/$id';
+  static String product(int id) => '/products/$id';
+  static String craftsman(int id) => '/craftsmen/$id';
+
   /// Open to signed-out users. Every other route except the splash needs a session.
   static const public = {welcome, login, register};
 
@@ -29,5 +38,7 @@ abstract final class AppRoutes {
   static bool isInApp(String location) =>
       location == home ||
       location == account ||
+      location == search ||
+      ['/materials/', '/products/', '/craftsmen/'].any(location.startsWith) ||
       [explore, plan, activity, chat, studio].any(location.startsWith);
 }
