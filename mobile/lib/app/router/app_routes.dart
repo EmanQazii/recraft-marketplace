@@ -1,3 +1,5 @@
+import '../../features/account/domain/capabilities.dart';
+
 /// Route paths. Navigate with these constants, never string literals.
 abstract final class AppRoutes {
   static const splash = '/';
@@ -81,6 +83,12 @@ abstract final class AppRoutes {
   static const editProductPattern = '/workshop/products/:id/edit';
   static String editProduct(int id) => '/workshop/products/$id/edit';
 
+  // Provider application (Studio).
+  static const apply = '/apply';
+  static String applyFor(ProfileKind kind) => '/apply?role=${kind.name}';
+  static const applicationSubmitted = '/apply/submitted';
+  static const applications = '/applications';
+
   /// Open to signed-out users. Every other route except the splash needs a session.
   static const public = {welcome, login, register};
 
@@ -96,6 +104,8 @@ abstract final class AppRoutes {
       location == workshop ||
       location.startsWith('$workshop/') ||
       location.startsWith('$seller/') ||
+      location.startsWith(apply) ||
+      location == applications ||
       ['/materials/', '/products/', '/craftsmen/'].any(location.startsWith) ||
       [explore, plan, activity, chat, studio].any(location.startsWith);
 }

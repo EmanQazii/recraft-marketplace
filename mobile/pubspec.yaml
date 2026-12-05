@@ -41,6 +41,7 @@ dependencies:
   flutter_svg: ^2.3.0
   shared_preferences: ^2.5.3
   image_picker: ^1.2.3
+  geolocator: ^14.1.2
 
 dev_dependencies:
   flutter_test:
@@ -71,6 +72,7 @@ flutter:
     - assets/images/brand/
     - assets/images/categories/
     - assets/images/welcome/
+    - assets/images/roles/
     - assets/images/onboarding/discover/
     - assets/images/onboarding/plan/
     - assets/images/onboarding/create/

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recraft/app/app.dart';
 import 'package:recraft/core/config/app_config.dart';
@@ -158,6 +159,7 @@ class TestApp {
     bool signedIn = false,
     Map<String, Object> stored = const {},
     (int, Object?) Function(RequestOptions)? api,
+    List<Override> overrides = const [],
   }) async {
     SharedPreferences.setMockInitialValues(stored);
     final preferences = await SharedPreferences.getInstance();
@@ -179,6 +181,7 @@ class TestApp {
         tokenStorageProvider.overrideWithValue(tokens),
         sharedPreferencesProvider.overrideWithValue(preferences),
         dioProvider.overrideWithValue(dio),
+        ...overrides,
       ],
       child: const RecraftApp(),
     );

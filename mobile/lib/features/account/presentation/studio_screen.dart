@@ -11,7 +11,6 @@ import '../../../core/widgets/avatar/initials_avatar.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/buttons/pill_link.dart';
 import '../../../core/widgets/cards/surface_card.dart';
-import '../../../core/widgets/feedback/coming_soon.dart';
 import '../../../core/widgets/feedback/empty_state.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
 import '../../auth/application/session_controller.dart';
@@ -109,7 +108,7 @@ class StudioScreen extends ConsumerWidget {
           ))
         PillLink(
           label: AccountStrings.applicationStatus,
-          onPressed: () => showComingSoon(context, AccountStrings.applicationStatus),
+          onPressed: () => context.push(AppRoutes.applications),
         ),
     ];
   }
@@ -119,8 +118,9 @@ class StudioScreen extends ConsumerWidget {
       context.push(kind == ProfileKind.seller ? AppRoutes.seller : AppRoutes.workshop);
       return;
     }
-    // The provider application (Figma 08) is a later phase.
-    showComingSoon(context, 'The provider application');
+    context.push(
+      action == WorkspaceAction.viewStatus ? AppRoutes.applications : AppRoutes.applyFor(kind),
+    );
   }
 }
 

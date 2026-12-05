@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The app talks to the ReCraft API. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Sellers and craftsmen set their pickup or workshop pin from the current location. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
         android:label="ReCraft"
         android:name="${applicationName}"

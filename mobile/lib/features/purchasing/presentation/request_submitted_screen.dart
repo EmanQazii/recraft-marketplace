@@ -8,6 +8,7 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/cards/surface_card.dart';
+import '../../../core/widgets/feedback/result_badge.dart';
 import '../application/orders_providers.dart';
 import '../purchasing_strings.dart';
 import 'widgets/order_parts.dart';
@@ -46,7 +47,7 @@ class RequestSubmittedScreen extends StatelessWidget {
 
     final sections = <Widget>[
       const SizedBox(height: AppSpacing.xl),
-      Center(child: _Badge(success: !allFailed)),
+      Center(child: ResultBadge(success: !allFailed)),
       const SizedBox(height: AppSpacing.lg),
       Text(
         title,
@@ -180,69 +181,4 @@ class RequestSubmittedScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The sand disc with a tick that draws itself (or a cross when nothing was sent).
-class _Badge extends StatelessWidget {
-  const _Badge({required this.success});
-
-  final bool success;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Entrance.pop(
-      scale: 0.3,
-      child: Container(
-        width: 76,
-        height: 76,
-        decoration: BoxDecoration(color: palette.sand, shape: BoxShape.circle),
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
-          duration: AppMotion.slow,
-          curve: const Interval(0.35, 1, curve: Curves.easeOutCubic),
-          builder: (context, t, _) => CustomPaint(
-            painter: _MarkPainter(progress: t, success: success, color: palette.textStrong),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MarkPainter extends CustomPainter {
-  _MarkPainter({required this.progress, required this.success, required this.color});
-
-  final double progress;
-  final bool success;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final c = size.center(Offset.zero);
-    canvas.drawCircle(c, size.width * 0.24, paint..strokeWidth = 1.8);
-    paint.strokeWidth = 2.4;
-    final path = success
-        ? (Path()
-            ..moveTo(c.dx - 7, c.dy)
-            ..lineTo(c.dx - 2, c.dy + 5)
-            ..lineTo(c.dx + 7, c.dy - 5))
-        : (Path()
-            ..moveTo(c.dx - 5, c.dy - 5)
-            ..lineTo(c.dx + 5, c.dy + 5)
-            ..moveTo(c.dx + 5, c.dy - 5)
-            ..lineTo(c.dx - 5, c.dy + 5));
-    for (final metric in path.computeMetrics()) {
-      canvas.drawPath(metric.extractPath(0, metric.length * progress), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_MarkPainter old) => old.progress != progress;
 }

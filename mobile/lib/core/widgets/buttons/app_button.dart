@@ -89,7 +89,7 @@ class _Label extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label),
+        Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
         const SizedBox(width: AppSpacing.xs),
         Icon(icon, size: 18),
       ],

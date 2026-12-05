@@ -143,7 +143,13 @@ and sends users who have not finished onboarding there before home.
 | Manage Services | Figma 187:2398: one service per project category with description and starting price (every category listed, so no "Add Another Service" sheet) | `GET`/`PUT /craftsmen/me/services`, `/template-categories` |
 | My Portfolio | Figma 187:2415 with category chips, review state, Add/Edit Project sheet (187:3087), delete | `/craftsmen/me/portfolio`, `/craftsmen/me/portfolio/{id}/images` |
 | My Product Listings, Create/Edit Product | Figma 183:1877 and 183:1895, moved here from the Seller Workspace (products belong to craftsmen); restock added | `/craftsmen/me/products`, `POST`/`PUT /products`, `/products/{id}/images`, `submit`, `sold-out`, `archive`, `relist`, `restock` |
+| Provider Application | Figma 199:2830–199:2846 as one route with four steps: choose role (seller, craftsman or both; roles already approved or under review are locked with the reason), your details (contact from the account, location pin from the phone or a city centre, city, address, delivery settings), role details (business name; name buyers see, specializations, experience, about, previous-work photos added to the portfolio), review with Edit and confirmation. Phone and email codes and identity documents are left out: verification is future work and providers are verified by admin review | `POST`/`PUT /sellers/me`, `/craftsmen/me`, `/craftsmen/me/portfolio` (+ images), `POST /sellers/me/submit`, `/craftsmen/me/submit` |
+| Application Submitted | Figma 199:2850 | — |
+| Application Status | Figma 199:2854: a card per role with its state, the reviewer's reason, what is missing, and Open Workspace / Continue / Edit & Resubmit; opened from Studio | `GET /me/capabilities`, `/sellers/me`, `/craftsmen/me` |
 | Activity, Chat | Placeholders until their phases | — |
+
+The location pin uses `geolocator` (location permission on Android and iOS). When the phone
+cannot give a position, the user picks a city and its centre is used.
 
 Image URLs from a local backend (`localhost`) are rewritten to the API host
 (`AppConfig.mediaUrl`), so photos load on the emulator and on a phone.

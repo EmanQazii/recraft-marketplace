@@ -3,8 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/motion/motion.dart';
+import '../../features/account/domain/capabilities.dart';
 import '../../features/account/presentation/profile_settings_screen.dart';
 import '../../features/account/presentation/studio_screen.dart';
+import '../../features/apply/presentation/application_screen.dart';
+import '../../features/apply/presentation/application_status_screen.dart';
+import '../../features/apply/presentation/application_submitted_screen.dart';
 import '../../features/auth/application/session_controller.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/sign_up_screen.dart';
@@ -324,6 +328,27 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.editProductPattern,
         pageBuilder: (context, state) =>
             PageTransitions.rise(state, ProductFormScreen(id: _id(state))),
+      ),
+      GoRoute(
+        path: AppRoutes.apply,
+        pageBuilder: (context, state) => PageTransitions.rise(
+          state,
+          ApplicationScreen(
+            preselect: ProfileKind.values
+                .where((k) => k.name == state.uri.queryParameters['role'])
+                .firstOrNull,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.applicationSubmitted,
+        pageBuilder: (context, state) =>
+            PageTransitions.fade(state, const ApplicationSubmittedScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.applications,
+        pageBuilder: (context, state) =>
+            PageTransitions.step(state, const ApplicationStatusScreen()),
       ),
       GoRoute(
         path: AppRoutes.account,

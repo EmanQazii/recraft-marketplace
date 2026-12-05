@@ -1,9 +1,6 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:recraft/core/widgets/selection/segmented_tabs.dart';
 import 'package:recraft/features/account/account_strings.dart';
 import 'package:recraft/features/account/domain/capabilities.dart';
@@ -12,6 +9,7 @@ import 'package:recraft/features/seller/seller_strings.dart';
 import 'package:recraft/features/shell/shell_strings.dart';
 
 import '../support/explore_fixtures.dart';
+import '../support/fake_picker.dart';
 import '../support/seller_fixtures.dart';
 import '../support/test_app.dart';
 
@@ -66,18 +64,6 @@ import '../support/test_app.dart';
     ('POST', '/orders/601/confirm') => (200, sellerOrder(601, status: 'confirmed')),
     _ => defaultApi(r),
   };
-}
-
-/// Stands in for the photo gallery: picks one real (tiny) file.
-class _FakePicker extends ImagePickerPlatform {
-  _FakePicker(this.path);
-
-  final String path;
-
-  @override
-  Future<List<XFile>> getMultiImageWithOptions({
-    MultiImagePickerOptions options = const MultiImagePickerOptions(),
-  }) async => [XFile(path)];
 }
 
 Future<TestApp> _openWorkspace(WidgetTester tester, {Size size = phone}) async {
@@ -149,18 +135,7 @@ void main() {
   });
 
   testWidgets('add a material: required fields, then preview and submit', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('recraft');
-    addTearDown(() {
-      try {
-        dir.deleteSync(recursive: true);
-      } on FileSystemException {
-        // Windows may still hold the image open; the OS cleans its temp folder.
-      }
-    });
-    final photo = File('${dir.path}/pine.jpg')..writeAsBytesSync(List.filled(64, 1));
-    final picker = ImagePickerPlatform.instance;
-    ImagePickerPlatform.instance = _FakePicker(photo.path);
-    addTearDown(() => ImagePickerPlatform.instance = picker);
+    useFakePhoto('pine.jpg');
 
     final app = await _openWorkspace(tester);
     await tapText(tester, SellerStrings.addMaterial);
