@@ -125,7 +125,7 @@ class RequestSubmittedScreen extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 11,
-                  backgroundColor: const Color(0xFFD1B493),
+                  backgroundColor: palette.sand,
                   child: Text(
                     '${i + 1}',
                     style: type.micro.copyWith(
@@ -196,7 +196,7 @@ class _Badge extends StatelessWidget {
       child: Container(
         width: 76,
         height: 76,
-        decoration: const BoxDecoration(color: Color(0xFFD1B493), shape: BoxShape.circle),
+        decoration: BoxDecoration(color: palette.sand, shape: BoxShape.circle),
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
           duration: AppMotion.slow,

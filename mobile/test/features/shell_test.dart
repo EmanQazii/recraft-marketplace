@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:recraft/core/constants/app_strings.dart';
 import 'package:recraft/core/widgets/feedback/count_badge.dart';
 import 'package:recraft/features/account/account_strings.dart';
+import 'package:recraft/features/plan/plan_strings.dart';
 import 'package:recraft/features/shell/shell_strings.dart';
 
 import '../support/test_app.dart';
@@ -27,7 +28,7 @@ void main() {
     // hitTestable: hidden tabs stay in the tree, so check what is actually on top.
     Finder visible(String text) => find.text(text).hitTestable();
     await tapText(tester, ShellStrings.plan);
-    expect(visible(ShellStrings.planSoonTitle), findsOneWidget);
+    expect(visible(PlanStrings.startTitle), findsOneWidget);
     expect(visible('Material Categories'), findsNothing);
     await tapText(tester, ShellStrings.studio);
     expect(visible(AccountStrings.buyerProfile), findsOneWidget);

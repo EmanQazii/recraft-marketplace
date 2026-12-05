@@ -212,6 +212,34 @@ class SavedPlanOut(BaseModel):
     plan: AnyPlanResult
 
 
+class PlanRequestBriefOut(BaseModel):
+    """The newest quote request made from this plan, if any."""
+
+    id: int
+    status: str
+    job_id: int | None = None
+
+
+class SavedPlanCard(BaseModel):
+    """One saved plan in GET /plans: what My Projects needs, without the cutting layouts."""
+
+    id: int
+    created_at: datetime
+    template_slug: str
+    template_title: str
+    cover_image_url: str | None
+    cover_is_illustration: bool
+    params: dict[str, int]
+    quantity: int
+    verdict: Verdict
+    over_budget: bool
+    total_cost: int
+    seller_count: int
+    matched_count: int = Field(description="Marketplace listings the plan uses")
+    missing_count: int = Field(description="Parts no listing covers, bought new")
+    request: PlanRequestBriefOut | None
+
+
 # ---------- builder ----------
 
 def _parts(group: PartGroup, counts: dict[str, int]) -> list[PartCountOut]:

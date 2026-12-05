@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'explore_fixtures.dart';
 import 'fake_backend.dart';
+import 'plan_fixtures.dart';
 
 const splashTime = Duration(milliseconds: 500);
 
@@ -103,6 +104,42 @@ Map<String, Object?> authBody() => {
     ('GET', '/orders') => (200, page([order(501)])),
     ('GET', '/orders/501') => (200, order(501)),
     ('POST', '/orders/501/cancel') => (200, order(501, status: 'cancelled', actions: [])),
+    ('GET', '/plans') => (200, page([savedPlanCard(31)])),
+    ('GET', '/plans/31') => (200, savedPlan(31)),
+    ('POST', '/plans/preview') => (
+      200,
+      planResult(params: (body['params'] as Map).cast(), quantity: body['quantity'] as int? ?? 1),
+    ),
+    ('POST', '/plans') => (
+      201,
+      savedPlan(
+        32,
+        params: (body['params'] as Map).cast(),
+        quantity: body['quantity'] as int? ?? 1,
+      ),
+    ),
+    ('GET', '/projects/for-me') => (
+      200,
+      forMePage([projectCard(1, benchSlug, 'Reclaimed Wood Bench', verdict: 'feasible')]),
+    ),
+    ('GET', '/projects') => (
+      200,
+      page([
+        projectCard(2, 'teak-shelf', 'Teak Wall Shelf', difficulty: 'easy', hours: 1.5),
+        projectCard(3, 'planter-box', 'Offcut Planter Box', difficulty: 'easy', hours: 2),
+      ]),
+    ),
+    ('GET', '/projects/$benchSlug') => (200, projectDetail()),
+    ('POST', '/requests') => (201, quoteRequest(77, quoted: false)),
+    ('GET', '/requests/77') => (200, quoteRequest(77)),
+    ('POST', '/requests/77/cancel') => (200, quoteRequest(77, status: 'cancelled')),
+    ('POST', '/quotes/601/accept') => (
+      200,
+      {
+        'job': {'id': 88},
+        'request': quoteRequest(77, status: 'accepted'),
+      },
+    ),
     ('POST', final path) when path.startsWith('/saved/') => (201, null),
     ('DELETE', final path) when path.startsWith('/saved/') => (204, null),
     _ => (404, apiError('NOT_FOUND')),

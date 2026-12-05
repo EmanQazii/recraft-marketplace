@@ -31,6 +31,8 @@ class AppTextField extends StatefulWidget {
     this.enabled = true,
     this.onChanged,
     this.onSubmitted,
+    this.maxLines = 1,
+    this.minLines,
   });
 
   final String label;
@@ -52,6 +54,10 @@ class AppTextField extends StatefulWidget {
   final bool enabled;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+
+  /// More than 1 (or null to grow) for notes and descriptions.
+  final int? maxLines;
+  final int? minLines;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -104,6 +110,8 @@ class _AppTextFieldState extends State<AppTextField> {
           textCapitalization: widget.textCapitalization,
           onChanged: widget.onChanged,
           onFieldSubmitted: widget.onSubmitted,
+          maxLines: widget.obscure ? 1 : widget.maxLines,
+          minLines: widget.minLines,
           style: type.body.copyWith(color: palette.textStrong),
           decoration: InputDecoration(
             hintText: widget.hint,

@@ -341,7 +341,7 @@ class DetailIdentity extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
               decoration: BoxDecoration(
-                color: badgeMuted ? palette.highlight : const Color(0xFFD1B493),
+                color: badgeMuted ? palette.highlight : palette.sand,
                 borderRadius: BorderRadius.circular(13),
               ),
               child: Text(

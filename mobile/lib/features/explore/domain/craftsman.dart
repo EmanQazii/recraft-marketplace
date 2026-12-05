@@ -17,6 +17,7 @@ class Craftsman {
     this.distanceKm,
     this.offersDelivery = false,
     this.cover,
+    this.labourFee,
     this.bio,
     this.memberSince,
     this.portfolio = const [],
@@ -35,6 +36,7 @@ class Craftsman {
     distanceKm: (json['distance_km'] as num?)?.toDouble(),
     offersDelivery: json['offers_delivery'] as bool? ?? false,
     cover: Photo.maybe(json['cover']),
+    labourFee: json['labour_fee'] as int?,
     bio: json['bio'] as String?,
     memberSince: DateTime.tryParse(json['member_since'] as String? ?? ''),
     portfolio: [
@@ -58,6 +60,9 @@ class Craftsman {
 
   /// Primary photo of their newest portfolio item.
   final Photo? cover;
+
+  /// Their rate for a project, when the directory was asked for one (`?template=`).
+  final int? labourFee;
 
   // Profile only.
   final String? bio;

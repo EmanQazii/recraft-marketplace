@@ -86,6 +86,9 @@ def test_accept_creates_the_job_and_linked_orders_to_the_workshop(client, db, ad
     assert job["plan"]["destination"] == {"kind": "craftsman_workshop", "pin": PIN, "craftsman_id": a.craftsman_id,
                                           "craftsman_name": job["plan"]["destination"]["craftsman_name"]}
     assert job["plan_id"] != plan["id"]  # a new plan run, recomputed at the workshop (C14)
+    mine = client.get(f"{API}/plans", headers=customer.headers).json()["items"]  # My Projects: no workshop copy
+    assert [p["id"] for p in mine] == [plan["id"]]
+    assert mine[0]["request"] == {"id": rid, "status": req["status"], "job_id": job["id"]}
     assert job["customer"]["phone"] == phone(db, customer.user_id)  # phones from acceptance (C40)
     assert job["craftsman"]["phone"] == phone(db, a.user_id) and job["craftsman"]["location"] == PIN
 

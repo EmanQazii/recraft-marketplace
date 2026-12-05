@@ -4160,15 +4160,20 @@
         "summary": "Save Plan",
         "description": "Compute and store the plan (one plan_runs row). Invalid sizes are refused with 422.",
         "operationId": "save_plan_api_v1_plans_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/PlanRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {
@@ -4191,12 +4196,67 @@
               }
             }
           }
-        },
+        }
+      },
+      "get": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "My Plans",
+        "description": "Your saved plans, newest first (My Projects). Each card carries the verdict, cost and\ncounts, and the newest quote request made from the plan with its job, if any.",
+        "operationId": "my_plans_api_v1_plans_get",
         "security": [
           {
             "HTTPBearer": []
           }
-        ]
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_SavedPlanCard_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/plans/what-can-i-build": {
@@ -18869,6 +18929,38 @@
         ],
         "title": "Page[SavedItemOut]"
       },
+      "Page_SavedPlanCard_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SavedPlanCard"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows matching the filters, ignoring limit and offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[SavedPlanCard]"
+      },
       "Page_TransportOut_": {
         "properties": {
           "items": {
@@ -19324,6 +19416,36 @@
           "template_slug"
         ],
         "title": "PlanRequest"
+      },
+      "PlanRequestBriefOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "PlanRequestBriefOut",
+        "description": "The newest quote request made from this plan, if any."
       },
       "PlanResult": {
         "properties": {
@@ -23599,6 +23721,114 @@
         ],
         "title": "SavedItemOut",
         "description": "One saved item with enough to draw a card. An item that is no longer public stays in the\nlist with available=false, so the user sees why it is gone, and can remove it."
+      },
+      "SavedPlanCard": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "template_slug": {
+            "type": "string",
+            "title": "Template Slug"
+          },
+          "template_title": {
+            "type": "string",
+            "title": "Template Title"
+          },
+          "cover_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Image Url"
+          },
+          "cover_is_illustration": {
+            "type": "boolean",
+            "title": "Cover Is Illustration"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Params"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "feasible",
+              "possible_with_extras",
+              "not_feasible"
+            ],
+            "title": "Verdict"
+          },
+          "over_budget": {
+            "type": "boolean",
+            "title": "Over Budget"
+          },
+          "total_cost": {
+            "type": "integer",
+            "title": "Total Cost"
+          },
+          "seller_count": {
+            "type": "integer",
+            "title": "Seller Count"
+          },
+          "matched_count": {
+            "type": "integer",
+            "title": "Matched Count",
+            "description": "Marketplace listings the plan uses"
+          },
+          "missing_count": {
+            "type": "integer",
+            "title": "Missing Count",
+            "description": "Parts no listing covers, bought new"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanRequestBriefOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "template_slug",
+          "template_title",
+          "cover_image_url",
+          "cover_is_illustration",
+          "params",
+          "quantity",
+          "verdict",
+          "over_budget",
+          "total_cost",
+          "seller_count",
+          "matched_count",
+          "missing_count",
+          "request"
+        ],
+        "title": "SavedPlanCard",
+        "description": "One saved plan in GET /plans: what My Projects needs, without the cutting layouts."
       },
       "SavedPlanOut": {
         "properties": {

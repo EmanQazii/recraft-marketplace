@@ -14,7 +14,8 @@ from app.api.deps import get_current_user, get_optional_user
 from app.api.guards import require_buyer, require_party
 from app.db.session import get_db
 from app.models import User
-from app.schemas.plans import AnyPlanResult, DestinationIn, PlanRequest, SavedPlanOut
+from app.schemas.common import Page, PageParams
+from app.schemas.plans import AnyPlanResult, DestinationIn, PlanRequest, SavedPlanCard, SavedPlanOut
 from app.schemas.ranking import WhatCanIBuildPage, WhatCanIBuildParams
 from app.services import plans as svc
 from app.services.what_can_i_build import what_can_i_build
@@ -34,6 +35,14 @@ def preview_plan(body: PlanRequest, user: User | None = Depends(get_optional_use
 def save_plan(body: PlanRequest, user: User = Depends(require_buyer), db: Session = Depends(get_db)):
     """Compute and store the plan (one plan_runs row). Invalid sizes are refused with 422."""
     return svc.save(db, user, body)
+
+
+@router.get("", response_model=Page[SavedPlanCard])
+def my_plans(page: PageParams = Depends(), user: User = Depends(require_buyer), db: Session = Depends(get_db)):
+    """Your saved plans, newest first (My Projects). Each card carries the verdict, cost and
+    counts, and the newest quote request made from the plan with its job, if any."""
+    items, total = svc.mine(db, user, page)
+    return Page(items=items, total=total, limit=page.limit, offset=page.offset)
 
 
 @router.get("/what-can-i-build", response_model=WhatCanIBuildPage)

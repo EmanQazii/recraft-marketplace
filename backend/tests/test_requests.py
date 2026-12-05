@@ -394,3 +394,34 @@ def test_quote_draft_without_a_rate_or_pin(client, db, craftsmen):
     d = client.get(f"{REQUESTS}/{req['id']}/quote-draft", headers=c.headers).json()
     assert d["labour_fee"] is None and d["plan"] is None and d["materials"] == []
     assert d["leg2_method"] == "collect" and d["delivery_fee"] == 0
+
+
+# ---------- my saved plans (GET /plans, My Projects) ----------
+
+def test_my_plans_lists_own_plans_newest_first_with_their_request(client, db, admin, sellers, craftsmen,  # noqa: F811
+                                                                  loaded_templates):
+    cheap(client, db, sellers(), admin)
+    customer = make_actor(client, db, "buyer")
+    assert client.get(f"{API}/plans").status_code == 401
+    empty = client.get(f"{API}/plans", headers=customer.headers).json()
+    assert empty["items"] == [] and empty["total"] == 0
+
+    first = save_plan(client, customer)
+    second = save_plan(client, customer, quantity=2)
+    save_plan(client, make_actor(client, db, "buyer"))  # someone else's plan stays out
+    invited = craftsmen(1)
+    req = client.post(REQUESTS, headers=customer.headers, json={
+        "request_type": "template", "plan_id": first["id"], "craftsman_ids": [invited[0].craftsman_id]}).json()
+
+    page = client.get(f"{API}/plans", headers=customer.headers).json()
+    assert page["total"] == 2 and [p["id"] for p in page["items"]] == [second["id"], first["id"]]
+    newest, oldest = page["items"]
+    assert newest["template_slug"] == "wall-shelf" and newest["quantity"] == 2 and newest["request"] is None
+    assert newest["verdict"] == second["plan"]["verdict"] and newest["total_cost"] == second["plan"]["costs"]["total"]
+    assert newest["matched_count"] == len(second["plan"]["listing_ids"])
+    assert newest["missing_count"] == len(second["plan"]["missing"])
+    assert oldest["request"] == {"id": req["id"], "status": "open", "job_id": None}
+    assert "layout" not in str(page)  # cards only, no cutting layouts
+
+    one = client.get(f"{API}/plans", params={"limit": 1, "offset": 1}, headers=customer.headers).json()
+    assert one["total"] == 2 and [p["id"] for p in one["items"]] == [first["id"]]

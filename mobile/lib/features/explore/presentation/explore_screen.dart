@@ -1,21 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../app/router/app_routes.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/motion/motion.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
-import '../../../core/widgets/avatar/initials_avatar.dart';
-import '../../../core/widgets/brand/brand_lockup.dart';
 import '../../../core/widgets/inputs/search_field.dart';
 import '../../../core/widgets/layout/section_header.dart';
 import '../../../core/widgets/selection/segmented_tabs.dart';
-import '../../auth/application/session_controller.dart';
-import '../../purchasing/presentation/widgets/cart_button.dart';
-import '../../shell/presentation/widgets/notifications_button.dart';
+import '../../shell/presentation/widgets/brand_header_row.dart';
 import '../application/explore_providers.dart';
 import '../application/explore_tab_provider.dart';
 import '../domain/search_query.dart';
@@ -134,7 +128,6 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final name = ref.watch(sessionProvider).value?.fullName ?? '';
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.pageGutter,
@@ -144,28 +137,7 @@ class _Header extends ConsumerWidget {
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Entrance.pop(child: BrandLockup()),
-                ),
-              ),
-              const CartButton(),
-              const SizedBox(width: AppSpacing.xs),
-              const NotificationsButton(),
-              const SizedBox(width: AppSpacing.xs),
-              Semantics(
-                button: true,
-                label: 'Profile & Settings',
-                child: GestureDetector(
-                  onTap: () => context.push(AppRoutes.account),
-                  child: InitialsAvatar(name: name, size: 32),
-                ),
-              ),
-            ],
-          ),
+          const BrandHeaderRow(),
           const SizedBox(height: 10),
           Entrance(
             delay: AppMotion.stagger,

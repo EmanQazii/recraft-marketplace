@@ -18,6 +18,15 @@ import '../../features/onboarding/data/onboarding_store.dart';
 import '../../features/onboarding/presentation/focus_screen.dart';
 import '../../features/onboarding/presentation/interests_screen.dart';
 import '../../features/onboarding/presentation/intro_screen.dart';
+import '../../features/plan/presentation/craftsman_discovery_screen.dart';
+import '../../features/plan/presentation/material_matching_screen.dart';
+import '../../features/plan/presentation/material_selection_screen.dart';
+import '../../features/plan/presentation/next_step_screen.dart';
+import '../../features/plan/presentation/plan_home_screen.dart';
+import '../../features/plan/presentation/project_browse_screen.dart';
+import '../../features/plan/presentation/project_detail_screen.dart';
+import '../../features/plan/presentation/project_request_screen.dart';
+import '../../features/plan/presentation/quote_comparison_screen.dart';
 import '../../features/purchasing/application/orders_providers.dart';
 import '../../features/purchasing/presentation/my_orders_screen.dart';
 import '../../features/purchasing/presentation/order_detail_screen.dart';
@@ -63,12 +72,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   Widget tabScreen(AppTab tab) => switch (tab) {
     AppTab.explore => const ExploreScreen(),
-    AppTab.plan => const TabPlaceholderScreen(
-      title: ShellStrings.plan,
-      heading: ShellStrings.planSoonTitle,
-      message: ShellStrings.planSoonBody,
-      icon: Icons.architecture_outlined,
-    ),
+    AppTab.plan => const PlanHomeScreen(),
     AppTab.activity => const TabPlaceholderScreen(
       title: ShellStrings.activity,
       heading: ShellStrings.activitySoonTitle,
@@ -186,6 +190,50 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.orderPattern,
         pageBuilder: (context, state) =>
             PageTransitions.rise(state, OrderDetailScreen(id: _id(state))),
+      ),
+      GoRoute(
+        path: AppRoutes.projects,
+        pageBuilder: (context, state) => PageTransitions.rise(
+          state,
+          ProjectBrowseScreen(focusSearch: state.extra as bool? ?? false),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.projectPattern,
+        pageBuilder: (context, state) =>
+            PageTransitions.rise(state, ProjectDetailScreen(slug: state.pathParameters['slug']!)),
+      ),
+      // The planning flow: flat routes, as the screens share state (planFlowProvider)
+      // rather than a parent page.
+      GoRoute(
+        path: AppRoutes.materialMatching,
+        pageBuilder: (context, state) =>
+            PageTransitions.step(state, const MaterialMatchingScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.nextStep,
+        pageBuilder: (context, state) => PageTransitions.step(state, const NextStepScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.materialSelection,
+        pageBuilder: (context, state) =>
+            PageTransitions.step(state, const MaterialSelectionScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.craftsmanDiscovery,
+        pageBuilder: (context, state) => PageTransitions.step(
+          state,
+          CraftsmanDiscoveryScreen(returning: state.extra as bool? ?? false),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.projectRequest,
+        pageBuilder: (context, state) => PageTransitions.step(state, const ProjectRequestScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.quoteRequestPattern,
+        pageBuilder: (context, state) =>
+            PageTransitions.rise(state, QuoteComparisonScreen(id: _id(state))),
       ),
       GoRoute(
         path: AppRoutes.account,

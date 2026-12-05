@@ -18,12 +18,14 @@ enum StatusTone {
   neutral,
 }
 
-/// A small rounded status label, e.g. "Approved", "Under review", "Soon".
+/// A small rounded status label, e.g. "Approved", "Under review", "Soon". With an [icon]
+/// it follows the Figma "ReCraft / Status badge": icon, text and colour, never colour alone.
 class StatusBadge extends StatelessWidget {
-  const StatusBadge({super.key, required this.label, this.tone = StatusTone.neutral});
+  const StatusBadge({super.key, required this.label, this.tone = StatusTone.neutral, this.icon});
 
   final String label;
   final StatusTone tone;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -34,16 +36,26 @@ class StatusBadge extends StatelessWidget {
       StatusTone.attention => (palette.danger.withValues(alpha: 0.10), palette.danger),
       StatusTone.neutral => (palette.highlight, palette.textSubtle),
     };
+    final text = Text(
+      label,
+      style: context.type.micro.copyWith(color: foreground, fontWeight: FontWeight.w500),
+    );
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 3),
+      padding: EdgeInsets.fromLTRB(icon == null ? AppSpacing.xs : 6, 3, AppSpacing.xs, 3),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(AppRadii.pill),
       ),
-      child: Text(
-        label,
-        style: context.type.micro.copyWith(color: foreground, fontWeight: FontWeight.w500),
-      ),
+      child: icon == null
+          ? text
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 14, color: foreground),
+                const SizedBox(width: 4),
+                Flexible(child: text),
+              ],
+            ),
     );
   }
 }

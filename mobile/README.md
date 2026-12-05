@@ -120,7 +120,16 @@ and sends users who have not finished onboarding there before home.
 | Request Submitted | Figma 171:1598, also listing items that could not be sent and why | — |
 | Purchase Request Details | Figma 171:1605 plus a timeline and the buyer actions the backend allows (cancel, accept/decline a new fee) | `GET /orders/{id}`, `/orders/{id}/cancel`, `accept-fee`, `decline-fee` |
 | My Purchase Requests | Simple list, reached from Activity until group 07 | `GET /orders?role=buying` |
-| Plan, Activity, Chat | Placeholders until their phases | — |
+| Plan Home | Figma 24:139: search, Start a New Plan, My Projects with stage filters, "Project Ideas for You" (ranked for the buyer) and "Quick to Make" (the backend has no popularity) | `GET /plans`, `/projects/for-me`, `/projects?sort=quickest` |
+| Project Ideas | Search and category chips over every project (no Figma frame) | `/projects`, `/template-categories` |
+| Project Details | Figma 174:1651 with parts, steps, extras, safety; Customize opens size sliders within the project's limits | `/projects/{slug}`, `/saved/template/{id}` |
+| Material Matching | Figma 174:1658: verdict, listings that fit, parts to buy new, costs; continuing saves the plan | `POST /plans/preview`, `POST /plans` |
+| Choose What to Do Next | Figma 174:1677 | — |
+| Material Selection | Figma 174:1692: listings per part; chosen ones go to Selected Items at the plan's quantities | `/listings/{id}` |
+| Find Craftsmen | Figma 174:1711: ranked for the project's skill with their labour rate; up to 3 | `/craftsmen?template=` |
+| Project Request | Figma 174:1730 plus who provides the materials, budget and delivery address; photos uploaded after | `POST /requests`, `POST /requests/{id}/images` |
+| Quote Comparison | Figma 174:1749 with quote details, choosing a quote and cancelling the request | `/requests/{id}`, `POST /quotes/{id}/accept`, `/requests/{id}/cancel` |
+| Activity, Chat | Placeholders until their phases | — |
 
 Image URLs from a local backend (`localhost`) are rewritten to the API host
 (`AppConfig.mediaUrl`), so photos load on the emulator and on a phone.

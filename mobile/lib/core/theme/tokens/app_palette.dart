@@ -25,6 +25,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.line,
     required this.chrome,
     required this.selection,
+    required this.sand,
   });
 
   /// ReCraft V1.0 (Figma variables): warm ivory paper, olive brand, terracotta actions.
@@ -49,6 +50,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     line: Color(0xFFE6D8C2), // line/base
     chrome: Color(0xFFF8F5EC), // bottom navigation
     selection: Color(0xFFE4E8D5), // active olive pill
+    sand: Color(0xFFD1B493), // sand/base
   );
 
   final Brightness brightness;
@@ -94,6 +96,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Pill behind the selected navigation destination.
   final Color selection;
 
+  /// Warm sand for feature cards, icon discs and header buttons.
+  final Color sand;
+
   @override
   AppPalette copyWith({
     Brightness? brightness,
@@ -116,6 +121,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? line,
     Color? chrome,
     Color? selection,
+    Color? sand,
   }) {
     return AppPalette(
       brightness: brightness ?? this.brightness,
@@ -138,6 +144,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       line: line ?? this.line,
       chrome: chrome ?? this.chrome,
       selection: selection ?? this.selection,
+      sand: sand ?? this.sand,
     );
   }
 
@@ -166,6 +173,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       line: mix(line, other.line),
       chrome: mix(chrome, other.chrome),
       selection: mix(selection, other.selection),
+      sand: mix(sand, other.sand),
     );
   }
 }

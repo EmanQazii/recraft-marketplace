@@ -15,14 +15,17 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.core.geo import Pin, lat_lng, to_point
 from app.engine.plan import PlanOutcome
-from app.models import BuyerPreferences, CraftsmanProfile, PlanRun, Template, User
+from app.models import BuyerPreferences, CraftsmanProfile, Job, PlanRun, ServiceRequest, Template, User
+from app.schemas.common import PageParams, paginate
 from app.schemas.plans import (
     AnyPlanResult,
     DestinationIn,
     DestinationOut,
     PlanRequest,
+    PlanRequestBriefOut,
     PlanResult,
     PlanResultWithSavings,
+    SavedPlanCard,
     SavedPlanOut,
     SavingsOut,
     plan_result,
@@ -163,3 +166,31 @@ def recost(db: Session, user: User, plan_id: int, body: DestinationIn,
     owner = db.get(User, run.user_id)  # the plan owner's own listings stay excluded (C17)
     outcome = _run(db, owner, template, dict(run.params), run.quantity, run.budget, dest)
     return _result(db, template, outcome, dest)
+
+
+def mine(db: Session, user: User, params: PageParams) -> tuple[list[SavedPlanCard], int]:
+    """The user's saved plans, newest first, each with the newest quote request made from it.
+    Copies a job stored when its quote was accepted (recosted to the workshop) are left out."""
+    job_copies = select(Job.plan_run_id).where(Job.plan_run_id.is_not(None))
+    stmt = (select(PlanRun, Template).join(Template, Template.id == PlanRun.template_id)
+            .where(PlanRun.user_id == user.id, PlanRun.id.not_in(job_copies))
+            .order_by(PlanRun.created_at.desc(), PlanRun.id.desc()))
+    rows, total = paginate(db, stmt, params)
+    run_ids = [run.id for run, _ in rows]
+    requests: dict[int, PlanRequestBriefOut] = {}
+    if run_ids:
+        found = db.execute(
+            select(ServiceRequest.plan_run_id, ServiceRequest.id, ServiceRequest.status, Job.id)
+            .outerjoin(Job, Job.request_id == ServiceRequest.id)
+            .where(ServiceRequest.plan_run_id.in_(run_ids), ServiceRequest.customer_id == user.id)
+            .order_by(ServiceRequest.created_at.asc(), ServiceRequest.id.asc()))
+        for run_id, request_id, status, job_id in found:  # later rows win: newest request per plan
+            requests[run_id] = PlanRequestBriefOut(id=request_id, status=status, job_id=job_id)
+    cards = [SavedPlanCard(
+        id=run.id, created_at=run.created_at, template_slug=t.slug, template_title=t.title,
+        cover_image_url=t.cover_image_url, cover_is_illustration=t.cover_is_illustration,
+        params=dict(run.params), quantity=run.quantity, verdict=run.verdict, over_budget=run.over_budget,
+        total_cost=run.total_cost, seller_count=run.seller_count,
+        matched_count=len(run.listing_ids or []), missing_count=len(run.result.get("missing", [])),
+        request=requests.get(run.id)) for run, t in rows]
+    return cards, total

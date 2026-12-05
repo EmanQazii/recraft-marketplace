@@ -39,6 +39,21 @@ abstract final class AppRoutes {
   static const orderPattern = '/orders/:id';
   static String order(int id) => '/orders/$id';
 
+  // Plan: browsing project ideas, one project, the planning flow and quotes.
+  static const projects = '/projects';
+  static const projectPattern = '/projects/:slug';
+  static String project(String slug) => '/projects/$slug';
+
+  /// Prefix of the planning flow's screens.
+  static const planning = '/planning';
+  static const materialMatching = '/planning/match';
+  static const nextStep = '/planning/next';
+  static const materialSelection = '/planning/materials';
+  static const craftsmanDiscovery = '/planning/craftsmen';
+  static const projectRequest = '/planning/request';
+  static const quoteRequestPattern = '/quote-requests/:id';
+  static String quoteRequest(int id) => '/quote-requests/$id';
+
   /// Open to signed-out users. Every other route except the splash needs a session.
   static const public = {welcome, login, register};
 
@@ -49,6 +64,7 @@ abstract final class AppRoutes {
       location == search ||
       location.startsWith(selectedItems) ||
       location.startsWith(orders) ||
+      [projects, planning, '/quote-requests/'].any(location.startsWith) ||
       ['/materials/', '/products/', '/craftsmen/'].any(location.startsWith) ||
       [explore, plan, activity, chat, studio].any(location.startsWith);
 }
