@@ -54,6 +54,16 @@ abstract final class AppRoutes {
   static const quoteRequestPattern = '/quote-requests/:id';
   static String quoteRequest(int id) => '/quote-requests/$id';
 
+  // Seller Workspace (Studio). Flat routes: each screen is its own page.
+  static const seller = '/seller';
+  static const sellerListings = '/seller/listings';
+  static const newListing = '/seller/listings/new';
+  static const editListingPattern = '/seller/listings/:id/edit';
+  static String editListing(int id) => '/seller/listings/$id/edit';
+  static const sellerRequests = '/seller/requests';
+  static const sellerRequestPattern = '/seller/requests/:id';
+  static String sellerRequest(int id) => '/seller/requests/$id';
+
   /// Open to signed-out users. Every other route except the splash needs a session.
   static const public = {welcome, login, register};
 
@@ -65,6 +75,8 @@ abstract final class AppRoutes {
       location.startsWith(selectedItems) ||
       location.startsWith(orders) ||
       [projects, planning, '/quote-requests/'].any(location.startsWith) ||
+      location == seller ||
+      location.startsWith('$seller/') ||
       ['/materials/', '/products/', '/craftsmen/'].any(location.startsWith) ||
       [explore, plan, activity, chat, studio].any(location.startsWith);
 }

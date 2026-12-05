@@ -11,6 +11,7 @@ import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/cards/surface_card.dart';
 import '../../../core/widgets/feedback/coming_soon.dart';
 import '../../../core/widgets/feedback/empty_state.dart';
+import '../../../core/widgets/feedback/reason_sheet.dart';
 import '../../../core/widgets/feedback/skeleton.dart';
 import '../../../core/widgets/icons/app_icon.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
@@ -283,12 +284,14 @@ class _ActionsState extends ConsumerState<_Actions> {
   }
 
   Future<void> _cancel() async {
-    final needsReason = widget.order.status != OrderStatus.placed;
-    final reason = await showModalBottomSheet<String>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      builder: (context) => _CancelSheet(needsReason: needsReason),
+    final reason = await showReasonSheet(
+      context,
+      title: PurchasingStrings.cancelTitle,
+      message: PurchasingStrings.cancelBody,
+      confirmLabel: PurchasingStrings.cancelRequest,
+      cancelLabel: PurchasingStrings.keepRequest,
+      hint: PurchasingStrings.cancelReasonHint,
+      reasonRequired: widget.order.status != OrderStatus.placed,
     );
     if (reason != null) await _run('cancel', reason: reason.isEmpty ? null : reason);
   }
@@ -339,74 +342,6 @@ class _ActionsState extends ConsumerState<_Actions> {
             10,
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: buttons),
-        ),
-      ),
-    );
-  }
-}
-
-/// Confirms a cancel; completes with the reason ('' when none was needed), or null.
-class _CancelSheet extends StatefulWidget {
-  const _CancelSheet({required this.needsReason});
-
-  final bool needsReason;
-
-  @override
-  State<_CancelSheet> createState() => _CancelSheetState();
-}
-
-class _CancelSheetState extends State<_CancelSheet> {
-  final _reason = TextEditingController();
-
-  @override
-  void dispose() {
-    _reason.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final type = context.type;
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                PurchasingStrings.cancelTitle,
-                style: type.headline.copyWith(fontSize: 24, color: palette.textStrong),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                PurchasingStrings.cancelBody,
-                style: type.bodySmall.copyWith(color: palette.textSubtle),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextField(
-                controller: _reason,
-                onChanged: (_) => setState(() {}),
-                maxLines: 2,
-                decoration: const InputDecoration(hintText: PurchasingStrings.cancelReasonHint),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppButton.primary(
-                label: PurchasingStrings.cancelRequest,
-                onPressed: widget.needsReason && _reason.text.trim().isEmpty
-                    ? null
-                    : () => Navigator.pop(context, _reason.text.trim()),
-              ),
-              const SizedBox(height: 10),
-              AppButton.secondary(
-                label: PurchasingStrings.keepRequest,
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
         ),
       ),
     );

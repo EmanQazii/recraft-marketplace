@@ -129,6 +129,11 @@ and sends users who have not finished onboarding there before home.
 | Find Craftsmen | Figma 174:1711: ranked for the project's skill with their labour rate; up to 3 | `/craftsmen?template=` |
 | Project Request | Figma 174:1730 plus who provides the materials, budget and delivery address; photos uploaded after | `POST /requests`, `POST /requests/{id}/images` |
 | Quote Comparison | Figma 174:1749 with quote details, choosing a quote and cancelling the request | `/requests/{id}`, `POST /quotes/{id}/accept`, `/requests/{id}/cancel` |
+| Seller Workspace | Figma 183:1825: counts, quick actions, newest listings and requests; opened from Studio. "Add Product" moves to the Craftsman Workspace (products belong to craftsmen in the backend) | `GET /me/stats`, `/sellers/me/listings`, `/orders?role=selling` |
+| My Material Listings | Figma 183:1842: search, All / Active / Sold / Inactive, rejection reason, options (submit, mark sold, deactivate, relist; the backend has no delete) | `/sellers/me/listings?status=`, `POST /listings/{id}/submit`, `sold-out`, `archive`, `relist` |
+| Create / Edit Material Listing | Figma 183:1860: photos, category and type, length × width × thickness in a chosen unit, pieces, condition (grade), colour, finish, price per piece, pickup point from the seller profile, delivery; preview then submit | `/material-types`, `/sellers/me`, `POST`/`PUT /listings`, `/listings/{id}/images`, `submit` |
+| Purchase Requests | Figma 183:1912: All / Pending / Responded | `GET /orders?role=selling&status=` |
+| Purchase Request Details (seller) | Figma 204:3106 plus the seller's actions the backend allows (accept, decline, change delivery fee, ready, out for delivery, completed, cancel), totals and timeline | `GET /orders/{id}`, `/orders/{id}/confirm`, `reject`, `revise-fee`, `ready`, `out-for-delivery`, `complete`, `cancel` |
 | Activity, Chat | Placeholders until their phases | — |
 
 Image URLs from a local backend (`localhost`) are rewritten to the API host

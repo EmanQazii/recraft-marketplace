@@ -10,9 +10,12 @@ import '../../purchasing_strings.dart';
 
 /// Figma status pill ("◷ Pending"), coloured by how the order is going.
 class OrderStatusPill extends StatelessWidget {
-  const OrderStatusPill({super.key, required this.status});
+  const OrderStatusPill({super.key, required this.status, this.label});
 
   final OrderStatus status;
+
+  /// Overrides the buyer's wording, e.g. the seller's "Accepted" for confirmed.
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +45,7 @@ class OrderStatusPill extends StatelessWidget {
           Icon(icon, size: 14, color: foreground),
           const SizedBox(width: 5),
           Text(
-            status.label,
+            label ?? status.label,
             style: context.type.micro.copyWith(fontWeight: FontWeight.w500, color: foreground),
           ),
         ],

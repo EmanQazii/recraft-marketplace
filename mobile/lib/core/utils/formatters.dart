@@ -63,6 +63,12 @@ abstract final class Formats {
     return '${d.day} ${_months[d.month - 1]} ${d.year}';
   }
 
+  /// `4 Dec 2026`, in local time, for tight rows.
+  static String shortDate(DateTime when) {
+    final d = when.toLocal();
+    return '${d.day} ${_months[d.month - 1].substring(0, 3)} ${d.year}';
+  }
+
   /// `4 Dec, 3:05 PM`, in local time.
   static String dateTime(DateTime when) {
     final d = when.toLocal();

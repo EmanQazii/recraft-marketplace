@@ -33,6 +33,11 @@ import '../../features/purchasing/presentation/order_detail_screen.dart';
 import '../../features/purchasing/presentation/purchase_request_screen.dart';
 import '../../features/purchasing/presentation/request_submitted_screen.dart';
 import '../../features/purchasing/presentation/selected_items_screen.dart';
+import '../../features/seller/presentation/listing_form_screen.dart';
+import '../../features/seller/presentation/my_listings_screen.dart';
+import '../../features/seller/presentation/seller_request_detail_screen.dart';
+import '../../features/seller/presentation/seller_requests_screen.dart';
+import '../../features/seller/presentation/seller_workspace_screen.dart';
 import '../../features/shell/domain/app_tab.dart';
 import '../../features/shell/presentation/app_shell.dart';
 import '../../features/shell/presentation/tab_placeholder_screen.dart';
@@ -234,6 +239,32 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.quoteRequestPattern,
         pageBuilder: (context, state) =>
             PageTransitions.rise(state, QuoteComparisonScreen(id: _id(state))),
+      ),
+      GoRoute(
+        path: AppRoutes.seller,
+        pageBuilder: (context, state) => PageTransitions.rise(state, const SellerWorkspaceScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.sellerListings,
+        pageBuilder: (context, state) => PageTransitions.step(state, const MyListingsScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.newListing,
+        pageBuilder: (context, state) => PageTransitions.rise(state, const ListingFormScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.editListingPattern,
+        pageBuilder: (context, state) =>
+            PageTransitions.rise(state, ListingFormScreen(id: _id(state))),
+      ),
+      GoRoute(
+        path: AppRoutes.sellerRequests,
+        pageBuilder: (context, state) => PageTransitions.step(state, const SellerRequestsScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.sellerRequestPattern,
+        pageBuilder: (context, state) =>
+            PageTransitions.step(state, SellerRequestDetailScreen(id: _id(state))),
       ),
       GoRoute(
         path: AppRoutes.account,

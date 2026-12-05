@@ -115,7 +115,11 @@ class StudioScreen extends ConsumerWidget {
   }
 
   void _onWorkspaceAction(BuildContext context, ProfileKind kind, WorkspaceAction action) {
-    // Workspaces (Figma 05, 06) and the provider application (08) are later phases.
+    if (kind == ProfileKind.seller && action == WorkspaceAction.open) {
+      context.push(AppRoutes.seller);
+      return;
+    }
+    // The Craftsman Workspace (Figma 06) and the provider application (08) are later phases.
     final feature = action == WorkspaceAction.open
         ? AccountStrings.workspace(kind)
         : 'The provider application';
