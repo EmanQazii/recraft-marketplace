@@ -10,26 +10,30 @@ import '../../domain/seller_listing.dart';
 import '../../seller_strings.dart';
 
 /// The Figma "Listing options" choices the backend allows for [listing] now.
-List<SheetOption<String>> listingOptions(SellerListing listing) => [
-  if (listing.can('submit') && listing.missingForSubmit.isEmpty)
+List<SheetOption<String>> listingOptions(SellerListing listing) =>
+    inventoryOptions(listing.actions, listing.missingForSubmit);
+
+/// The options for any item for sale, from the actions the backend allows on it.
+List<SheetOption<String>> inventoryOptions(List<String> actions, List<String> missing) => [
+  if (actions.contains('submit') && missing.isEmpty)
     const SheetOption(
       value: 'submit',
       label: SellerStrings.submit,
       detail: SellerStrings.submitDetail,
     ),
-  if (listing.can('mark_sold_out'))
+  if (actions.contains('mark_sold_out'))
     const SheetOption(
       value: 'mark_sold_out',
       label: SellerStrings.markSold,
       detail: SellerStrings.markSoldDetail,
     ),
-  if (listing.can('archive'))
+  if (actions.contains('archive'))
     const SheetOption(
       value: 'archive',
       label: SellerStrings.deactivate,
       detail: SellerStrings.deactivateDetail,
     ),
-  if (listing.can('relist'))
+  if (actions.contains('relist'))
     const SheetOption(
       value: 'relist',
       label: SellerStrings.relist,

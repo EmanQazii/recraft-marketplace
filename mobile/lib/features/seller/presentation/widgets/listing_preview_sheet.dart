@@ -23,7 +23,9 @@ class ListingPreview {
 
   final FormPhoto? cover;
   final String title;
-  final int price;
+
+  /// "PKR 180 / piece".
+  final String price;
   final String specs;
   final String? description;
   final bool delivery;
@@ -81,10 +83,7 @@ Future<bool> showListingPreview(
                   p.title,
                   style: type.headline.copyWith(fontSize: 26, color: palette.textStrong),
                 ),
-                Text(
-                  SellerStrings.perPiece(p.price),
-                  style: type.headline.copyWith(fontSize: 20, color: palette.primary),
-                ),
+                Text(p.price, style: type.headline.copyWith(fontSize: 20, color: palette.primary)),
                 const SizedBox(height: 6),
                 Text(p.specs, style: type.note.copyWith(color: palette.textSubtle)),
                 if (p.description != null) ...[

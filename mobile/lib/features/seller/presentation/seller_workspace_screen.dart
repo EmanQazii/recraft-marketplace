@@ -8,10 +8,12 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/widgets/buttons/app_button.dart';
+import '../../../core/widgets/buttons/pill_action.dart';
+import '../../../core/widgets/cards/stat_tile.dart';
 import '../../../core/widgets/cards/surface_card.dart';
 import '../../../core/widgets/feedback/empty_state.dart';
 import '../../../core/widgets/feedback/skeleton.dart';
-import '../../../core/widgets/layout/section_header.dart';
+import '../../../core/widgets/layout/page_section_heading.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
 import '../../account/application/capabilities_provider.dart';
 import '../../explore/explore_strings.dart';
@@ -55,11 +57,11 @@ class SellerWorkspaceScreen extends ConsumerWidget {
             ),
           ),
         ),
-      const _Heading(SellerStrings.overview),
+      const PageSectionHeading(SellerStrings.overview),
       Row(
         children: [
           Expanded(
-            child: _OverviewTile(
+            child: StatTile(
               count: stats?.activeListings,
               label: SellerStrings.activeListings,
               icon: Icons.inventory_2_outlined,
@@ -68,7 +70,7 @@ class SellerWorkspaceScreen extends ConsumerWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: _OverviewTile(
+            child: StatTile(
               count: stats?.pendingRequests,
               label: SellerStrings.pendingRequests,
               icon: Icons.storefront_outlined,
@@ -77,11 +79,11 @@ class SellerWorkspaceScreen extends ConsumerWidget {
           ),
         ],
       ),
-      const _Heading(SellerStrings.quickActions),
+      const PageSectionHeading(SellerStrings.quickActions),
       Row(
         children: [
           Expanded(
-            child: _QuickAction(
+            child: PillAction(
               icon: Icons.add_rounded,
               label: SellerStrings.addMaterial,
               onTap: active ? () => context.push(AppRoutes.newListing) : null,
@@ -89,7 +91,7 @@ class SellerWorkspaceScreen extends ConsumerWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: _QuickAction(
+            child: PillAction(
               icon: Icons.receipt_long_outlined,
               label: SellerStrings.viewRequests,
               onTap: () => context.push(AppRoutes.sellerRequests),
@@ -97,13 +99,13 @@ class SellerWorkspaceScreen extends ConsumerWidget {
           ),
         ],
       ),
-      _Heading(
+      PageSectionHeading(
         SellerStrings.myListings,
         action: SellerStrings.manageAll,
         onAction: () => context.push(AppRoutes.sellerListings),
       ),
       ..._listings(context, ref, listings),
-      _Heading(
+      PageSectionHeading(
         SellerStrings.recentRequests,
         action: SellerStrings.viewAllRequests,
         onAction: () => context.push(AppRoutes.sellerRequests),
@@ -188,122 +190,6 @@ class SellerWorkspaceScreen extends ConsumerWidget {
         AsyncError() => const [],
         _ => [const Skeleton(height: 118, radius: 16)],
       };
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading(this.title, {this.action, this.onAction});
-
-  final String title;
-  final String? action;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 18, bottom: 8),
-    child: SizedBox(
-      height: 30,
-      child: SectionHeader(title: title, action: action, onAction: onAction),
-    ),
-  );
-}
-
-/// Figma overview tile: a large count with an icon, and what it counts.
-class _OverviewTile extends StatelessWidget {
-  const _OverviewTile({
-    required this.count,
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final int? count;
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final type = context.type;
-    return Semantics(
-      button: true,
-      label: '${count ?? ''} $label',
-      child: PressScale(
-        child: GestureDetector(
-          onTap: onTap,
-          child: SurfaceCard(
-            radius: 15,
-            padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: count == null
-                          ? const Align(
-                              alignment: Alignment.centerLeft,
-                              child: Skeleton(width: 28, height: 30, radius: 6),
-                            )
-                          : TweenAnimationBuilder<double>(
-                              tween: Tween(begin: 0, end: count!.toDouble()),
-                              duration: AppMotion.slow,
-                              curve: AppMotion.emphasized,
-                              builder: (context, v, _) => Text(
-                                '${v.round()}',
-                                style: type.headline.copyWith(fontSize: 30, color: palette.primary),
-                              ),
-                            ),
-                    ),
-                    Icon(icon, size: 21, color: palette.textStrong),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.label.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: palette.textStrong,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Figma quick action: an outlined cream pill with a plus.
-class _QuickAction extends StatelessWidget {
-  const _QuickAction({required this.icon, required this.label, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return OutlinedButton.icon(
-      onPressed: onTap,
-      icon: Icon(icon, size: 20),
-      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: palette.primary,
-        backgroundColor: palette.field,
-        minimumSize: const Size.fromHeight(40),
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        side: BorderSide(color: palette.line),
-        shape: const StadiumBorder(),
-        textStyle: context.type.label.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
 }
 
 class _Empty extends StatelessWidget {

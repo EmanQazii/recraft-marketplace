@@ -17,6 +17,7 @@ import '../../../core/widgets/feedback/option_sheet.dart';
 import '../../../core/widgets/feedback/skeleton.dart';
 import '../../../core/widgets/forms/app_text_field.dart';
 import '../../../core/widgets/forms/select_field.dart';
+import '../../../core/widgets/forms/switch_row.dart';
 import '../../../core/widgets/layout/bottom_action_area.dart';
 import '../../../core/widgets/media/photo_picker.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
@@ -241,7 +242,7 @@ class _ListingFormState extends ConsumerState<_ListingForm> with FormSubmitter {
       preview: ListingPreview(
         cover: _photos.firstOrNull,
         title: _title.text.trim(),
-        price: int.tryParse(_price.text.trim()) ?? 0,
+        price: SellerStrings.perPiece(int.tryParse(_price.text.trim()) ?? 0),
         description: _text(_description),
         delivery: delivery,
         specs: [
@@ -502,7 +503,12 @@ class _ListingFormState extends ConsumerState<_ListingForm> with FormSubmitter {
       FormSection(
         title: SellerStrings.delivery,
         children: [
-          _DeliveryToggle(value: delivery, onChanged: (v) => setState(() => _delivery = v)),
+          SwitchRow(
+            title: SellerStrings.deliveryAvailable,
+            subtitle: SellerStrings.deliveryNote,
+            value: delivery,
+            onChanged: (v) => setState(() => _delivery = v),
+          ),
           const _PickupTerms(),
         ],
       ),
@@ -591,42 +597,6 @@ class _PickupPoint extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Figma "Delivery available" toggle row.
-class _DeliveryToggle extends StatelessWidget {
-  const _DeliveryToggle({required this.value, required this.onChanged});
-
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final type = context.type;
-    return Material(
-      color: palette.background,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(11),
-        side: BorderSide(color: palette.line),
-      ),
-      child: SwitchListTile.adaptive(
-        value: value,
-        onChanged: onChanged,
-        activeTrackColor: palette.primary,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-        title: Text(
-          SellerStrings.deliveryAvailable,
-          style: type.label.copyWith(color: palette.textStrong),
-        ),
-        subtitle: Text(
-          SellerStrings.deliveryNote,
-          style: type.micro.copyWith(color: palette.textSubtle),
-        ),
-      ),
     );
   }
 }

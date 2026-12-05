@@ -64,6 +64,23 @@ abstract final class AppRoutes {
   static const sellerRequestPattern = '/seller/requests/:id';
   static String sellerRequest(int id) => '/seller/requests/$id';
 
+  // Craftsman Workspace (Studio). "/workshop" keeps it apart from public "/craftsmen/:id".
+  static const workshop = '/workshop';
+  static const workshopRequests = '/workshop/requests';
+  static const workshopRequestPattern = '/workshop/requests/:id';
+  static String workshopRequest(int id) => '/workshop/requests/$id';
+  static const quoteFormPattern = '/workshop/requests/:id/quote';
+  static String quoteForm(int id) => '/workshop/requests/$id/quote';
+  static const workshopJobs = '/workshop/jobs';
+  static const workshopJobPattern = '/workshop/jobs/:id';
+  static String workshopJob(int id) => '/workshop/jobs/$id';
+  static const workshopServices = '/workshop/services';
+  static const workshopPortfolio = '/workshop/portfolio';
+  static const workshopProducts = '/workshop/products';
+  static const newProduct = '/workshop/products/new';
+  static const editProductPattern = '/workshop/products/:id/edit';
+  static String editProduct(int id) => '/workshop/products/$id/edit';
+
   /// Open to signed-out users. Every other route except the splash needs a session.
   static const public = {welcome, login, register};
 
@@ -76,6 +93,8 @@ abstract final class AppRoutes {
       location.startsWith(orders) ||
       [projects, planning, '/quote-requests/'].any(location.startsWith) ||
       location == seller ||
+      location == workshop ||
+      location.startsWith('$workshop/') ||
       location.startsWith('$seller/') ||
       ['/materials/', '/products/', '/craftsmen/'].any(location.startsWith) ||
       [explore, plan, activity, chat, studio].any(location.startsWith);

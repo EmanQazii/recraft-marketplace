@@ -192,6 +192,8 @@ class QuoteRequest {
     required this.materialMode,
     required this.createdAt,
     required this.contactNote,
+    this.customerName = '',
+    this.sizes = const {},
     this.description,
     this.budget,
     this.deliveryAddress,
@@ -208,6 +210,8 @@ class QuoteRequest {
     id: json['id'] as int,
     status: json['status'] as String,
     title: json['title'] as String,
+    customerName: json['customer_name'] as String? ?? '',
+    sizes: Map<String, Object?>.from(json['sizes'] as Map? ?? const {}),
     description: json['description'] as String?,
     materialMode: MaterialMode.parse(json['material_mode'] as String?),
     budget: json['budget'] as int?,
@@ -230,6 +234,12 @@ class QuoteRequest {
   /// `open`, `accepted`, `cancelled`, `expired` or `closed`.
   final String status;
   final String title;
+
+  /// Who sent it, as the invited craftsman sees them.
+  final String customerName;
+
+  /// Free-form sizes of a custom request, e.g. `{'width_mm': 900}`.
+  final Map<String, Object?> sizes;
   final String? description;
   final MaterialMode materialMode;
   final int? budget;
@@ -245,4 +255,7 @@ class QuoteRequest {
   final DateTime createdAt;
 
   bool get isOpen => status == 'open';
+
+  /// The invited craftsman's own invitation (they see only theirs).
+  Invitation? get myInvitation => invitations.firstOrNull;
 }

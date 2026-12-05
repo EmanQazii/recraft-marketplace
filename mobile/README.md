@@ -134,6 +134,15 @@ and sends users who have not finished onboarding there before home.
 | Create / Edit Material Listing | Figma 183:1860: photos, category and type, length × width × thickness in a chosen unit, pieces, condition (grade), colour, finish, price per piece, pickup point from the seller profile, delivery; preview then submit | `/material-types`, `/sellers/me`, `POST`/`PUT /listings`, `/listings/{id}/images`, `submit` |
 | Purchase Requests | Figma 183:1912: All / Pending / Responded | `GET /orders?role=selling&status=` |
 | Purchase Request Details (seller) | Figma 204:3106 plus the seller's actions the backend allows (accept, decline, change delivery fee, ready, out for delivery, completed, cancel), totals and timeline | `GET /orders/{id}`, `/orders/{id}/confirm`, `reject`, `revise-fee`, `ready`, `out-for-delivery`, `complete`, `cancel` |
+| Craftsman Workspace | Figma 187:2355: new requests and active jobs with counts, quick actions (services, portfolio, products), public profile; opened from Studio | `/requests?role=crafting`, `/jobs?role=crafting`, `GET /me/stats` |
+| Project Requests | Figma 187:2433: New / Responded / Closed by the craftsman's own invitation | `GET /requests?role=crafting` |
+| Project Request Details (craftsman) | Figma 204:3110 plus the buyer's wishes, budget, the craftsman's quote, decline with reason, View Job once chosen | `GET /requests/{id}`, `POST /requests/{id}/decline` |
+| Submit a Quote | Figma 187:2451, prefilled from the quote draft: labour, completion days, material arrangement the request allows, the material and extra lines, collect or deliver, offcut consent, live total | `GET /requests/{id}/quote-draft`, `POST /requests/{id}/quotes` |
+| Active Jobs | Figma 187:2468: All / In Progress / Done | `GET /jobs?role=crafting&status=` |
+| Job Details | No Figma frame: agreed amounts, paid and owed, schedule, buyer phone, payments, timeline; mark ready, complete, record payment, cancel | `GET /jobs/{id}`, `/jobs/{id}/ready`, `complete`, `cancel`, `payments` |
+| Manage Services | Figma 187:2398: one service per project category with description and starting price (every category listed, so no "Add Another Service" sheet) | `GET`/`PUT /craftsmen/me/services`, `/template-categories` |
+| My Portfolio | Figma 187:2415 with category chips, review state, Add/Edit Project sheet (187:3087), delete | `/craftsmen/me/portfolio`, `/craftsmen/me/portfolio/{id}/images` |
+| My Product Listings, Create/Edit Product | Figma 183:1877 and 183:1895, moved here from the Seller Workspace (products belong to craftsmen); restock added | `/craftsmen/me/products`, `POST`/`PUT /products`, `/products/{id}/images`, `submit`, `sold-out`, `archive`, `relist`, `restock` |
 | Activity, Chat | Placeholders until their phases | — |
 
 Image URLs from a local backend (`localhost`) are rewritten to the API host

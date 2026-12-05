@@ -44,6 +44,16 @@ import '../../features/shell/presentation/tab_placeholder_screen.dart';
 import '../../features/shell/shell_strings.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import '../../features/welcome/presentation/welcome_screen.dart';
+import '../../features/workshop/presentation/job_detail_screen.dart';
+import '../../features/workshop/presentation/jobs_screen.dart';
+import '../../features/workshop/presentation/portfolio_screen.dart';
+import '../../features/workshop/presentation/product_form_screen.dart';
+import '../../features/workshop/presentation/products_screen.dart';
+import '../../features/workshop/presentation/quote_form_screen.dart';
+import '../../features/workshop/presentation/services_screen.dart';
+import '../../features/workshop/presentation/workshop_request_detail_screen.dart';
+import '../../features/workshop/presentation/workshop_requests_screen.dart';
+import '../../features/workshop/presentation/workshop_screen.dart';
 import 'app_routes.dart';
 
 /// Every screen and how it is shown. Screens navigate by [AppRoutes] only.
@@ -265,6 +275,55 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.sellerRequestPattern,
         pageBuilder: (context, state) =>
             PageTransitions.step(state, SellerRequestDetailScreen(id: _id(state))),
+      ),
+      GoRoute(
+        path: AppRoutes.workshop,
+        pageBuilder: (context, state) => PageTransitions.rise(state, const WorkshopScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.workshopRequests,
+        pageBuilder: (context, state) =>
+            PageTransitions.step(state, const WorkshopRequestsScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.workshopRequestPattern,
+        pageBuilder: (context, state) =>
+            PageTransitions.step(state, WorkshopRequestDetailScreen(id: _id(state))),
+      ),
+      GoRoute(
+        path: AppRoutes.quoteFormPattern,
+        pageBuilder: (context, state) =>
+            PageTransitions.rise(state, QuoteFormScreen(requestId: _id(state))),
+      ),
+      GoRoute(
+        path: AppRoutes.workshopJobs,
+        pageBuilder: (context, state) => PageTransitions.step(state, const JobsScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.workshopJobPattern,
+        pageBuilder: (context, state) =>
+            PageTransitions.step(state, JobDetailScreen(id: _id(state))),
+      ),
+      GoRoute(
+        path: AppRoutes.workshopServices,
+        pageBuilder: (context, state) => PageTransitions.step(state, const ServicesScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.workshopPortfolio,
+        pageBuilder: (context, state) => PageTransitions.step(state, const PortfolioScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.workshopProducts,
+        pageBuilder: (context, state) => PageTransitions.step(state, const ProductsScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.newProduct,
+        pageBuilder: (context, state) => PageTransitions.rise(state, const ProductFormScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.editProductPattern,
+        pageBuilder: (context, state) =>
+            PageTransitions.rise(state, ProductFormScreen(id: _id(state))),
       ),
       GoRoute(
         path: AppRoutes.account,
