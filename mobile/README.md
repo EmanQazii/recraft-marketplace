@@ -119,7 +119,7 @@ and sends users who have not finished onboarding there before home.
 | Purchase Request | Figma 171:1579: buyer details from the account, receiving options with live fees, address, note; one order per item | `/delivery/estimate`, `POST /orders` |
 | Request Submitted | Figma 171:1598, also listing items that could not be sent and why | — |
 | Purchase Request Details | Figma 171:1605 plus a timeline and the buyer actions the backend allows (cancel, accept/decline a new fee) | `GET /orders/{id}`, `/orders/{id}/cancel`, `accept-fee`, `decline-fee` |
-| My Purchase Requests | Simple list, reached from Activity until group 07 | `GET /orders?role=buying` |
+| My Purchase Requests | Simple list, reached from the Activity tab | `GET /orders?role=buying` |
 | Plan Home | Figma 24:139: search, Start a New Plan, My Projects with stage filters, "Project Ideas for You" (ranked for the buyer) and "Quick to Make" (the backend has no popularity) | `GET /plans`, `/projects/for-me`, `/projects?sort=quickest` |
 | Project Ideas | Search and category chips over every project (no Figma frame) | `/projects`, `/template-categories` |
 | Project Details | Figma 174:1651 with parts, steps, extras, safety; Customize opens size sliders within the project's limits | `/projects/{slug}`, `/saved/template/{id}` |
@@ -146,7 +146,12 @@ and sends users who have not finished onboarding there before home.
 | Provider Application | Figma 199:2830–199:2846 as one route with four steps: choose role (seller, craftsman or both; roles already approved or under review are locked with the reason), your details (contact from the account, location pin from the phone or a city centre, city, address, delivery settings), role details (business name; name buyers see, specializations, experience, about, previous-work photos added to the portfolio), review with Edit and confirmation. Phone and email codes and identity documents are left out: verification is future work and providers are verified by admin review | `POST`/`PUT /sellers/me`, `/craftsmen/me`, `/craftsmen/me/portfolio` (+ images), `POST /sellers/me/submit`, `/craftsmen/me/submit` |
 | Application Submitted | Figma 199:2850 | — |
 | Application Status | Figma 199:2854: a card per role with its state, the reviewer's reason, what is missing, and Open Workspace / Continue / Edit & Resubmit; opened from Studio | `GET /me/capabilities`, `/sellers/me`, `/craftsmen/me` |
-| Activity, Chat | Placeholders until their phases | — |
+| Activity | Figma 24:141: updates by day with the kind of update, title, detail and time, filtered by the user's Activity chips (plus Account); a shortcut to My Purchase Requests. Notifications carry no photo, so the photo slot shows the category icon. Tapping marks it read and opens the order, request, quote, job, listing, product or application from the right side | `GET /notifications?chip=`, `POST /notifications/{id}/read`, `GET /jobs/{id}` (a customer's job opens on its request) |
+| Notifications | Figma 195:2695 from the bell: unread dots, Mark All as Read, All / Unread Only, the rejection reason with Edit and Resubmit | `GET /notifications?unread=`, `POST /notifications/read-all` |
+| Saved Items | Figma 195:2670 from Profile & Settings: All / Materials / Products / Project Ideas (saved craftsmen under All), one card style for every kind, View and Remove from Saved; items that went away stay, marked | `GET /saved?type=`, `DELETE /saved/{type}/{id}` |
+| Chat Inbox | Figma 24:143: search, All / Unread / Buying / Selling & Crafting, the other person's role and the item, last message, unread dot; refreshed every 30 s | `GET /conversations` |
+| Chat Conversation | Figma 195:2688: name and role, the related item with View, messages by day, sending with retry, older messages on scroll; polls every 5 s and marks messages read. No "+" button: the backend has no attachments | `GET /conversations/{id}`, `/messages?after=&before=`, `POST /messages`, `POST /read` |
+| Open Chat | Contact Seller / Buyer and Open Chat on listings, products, purchase requests, jobs and project requests open (or find) the thread. A craftsman's profile has no item to talk about, so it explains where to start one | `POST /conversations` |
 
 The location pin uses `geolocator` (location permission on Android and iOS). When the phone
 cannot give a position, the user picks a city and its centre is used.

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/router/app_routes.dart';
 import '../../../../core/constants/app_assets.dart';
-import '../../../../core/widgets/feedback/coming_soon.dart';
 import '../../../../core/widgets/feedback/count_badge.dart';
 import '../../../../core/widgets/icons/app_icon.dart';
 import '../../../../core/widgets/navigation/app_bars.dart';
@@ -21,7 +22,7 @@ class NotificationsButton extends ConsumerWidget {
       child: HeaderIconButton(
         tooltip: ShellStrings.notifications,
         icon: const AppIcon(AppAssets.iconBell),
-        onPressed: () => showComingSoon(context, ShellStrings.notifications),
+        onPressed: () => context.push(AppRoutes.notifications),
       ),
     );
   }

@@ -81,7 +81,7 @@ def _templates(db: Session, ids: list[int]) -> dict[int, dict[str, Any]]:
                       .join(TemplateCategory, TemplateCategory.id == Template.category_id)
                       .where(Template.id.in_(ids)))
     return {t.id: dict(available=t.status == "published", public=t.status == "published", title=t.title,
-                       subtitle=cat, price=None, image_url=t.cover_image_url) for t, cat in rows}
+                       subtitle=cat, price=None, image_url=t.cover_image_url, slug=t.slug) for t, cat in rows}
 
 
 def _craftsmen(db: Session, ids: list[int]) -> dict[int, dict[str, Any]]:

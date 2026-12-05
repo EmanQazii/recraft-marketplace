@@ -16,6 +16,11 @@ abstract final class AppAssets {
   static const iconBell = '$_icons/bell.svg';
   static const iconStore = '$_icons/store.svg';
   static const iconTool = '$_icons/tool.svg';
+  static const iconCheck = '$_icons/check.svg';
+  static const iconBox = '$_icons/box.svg';
+  static const iconAlert = '$_icons/alert.svg';
+  static const iconChat = '$_icons/chat.svg';
+  static const iconSend = '$_icons/send.svg';
 
   // Provider roles (Figma "Choose role" illustrations, 56 px).
   static const _roles = 'assets/images/roles';

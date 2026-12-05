@@ -89,6 +89,12 @@ abstract final class AppRoutes {
   static const applicationSubmitted = '/apply/submitted';
   static const applications = '/applications';
 
+  // Account & communication.
+  static const notifications = '/notifications';
+  static const saved = '/saved';
+  static const conversationPattern = '/conversations/:id';
+  static String conversation(int id) => '/conversations/$id';
+
   /// Open to signed-out users. Every other route except the splash needs a session.
   static const public = {welcome, login, register};
 
@@ -106,6 +112,9 @@ abstract final class AppRoutes {
       location.startsWith('$seller/') ||
       location.startsWith(apply) ||
       location == applications ||
+      location == notifications ||
+      location == saved ||
+      location.startsWith('/conversations/') ||
       ['/materials/', '/products/', '/craftsmen/'].any(location.startsWith) ||
       [explore, plan, activity, chat, studio].any(location.startsWith);
 }

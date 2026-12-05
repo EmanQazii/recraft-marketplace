@@ -12,12 +12,16 @@ import '../../features/apply/presentation/application_submitted_screen.dart';
 import '../../features/auth/application/session_controller.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/sign_up_screen.dart';
+import '../../features/chat/presentation/chat_inbox_screen.dart';
+import '../../features/chat/presentation/conversation_screen.dart';
 import '../../features/explore/presentation/craftsman_profile_screen.dart';
 import '../../features/explore/presentation/explore_screen.dart';
 import '../../features/explore/presentation/listing_detail_screen.dart';
 import '../../features/explore/presentation/product_detail_screen.dart';
 import '../../features/explore/presentation/results_screen.dart';
 import '../../features/explore/presentation/widgets/explore_navigation.dart';
+import '../../features/notifications/presentation/activity_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/data/onboarding_store.dart';
 import '../../features/onboarding/presentation/focus_screen.dart';
 import '../../features/onboarding/presentation/interests_screen.dart';
@@ -37,6 +41,7 @@ import '../../features/purchasing/presentation/order_detail_screen.dart';
 import '../../features/purchasing/presentation/purchase_request_screen.dart';
 import '../../features/purchasing/presentation/request_submitted_screen.dart';
 import '../../features/purchasing/presentation/selected_items_screen.dart';
+import '../../features/saved/presentation/saved_items_screen.dart';
 import '../../features/seller/presentation/listing_form_screen.dart';
 import '../../features/seller/presentation/my_listings_screen.dart';
 import '../../features/seller/presentation/seller_request_detail_screen.dart';
@@ -44,8 +49,6 @@ import '../../features/seller/presentation/seller_requests_screen.dart';
 import '../../features/seller/presentation/seller_workspace_screen.dart';
 import '../../features/shell/domain/app_tab.dart';
 import '../../features/shell/presentation/app_shell.dart';
-import '../../features/shell/presentation/tab_placeholder_screen.dart';
-import '../../features/shell/shell_strings.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import '../../features/welcome/presentation/welcome_screen.dart';
 import '../../features/workshop/presentation/job_detail_screen.dart';
@@ -92,20 +95,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   Widget tabScreen(AppTab tab) => switch (tab) {
     AppTab.explore => const ExploreScreen(),
     AppTab.plan => const PlanHomeScreen(),
-    AppTab.activity => const TabPlaceholderScreen(
-      title: ShellStrings.activity,
-      heading: ShellStrings.activitySoonTitle,
-      message: ShellStrings.activitySoonBody,
-      icon: Icons.receipt_long_outlined,
-      actionLabel: ShellStrings.myPurchaseRequests,
-      actionRoute: AppRoutes.orders,
-    ),
-    AppTab.chat => const TabPlaceholderScreen(
-      title: ShellStrings.chat,
-      heading: ShellStrings.chatSoonTitle,
-      message: ShellStrings.chatSoonBody,
-      icon: Icons.forum_outlined,
-    ),
+    AppTab.activity => const ActivityScreen(),
+    AppTab.chat => const ChatInboxScreen(),
     AppTab.studio => const StudioScreen(),
   };
 
@@ -349,6 +340,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.applications,
         pageBuilder: (context, state) =>
             PageTransitions.step(state, const ApplicationStatusScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        pageBuilder: (context, state) => PageTransitions.step(state, const NotificationsScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.saved,
+        pageBuilder: (context, state) => PageTransitions.step(state, const SavedItemsScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.conversationPattern,
+        pageBuilder: (context, state) =>
+            PageTransitions.step(state, ConversationScreen(id: _id(state))),
       ),
       GoRoute(
         path: AppRoutes.account,

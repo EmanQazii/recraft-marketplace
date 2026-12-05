@@ -11,12 +11,13 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/cards/surface_card.dart';
-import '../../../core/widgets/feedback/coming_soon.dart';
 import '../../../core/widgets/feedback/confirm_sheet.dart';
 import '../../../core/widgets/feedback/reason_sheet.dart';
 import '../../../core/widgets/feedback/status_badge.dart';
 import '../../../core/widgets/layout/bottom_action_area.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
+import '../../chat/domain/conversation.dart';
+import '../../chat/presentation/open_chat.dart';
 import '../../explore/explore_strings.dart';
 import '../../explore/presentation/widgets/detail_parts.dart';
 import '../application/workshop_providers.dart';
@@ -137,7 +138,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
           )
         : AppButton.primary(
             label: ExploreStrings.chat,
-            onPressed: () => showComingSoon(context, ExploreStrings.chat),
+            onPressed: () => openChat(context, ref, ChatContext.job, widget.id),
           );
     final secondary = [
       if (j.can('record_payment'))

@@ -24,6 +24,7 @@ class SavedItemOut(BaseModel):
     subtitle: str | None = Field(description="The seller, craftsman, category or city")
     price: int | None = Field(description="Rupees, for listings and products")
     image_url: str | None = Field(description="A thumbnail")
+    slug: str | None = Field(default=None, description="Templates only: the project page is /projects/{slug}")
 
 
 class SavedIdsOut(BaseModel):

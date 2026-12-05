@@ -9,6 +9,7 @@ import '../../../core/widgets/cards/surface_card.dart';
 import '../../../core/widgets/feedback/coming_soon.dart';
 import '../../../core/widgets/feedback/status_badge.dart';
 import '../../../core/widgets/media/net_image.dart';
+import '../../chat/chat_strings.dart';
 import '../../saved/presentation/save_button.dart';
 import '../application/explore_providers.dart';
 import '../domain/craftsman.dart';
@@ -73,7 +74,9 @@ class _Profile extends StatelessWidget {
       actions: [SaveButton(type: ExploreKind.craftsmen.savedType, id: c.id, size: 44)],
       bottomBar: DetailActionBar(
         secondaryLabel: ExploreStrings.contactCraftsman,
-        onSecondary: () => showComingSoon(context, ExploreStrings.chat),
+        onSecondary: () => ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(content: Text(ChatStrings.craftsmanChat))),
         primaryLabel: ExploreStrings.requestQuote,
         onPrimary: () => showComingSoon(context, ExploreStrings.quoteRequests),
       ),

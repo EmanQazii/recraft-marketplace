@@ -10,13 +10,13 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/cards/surface_card.dart';
-import '../../../core/widgets/feedback/coming_soon.dart';
 import '../../../core/widgets/feedback/reason_sheet.dart';
 import '../../../core/widgets/feedback/status_badge.dart';
 import '../../../core/widgets/layout/bottom_action_area.dart';
 import '../../../core/widgets/media/net_image.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
-import '../../explore/explore_strings.dart';
+import '../../chat/domain/conversation.dart';
+import '../../chat/presentation/open_chat.dart';
 import '../../explore/presentation/widgets/detail_parts.dart';
 import '../../plan/domain/quote_request.dart';
 import '../application/workshop_providers.dart';
@@ -92,7 +92,7 @@ class _State extends ConsumerState<WorkshopRequestDetailScreen> {
     final canDecline = invitation?.actions.contains('decline') ?? false;
     final chat = AppButton.secondary(
       label: WorkshopStrings.openChat,
-      onPressed: () => showComingSoon(context, ExploreStrings.chat),
+      onPressed: () => openChat(context, ref, ChatContext.request, widget.id),
     );
     if (r.jobId != null && invitation?.status == 'accepted') {
       return BottomActionArea(

@@ -44,6 +44,9 @@ def test_save_list_and_unsave_every_type(client, db, admin, placed, loaded_templ
     page = ok(client.get(SAVED, headers=buyer.headers))
     assert page["total"] == 4
     assert [i["item_type"] for i in page["items"]] == ["craftsman", "template", "product", "listing"]  # newest first
+    slugs = {i["item_type"]: i["slug"] for i in page["items"]}
+    assert slugs["template"] == db.scalar(select(Template.slug).where(Template.id == tid))
+    assert slugs["listing"] is None and slugs["product"] is None  # only projects open by slug
     assert [i["item_id"] for i in ok(client.get(SAVED, headers=buyer.headers, params={"type": "product"}))["items"]] \
         == [pid]
 

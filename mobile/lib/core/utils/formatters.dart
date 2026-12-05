@@ -76,4 +76,46 @@ abstract final class Formats {
     final minute = d.minute.toString().padLeft(2, '0');
     return '${d.day} ${_months[d.month - 1].substring(0, 3)}, $hour:$minute ${d.hour < 12 ? 'AM' : 'PM'}';
   }
+
+  /// `10:46 am`, in local time (Figma's feed and chat times).
+  static String time(DateTime when) {
+    final d = when.toLocal();
+    final hour = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    return '$hour:${d.minute.toString().padLeft(2, '0')} ${d.hour < 12 ? 'am' : 'pm'}';
+  }
+
+  /// `Today`, `Yesterday`, or the date: the headings of a day-grouped feed.
+  static String day(DateTime when, {DateTime? now}) => switch (daysAgo(when, now: now)) {
+    0 => 'Today',
+    1 => 'Yesterday',
+    _ => date(when),
+  };
+
+  /// `Yesterday · 3 Dec`: the date separators in a chat thread.
+  static String chatDay(DateTime when, {DateTime? now}) {
+    final d = when.toLocal();
+    final short = '${d.day} ${_months[d.month - 1].substring(0, 3)}';
+    return switch (daysAgo(when, now: now)) {
+      0 => 'Today · $short',
+      1 => 'Yesterday · $short',
+      _ => d.year == (now ?? DateTime.now()).year ? short : shortDate(when),
+    };
+  }
+
+  /// The time today, `Yesterday`, or `3 Dec`: the stamp on an inbox row.
+  static String stamp(DateTime when, {DateTime? now}) {
+    final d = when.toLocal();
+    return switch (daysAgo(when, now: now)) {
+      0 => time(when),
+      1 => 'Yesterday',
+      _ => '${d.day} ${_months[d.month - 1].substring(0, 3)}',
+    };
+  }
+
+  /// Whole calendar days between [when] and [now], in local time.
+  static int daysAgo(DateTime when, {DateTime? now}) {
+    final a = when.toLocal();
+    final b = (now ?? DateTime.now()).toLocal();
+    return DateTime(b.year, b.month, b.day).difference(DateTime(a.year, a.month, a.day)).inDays;
+  }
 }

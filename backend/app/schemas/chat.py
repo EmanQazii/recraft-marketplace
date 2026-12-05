@@ -40,6 +40,11 @@ class ChatPartyOut(BaseModel):
     name: str
 
 
+class ChatOtherOut(ChatPartyOut):
+    role: Literal["buyer", "seller", "craftsman"] = Field(
+        description="Their side of the item: the seller or craftsman behind it, or the buyer (customer)")
+
+
 class MessageOut(BaseModel):
     id: int
     conversation_id: int
@@ -55,7 +60,7 @@ class ConversationOut(BaseModel):
     context_type: ContextType
     context_id: int
     context_label: str = Field(description="The header, e.g. 'Order #12' or the listing title")
-    other: ChatPartyOut
+    other: ChatOtherOut
     last_message: MessageOut | None
     last_message_at: datetime | None
     unread: int

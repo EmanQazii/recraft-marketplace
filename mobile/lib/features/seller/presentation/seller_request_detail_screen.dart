@@ -11,12 +11,12 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/cards/surface_card.dart';
-import '../../../core/widgets/feedback/coming_soon.dart';
 import '../../../core/widgets/feedback/confirm_sheet.dart';
 import '../../../core/widgets/feedback/reason_sheet.dart';
 import '../../../core/widgets/layout/bottom_action_area.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
-import '../../explore/explore_strings.dart';
+import '../../chat/domain/conversation.dart';
+import '../../chat/presentation/open_chat.dart';
 import '../../explore/presentation/widgets/detail_parts.dart';
 import '../../purchasing/application/orders_providers.dart';
 import '../../purchasing/domain/order.dart';
@@ -128,7 +128,7 @@ class _SellerRequestDetailScreenState extends ConsumerState<SellerRequestDetailS
   Widget _actions(Order o) {
     final contact = AppButton.secondary(
       label: SellerStrings.contactBuyer,
-      onPressed: () => showComingSoon(context, ExploreStrings.chat),
+      onPressed: () => openChat(context, ref, ChatContext.order, widget.id),
     );
     final main = switch (o) {
       _ when o.can('confirm') => AppButton.primary(
@@ -206,7 +206,7 @@ class _SellerRequestDetailScreenState extends ConsumerState<SellerRequestDetailS
               children: [
                 AppButton.primary(
                   label: SellerStrings.contactBuyer,
-                  onPressed: () => showComingSoon(context, ExploreStrings.chat),
+                  onPressed: () => openChat(context, ref, ChatContext.order, widget.id),
                 ),
                 if (stop != null) ...[const SizedBox(height: AppSpacing.xs), stop],
               ],

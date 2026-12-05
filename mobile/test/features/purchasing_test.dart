@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recraft/features/explore/explore_strings.dart';
+import 'package:recraft/features/notifications/notifications_strings.dart';
 import 'package:recraft/features/purchasing/purchasing_strings.dart';
 import 'package:recraft/features/shell/shell_strings.dart';
 
@@ -80,7 +81,7 @@ void main() {
   testWidgets('a request can be found from Activity and cancelled', (tester) async {
     final app = await _open(tester);
     await tapText(tester, ShellStrings.activity);
-    await tapText(tester, ShellStrings.myPurchaseRequests);
+    await tapText(tester, NotificationsStrings.myPurchaseRequests);
     expect(find.text('RC-501 · Multan Timber Yard · 4 December 2026'), findsOneWidget);
 
     await tapText(tester, 'Fir Wood Offcuts');

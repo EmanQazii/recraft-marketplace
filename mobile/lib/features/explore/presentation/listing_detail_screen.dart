@@ -5,8 +5,9 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/feedback/coming_soon.dart';
 import '../../../core/widgets/icons/app_icon.dart';
+import '../../chat/domain/conversation.dart';
+import '../../chat/presentation/open_chat.dart';
 import '../../purchasing/application/cart_controller.dart';
 import '../../purchasing/domain/cart_item.dart';
 import '../../purchasing/presentation/add_to_items.dart';
@@ -58,7 +59,7 @@ class _ListingDetail extends ConsumerWidget {
           ? null
           : DetailActionBar(
               secondaryLabel: ExploreStrings.contactSeller,
-              onSecondary: () => showComingSoon(context, ExploreStrings.chat),
+              onSecondary: () => openChat(context, ref, ChatContext.listing, l.id),
               primaryLabel: inCart ? ExploreStrings.viewItems : ExploreStrings.addToItems,
               onPrimary: !l.inStock
                   ? null

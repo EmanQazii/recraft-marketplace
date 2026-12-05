@@ -13099,6 +13099,35 @@
         ],
         "title": "CapabilitiesOut"
       },
+      "ChatOtherOut": {
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller",
+              "craftsman"
+            ],
+            "title": "Role",
+            "description": "Their side of the item: the seller or craftsman behind it, or the buyer (customer)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "name",
+          "role"
+        ],
+        "title": "ChatOtherOut"
+      },
       "ChatPartyOut": {
         "properties": {
           "user_id": {
@@ -13278,7 +13307,7 @@
             "description": "The header, e.g. 'Order #12' or the listing title"
           },
           "other": {
-            "$ref": "#/components/schemas/ChatPartyOut"
+            "$ref": "#/components/schemas/ChatOtherOut"
           },
           "last_message": {
             "anyOf": [
@@ -23706,6 +23735,18 @@
             ],
             "title": "Image Url",
             "description": "A thumbnail"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug",
+            "description": "Templates only: the project page is /projects/{slug}"
           }
         },
         "type": "object",

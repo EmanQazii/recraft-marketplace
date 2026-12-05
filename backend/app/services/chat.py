@@ -195,12 +195,14 @@ def label(db: Session, kind: str, cid: int) -> str:
     return db.scalar(select(model.title).where(model.id == cid)) or f"{kind.title()} #{cid}"
 
 
-def _provider(db: Session, conv: Conversation) -> tuple[int | None, str | None]:
-    """The seller or craftsman behind the thread's item, as (user id, name on the item)."""
+def _provider(db: Session, conv: Conversation) -> tuple[int | None, str | None, str]:
+    """The seller or craftsman behind the thread's item, as (user id, name on the item, role)."""
     kind, cid = conv.context_type, conv.context_id
     seller = select(SellerProfile.user_id, SellerProfile.business_name)
     crafter = select(CraftsmanProfile.user_id, CraftsmanProfile.display_name)
+    role = "craftsman"
     if kind == "listing":
+        role = "seller"
         row = db.execute(seller.join(Listing, Listing.seller_id == SellerProfile.id).where(Listing.id == cid)).first()
     elif kind == "product":
         row = db.execute(crafter.join(Product, Product.craftsman_id == CraftsmanProfile.id)
@@ -209,21 +211,26 @@ def _provider(db: Session, conv: Conversation) -> tuple[int | None, str | None]:
         row = db.execute(crafter.join(Job, Job.craftsman_id == CraftsmanProfile.id).where(Job.id == cid)).first()
     elif kind == "order":
         o = db.get(Order, cid)
+        if o and o.seller_id:
+            role = "seller"
         row = (db.execute(seller.where(SellerProfile.id == o.seller_id)).first() if o and o.seller_id else
                db.execute(crafter.where(CraftsmanProfile.id == o.craftsman_id)).first() if o else None)
     else:  # request: the participant who is not the customer
         customer = db.scalar(select(ServiceRequest.customer_id).where(ServiceRequest.id == cid))
         other = next((u for u in _participants(db, conv.id) if u != customer), None)
         row = db.execute(crafter.where(CraftsmanProfile.user_id == other)).first() if other else None
-    return (row[0], row[1]) if row else (None, None)
+    return (row[0], row[1], role) if row else (None, None, role)
 
 
-def _name_in(db: Session, conv: Conversation, user_id: int) -> str:
-    """The provider shows the name on the item (shop or workshop); everyone else their own name."""
-    provider, provider_name = _provider(db, conv)
-    if provider == user_id and provider_name:
-        return provider_name
-    return db.scalar(select(User.full_name).where(User.id == user_id)) or "Unknown"
+def _party(db: Session, conv: Conversation, user_id: int) -> dict:
+    """The provider shows the name on the item (shop or workshop) and their role on it; everyone
+    else their own name, as the buyer."""
+    provider, provider_name, role = _provider(db, conv)
+    if provider == user_id:
+        name = provider_name or db.scalar(select(User.full_name).where(User.id == user_id))
+        return dict(user_id=user_id, name=name or "Unknown", role=role)
+    name = db.scalar(select(User.full_name).where(User.id == user_id)) or "Unknown"
+    return dict(user_id=user_id, name=name, role="buyer")
 
 
 def message_out(m: Message, viewer_id: int | None) -> dict:
@@ -248,7 +255,7 @@ def conversation_out(db: Session, user: User, conv: Conversation, other: int, un
     visible = phone_visible(db, user.id, other)
     return dict(id=conv.id, context_type=conv.context_type, context_id=conv.context_id,
                 context_label=label(db, conv.context_type, conv.context_id),
-                other=dict(user_id=other, name=_name_in(db, conv, other)),
+                other=_party(db, conv, other),
                 last_message=message_out(last, user.id) if last else None, last_message_at=conv.last_message_at,
                 unread=unread, phone_visible=visible, phone_note=None if visible else PHONE_HIDDEN_NOTE,
                 created_at=conv.created_at)
@@ -353,7 +360,7 @@ def admin_list(db: Session, params: PageParams, context_type: str | None, contex
 def admin_out(db: Session, conv: Conversation) -> dict:
     return dict(id=conv.id, context_type=conv.context_type, context_id=conv.context_id,
                 context_label=label(db, conv.context_type, conv.context_id),
-                participants=[dict(user_id=u, name=_name_in(db, conv, u)) for u in _participants(db, conv.id)],
+                participants=[_party(db, conv, u) for u in _participants(db, conv.id)],
                 message_count=db.scalar(select(func.count(Message.id)).where(Message.conversation_id == conv.id)),
                 last_message_at=conv.last_message_at, created_at=conv.created_at)
 

@@ -63,9 +63,11 @@ def test_t31_order_thread_masks_until_confirmed(client, db, admin, placed):  # n
     conv = ok(r, 201)
     assert conv["context_label"] == f"Order #{o['id']}" and conv["other"]["user_id"] == seller.user_id
     assert conv["other"]["name"] == "Leftover Ply Co"  # the shop name, not the person's
+    assert conv["other"]["role"] == "seller"
     assert not conv["phone_visible"] and conv["phone_note"]
     assert ok(open_(client, buyer, "order", o["id"]))["id"] == conv["id"]  # 200, same thread
-    assert ok(open_(client, seller, "order", o["id"]))["id"] == conv["id"]  # the other side joins it
+    seller_side = ok(open_(client, seller, "order", o["id"]))
+    assert seller_side["id"] == conv["id"] and seller_side["other"]["role"] == "buyer"  # the other side joins it
     assert code(open_(client, make_actor(client, db, "buyer"), "order", o["id"])) == "NOT_A_PARTY"
     assert code(open_(client, admin, "order", o["id"])) == "ADMIN_NOT_ALLOWED"
     assert code(open_(client, buyer, "order", 999999)) == "NOT_FOUND"
@@ -124,6 +126,7 @@ def test_t31_request_thread_masks_until_the_quote_is_accepted(client, db, crafts
     b_conv = ok(open_(client, b, "request", rid), 201)
     assert b_conv["id"] != conv["id"]  # each invited craftsman has a separate thread
     assert conv["other"]["name"] == "Ustad Workshop" and conv["context_label"].startswith("Request: ")
+    assert conv["other"]["role"] == "craftsman" and b_conv["other"]["role"] == "buyer"
 
     assert say(client, a, conv["id"], NUMBER)["body"] == MASKED
     q = ok(quote(client, a, rid), 201)

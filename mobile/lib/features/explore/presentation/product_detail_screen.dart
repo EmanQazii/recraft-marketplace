@@ -5,7 +5,8 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/avatar/initials_avatar.dart';
-import '../../../core/widgets/feedback/coming_soon.dart';
+import '../../chat/domain/conversation.dart';
+import '../../chat/presentation/open_chat.dart';
 import '../../purchasing/domain/cart_item.dart';
 import '../../purchasing/presentation/add_to_items.dart';
 import '../../saved/presentation/save_button.dart';
@@ -60,7 +61,7 @@ class _ProductDetail extends ConsumerWidget {
           ? null
           : DetailActionBar(
               secondaryLabel: ExploreStrings.contactMaker,
-              onSecondary: () => showComingSoon(context, ExploreStrings.chat),
+              onSecondary: () => openChat(context, ref, ChatContext.product, p.id),
               primaryLabel: ExploreStrings.requestProduct,
               onPrimary: p.inStock
                   ? () => addToItems(context, ref, CartItem.fromProduct(p), open: true)

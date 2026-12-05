@@ -9,12 +9,13 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/cards/surface_card.dart';
-import '../../../core/widgets/feedback/coming_soon.dart';
 import '../../../core/widgets/feedback/empty_state.dart';
 import '../../../core/widgets/feedback/reason_sheet.dart';
 import '../../../core/widgets/feedback/skeleton.dart';
 import '../../../core/widgets/icons/app_icon.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
+import '../../chat/domain/conversation.dart';
+import '../../chat/presentation/open_chat.dart';
 import '../../explore/explore_strings.dart';
 import '../application/orders_providers.dart';
 import '../data/orders_repository.dart';
@@ -315,7 +316,7 @@ class _ActionsState extends ConsumerState<_Actions> {
       ] else ...[
         AppButton.primary(
           label: PurchasingStrings.contactSeller,
-          onPressed: () => showComingSoon(context, ExploreStrings.chat),
+          onPressed: () => openChat(context, ref, ChatContext.order, o.id),
         ),
         if (o.can('cancel')) ...[
           const SizedBox(height: AppSpacing.xs),

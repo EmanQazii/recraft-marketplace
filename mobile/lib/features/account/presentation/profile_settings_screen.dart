@@ -50,7 +50,16 @@ class ProfileSettingsScreen extends ConsumerWidget {
         trailing: status == null
             ? null
             : StatusBadge(label: AccountStrings.status(status), tone: toneOf(status)),
-        onTap: () => comingSoon(AccountStrings.workspace(kind)),
+        onTap: () {
+          final access = caps?.of(kind);
+          if (access != null && access.canOpenWorkspace) {
+            context.push(kind == ProfileKind.seller ? AppRoutes.seller : AppRoutes.workshop);
+          } else if (status == null || status == ProfileStatus.none) {
+            context.push(AppRoutes.applyFor(kind));
+          } else {
+            context.push(AppRoutes.applications);
+          }
+        },
       );
     }
 
@@ -59,11 +68,7 @@ class ProfileSettingsScreen extends ConsumerWidget {
       SettingsGroup(
         title: AccountStrings.myAccount,
         rows: [
-          SettingsRow(
-            label: AccountStrings.savedItems,
-            trailing: soon,
-            onTap: () => comingSoon(AccountStrings.savedItems),
-          ),
+          SettingsRow(label: AccountStrings.savedItems, onTap: () => context.push(AppRoutes.saved)),
           SettingsRow(
             label: AccountStrings.buyingPreferences,
             trailing: soon,
@@ -80,7 +85,7 @@ class ProfileSettingsScreen extends ConsumerWidget {
             if (caps?.hasApplication ?? false)
               SettingsRow(
                 label: AccountStrings.applicationStatus,
-                onTap: () => comingSoon(AccountStrings.applicationStatus),
+                onTap: () => context.push(AppRoutes.applications),
               ),
           ],
         ),
