@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 /// The one error type the app sees from the network layer.
 ///
@@ -15,11 +16,17 @@ class ApiException implements Exception {
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
       case DioExceptionType.transformTimeout:
+        if (error.type == DioExceptionType.connectionTimeout) {
+          return ApiException(
+            code: timeout,
+            message: 'Could not reach ReCraft. Check your connection.${_devHint(error)}',
+          );
+        }
         return const ApiException(code: timeout, message: 'The server took too long to answer.');
       case DioExceptionType.connectionError:
-        return const ApiException(
+        return ApiException(
           code: offline,
-          message: 'Could not reach ReCraft. Check your connection.',
+          message: 'Could not reach ReCraft. Check your connection.${_devHint(error)}',
         );
       case DioExceptionType.cancel:
         return const ApiException(code: cancelled, message: 'The request was cancelled.');
@@ -29,6 +36,10 @@ class ApiException implements Exception {
         return ApiException.fromResponse(error.response);
     }
   }
+
+  /// Debug builds only: name the server address tried, so a wrong address is obvious.
+  static String _devHint(DioException error) =>
+      kDebugMode ? ' (dev: no answer from ${error.requestOptions.uri.origin})' : '';
 
   factory ApiException.fromResponse(Response<dynamic>? response) {
     final body = response?.data;

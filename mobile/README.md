@@ -7,15 +7,32 @@ The ReCraft Marketplace app for Android and iOS. It talks to the FastAPI backend
 
 ```sh
 flutter pub get
-flutter run                                   # Android emulator → backend on your PC
-flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api/v1   # real phone on Wi-Fi
+flutter run --dart-define-from-file=env/emulator.json   # Android emulator (also the default)
+flutter run --dart-define-from-file=env/usb.json        # real phone on a USB cable
 flutter test
 flutter analyze
 ```
 
-The default API address `http://10.0.2.2:8000/api/v1` is how the Android emulator reaches
-`uvicorn` running on your computer. Start the backend with `--host 0.0.0.0` when you test on a
-real phone.
+### Testing on a real phone
+
+**USB (works on any network, recommended).** University and public Wi-Fi block devices from
+talking to each other, so a phone on the same Wi-Fi still can't reach your laptop. Over USB it
+always works:
+
+1. On the phone, turn on Developer options > USB debugging, plug it in and accept the prompt.
+2. From the repo root: `powershell -ExecutionPolicy Bypass -File scripts/dev-phone.ps1`.
+   It runs `adb reverse tcp:8000 tcp:8000` and starts the backend.
+3. In another terminal: `cd mobile; flutter run --dart-define-from-file=env/usb.json`.
+
+Run `adb reverse` again (or the script) whenever the cable is unplugged.
+
+**Wi-Fi (home network or the phone's own hotspot).** Join the laptop to the phone's hotspot
+(or the same home Wi-Fi), find the laptop's address with `ipconfig`, copy
+`env/lan.example.json` to `env/lan.json` with that address, start the backend with
+`--host 0.0.0.0`, allow Python through Windows Firewall on private networks, then
+`flutter run --dart-define-from-file=env/lan.json`.
+
+In debug builds a connection error names the address the app tried.
 
 | `--dart-define` | Default | Meaning |
 |---|---|---|

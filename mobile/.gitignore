@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Your own Wi-Fi/hotspot address (copy of env/lan.example.json)
+/env/lan.json
