@@ -24,6 +24,13 @@ else closed), so it stops counting toward the limit.
 Every write locks the request row, then its invitations and quotes in id order, so two
 writes to one request run one after the other. Phones stay hidden until acceptance (C40).
 
+Public jobs (visibility open) invite nobody. They sit on the job board of every approved,
+available craftsman within open_job_radius_km of the delivery pin until open_until
+(open_job_days), or until open_job_max_quotes craftsmen have quoted. A craftsman's first quote
+creates their invitation, already quoted; from there it is the same as an invited one. A
+public job with no live quote closes once it leaves the board. "Not interested" hides it from
+that craftsman's board only.
+
 A material line that names a listing is in whole units at the listing's price, so that
 acceptance can tell whether the price or the stock changed since the quote (T22).
 """
@@ -31,7 +38,7 @@ acceptance can tell whether the price or the stock changed since the quote (T22)
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -45,6 +52,7 @@ from app.models import (
     PlanRun,
     Quote,
     QuoteLine,
+    RequestHide,
     RequestInvitation,
     SellerProfile,
     ServiceRequest,
@@ -61,6 +69,7 @@ from app.schemas.requests import (
     ExtraLineIn,
     InvitationOut,
     MaterialLineIn,
+    OpenJobOut,
     QuoteDraftOut,
     QuoteIn,
     QuoteLineOut,
@@ -158,11 +167,23 @@ def _effective(inv: RequestInvitation, versions: list[Quote], now: datetime) -> 
     return "expired" if _overdue(inv, _active(versions), now) else inv.status
 
 
-def _closed_status(statuses: list[str]) -> str | None:
-    """The status an open request takes when none of its invitations is live, else None."""
-    if any(s in LIVE for s in statuses):
+def _on_board(req: ServiceRequest, now: datetime) -> bool:
+    """A public job still on the job board (it may also have reached its quote limit)."""
+    return req.visibility == "open" and req.open_until is not None and req.open_until > now
+
+
+def _closed_status(req: ServiceRequest, statuses: list[str], now: datetime) -> str | None:
+    """The status an open request takes when none of its invitations is live (and, for a
+    public job, it has left the board), else None. A public job nobody quoted expires."""
+    if any(s in LIVE for s in statuses) or _on_board(req, now):
         return None
-    return "expired" if "expired" in statuses else "closed"
+    return "expired" if "expired" in statuses or not statuses else "closed"
+
+
+def _accepting(db: Session, req: ServiceRequest, quote_count: int, now: datetime) -> bool:
+    """New craftsmen can still quote this public job."""
+    return (req.status == "open" and _on_board(req, now)
+            and quote_count < int(get_setting(db, "open_job_max_quotes")))
 
 
 def _settle(db: Session, req: ServiceRequest, invs: list[RequestInvitation], quotes: dict[int, list[Quote]],
@@ -179,7 +200,7 @@ def _settle(db: Session, req: ServiceRequest, invs: list[RequestInvitation], quo
             else:
                 notifications.invitation_expired(db, req, inv.craftsman_id)
     if req.status == "open":
-        req.status = _closed_status([i.status for i in invs]) or "open"
+        req.status = _closed_status(req, [i.status for i in invs], now) or "open"
 
 
 def lock_all(db: Session, request_id: int, now: datetime):
@@ -211,6 +232,48 @@ def _invitees(db: Session, user: User, ids: list[int], *, need_pin: bool) -> lis
     return out
 
 
+NOTIFY_NEARBY = 20  # a new public job notifies at most this many of the closest craftsmen
+
+
+def _nearby_craftsmen(db: Session, req: ServiceRequest, customer: User, limit: int) -> list[int]:
+    """Approved, available craftsmen (not the customer) within open_job_radius_km of the
+    job's delivery pin, closest first."""
+    radius_m = float(get_setting(db, "open_job_radius_km")) * 1000
+    dest = select(ServiceRequest.delivery_location).where(ServiceRequest.id == req.id).scalar_subquery()
+    return list(db.scalars(
+        select(CraftsmanProfile.id)
+        .where(CraftsmanProfile.status == "approved", CraftsmanProfile.is_available.is_(True),
+               CraftsmanProfile.user_id != customer.id, CraftsmanProfile.location.is_not(None),
+               func.ST_DWithin(CraftsmanProfile.location, dest, radius_m))
+        .order_by(func.ST_Distance(CraftsmanProfile.location, dest), CraftsmanProfile.id)
+        .limit(limit)))
+
+
+def _join_open_job(db: Session, req: ServiceRequest, invs: list[RequestInvitation], profile: CraftsmanProfile,
+                   user: User, now: datetime) -> RequestInvitation:
+    """A craftsman's first quote on a public job creates their invitation (C13 does not apply:
+    the job is open to everyone nearby)."""
+    if req.customer_id == user.id:
+        raise AppError("SELF_DEALING", details={"action": "quote_own_job", "request_id": req.id})
+    if not _accepting(db, req, len(invs), now):
+        raise _illegal("request", req.status if req.status != "open" else "full", "quoted",
+                       reason="This public job is no longer taking quotes.")
+    if not _within_reach(db, req, profile):
+        raise AppError("NOT_A_PARTY", details={"reason": "This job is outside your area."})
+    inv = RequestInvitation(request_id=req.id, craftsman_id=profile.id, status="requested")
+    db.add(inv)
+    db.flush()
+    invs.append(inv)
+    return inv
+
+
+def _within_reach(db: Session, req: ServiceRequest, profile: CraftsmanProfile) -> bool:
+    radius_m = float(get_setting(db, "open_job_radius_km")) * 1000
+    work = select(CraftsmanProfile.location).where(CraftsmanProfile.id == profile.id).scalar_subquery()
+    return bool(db.scalar(select(func.ST_DWithin(ServiceRequest.delivery_location, work, radius_m))
+                          .where(ServiceRequest.id == req.id)))
+
+
 def _settle_open(db: Session, customer_id: int, now: datetime) -> int:
     """Applies lazy expiry to the customer's open requests and returns how many stay open."""
     ids = list(db.scalars(select(ServiceRequest.id).where(
@@ -231,7 +294,8 @@ def create(db: Session, user: User, body: RequestIn) -> RequestOut:
         limit = int(get_setting(db, "max_open_requests"))
         if current >= limit:
             raise AppError("REQUEST_LIMIT_REACHED", details={"limit": limit, "open": current})
-        invitees = _invitees(db, user, body.craftsman_ids, need_pin=body.request_type == "template")
+        invitees = _invitees(db, user, body.craftsman_ids, need_pin=body.request_type == "template") \
+            if body.visibility == "direct" else []
         template_id = run_id = None
         title = body.title
         if body.request_type == "template":
@@ -246,12 +310,22 @@ def create(db: Session, user: User, body: RequestIn) -> RequestOut:
                                                      "reason": "the project is no longer published"})
             template_id, run_id, title = template.id, run.id, title or template.title
         pin = body.delivery_location or plans_svc.saved_pin(db, user)
+        if body.visibility == "open" and pin is None:
+            # The board finds craftsmen by distance to the delivery pin.
+            raise AppError("LOCATION_REQUIRED", details={
+                "reason": "A public job needs a delivery pin: pass delivery_location or save one in your preferences."})
+        open_until = now + timedelta(days=float(get_setting(db, "open_job_days"))) \
+            if body.visibility == "open" else None
         req = ServiceRequest(
             customer_id=user.id, request_type=body.request_type, template_id=template_id, plan_run_id=run_id,
             title=title, description=body.description, sizes=body.sizes, material_mode=body.material_mode,
-            budget=body.budget, delivery_location=to_point(pin), delivery_address=body.delivery_address)
+            budget=body.budget, delivery_location=to_point(pin), delivery_address=body.delivery_address,
+            visibility=body.visibility, open_until=open_until)
         db.add(req)
         db.flush()
+        if body.visibility == "open":
+            for cid in _nearby_craftsmen(db, req, user, limit=NOTIFY_NEARBY):
+                notifications.open_job_posted(db, req, cid)
         expires = now + _hours(db, "request_response_hours")
         for c in invitees:
             db.add(RequestInvitation(request_id=req.id, craftsman_id=c.id, expires_at=expires))
@@ -360,6 +434,9 @@ def submit_quote(db: Session, user: User, profile: CraftsmanProfile, request_id:
     now = _now()
     try:
         req, invs, quotes = lock_all(db, request_id, now)
+        if req.visibility == "open" and not any(i.craftsman_id == profile.id for i in invs):
+            inv = _join_open_job(db, req, invs, profile, user, now)
+            quotes[inv.id] = []
         inv = _mine(invs, profile)
         if inv.status == "expired":
             raise AppError("INVITATION_EXPIRED", details={"invitation_id": inv.id})
@@ -427,7 +504,11 @@ def quote_draft(db: Session, user: User, profile: CraftsmanProfile, request_id: 
     req = db.get(ServiceRequest, request_id)
     if req is None:
         raise AppError("NOT_FOUND", details={"request_id": request_id})
-    _mine(_invitations(db, req.id), profile)
+    invs = _invitations(db, req.id)
+    if not (req.visibility == "open" and _on_board(req, _now())):
+        _mine(invs, profile)
+    elif not any(i.craftsman_id == profile.id for i in invs) and not _within_reach(db, req, profile):
+        raise AppError("NOT_A_PARTY", details={"reason": "This job is outside your area."})
     buyer_supplies = req.material_mode == "buyer_supplies"
     materials: list[MaterialLineIn] = []
     extras: list[ExtraLineIn] = []
@@ -524,6 +605,8 @@ def _role(user: User, req: ServiceRequest, invs: list[RequestInvitation],
         return "customer"
     if profile is not None and any(i.craftsman_id == profile.id for i in invs):
         return "craftsman"
+    if profile is not None and profile.status == "approved" and req.visibility == "open" and req.status == "open":
+        return "craftsman"  # a public job: any approved craftsman may look before quoting
     raise AppError("NOT_A_PARTY")
 
 
@@ -536,7 +619,8 @@ def request_out(db: Session, user: User, req: ServiceRequest, now: datetime | No
     effective = {i.id: _effective(i, quotes[i.id], now) for i in invs}
     status = req.status
     if status == "open":
-        status = _closed_status(list(effective.values())) or "open"
+        status = _closed_status(req, list(effective.values()), now) or "open"
+    accepting = req.visibility == "open" and status == "open" and _accepting(db, req, len(invs), now)
 
     shown = [i for i in invs if role != "craftsman" or i.craftsman_id == profile.id]
     quote_ids = [q.id for i in shown for q in quotes[i.id]]
@@ -571,8 +655,13 @@ def request_out(db: Session, user: User, req: ServiceRequest, now: datetime | No
     run = db.get(PlanRun, req.plan_run_id) if req.plan_run_id else None
     customer = db.get(User, req.customer_id)
     job_id = db.scalar(select(Job.id).where(Job.request_id == req.id))
+    actions = ["cancel"] if status == "open" and role == "customer" else []
+    if role == "craftsman" and not shown and accepting and profile.status == "approved":
+        actions = ["quote", "hide"]  # a public job this craftsman has not quoted yet
     return RequestOut(
-        id=req.id, request_type=req.request_type, status=status, title=req.title, description=req.description,
+        id=req.id, request_type=req.request_type, status=status, visibility=req.visibility,
+        open_until=req.open_until, quote_count=sum(1 for i in invs if quotes[i.id]),
+        accepting_quotes=accepting, title=req.title, description=req.description,
         sizes=req.sizes, material_mode=req.material_mode, budget=req.budget,
         delivery_location=_pin(db, ServiceRequest, req.id, "delivery_location")
         if req.delivery_location is not None else None,
@@ -581,7 +670,7 @@ def request_out(db: Session, user: User, req: ServiceRequest, now: datetime | No
         plan_id=req.plan_run_id, plan=plans_svc.saved_out(db, run).plan if run else None,
         images=[images.to_out(i) for i in images.images_for(db, OWNER, req.id)],
         customer_name=customer.full_name, my_role=role, invitations=invitations,
-        actions=["cancel"] if status == "open" and role == "customer" else [],
+        actions=actions,
         job_id=job_id, contact_note=CONTACT_ON_JOB_NOTE if job_id else CONTACT_HIDDEN_NOTE,
         created_at=req.created_at, updated_at=req.updated_at)
 
@@ -615,3 +704,65 @@ def list_requests(db: Session, user: User, role: str, status: list[str], open_on
     rows, total = paginate(db, stmt.order_by(ServiceRequest.created_at.desc(), ServiceRequest.id.desc()), page)
     now = _now()
     return [request_out(db, user, r[0], now) for r in rows], total
+
+
+# ---------- the job board (public jobs) ----------
+
+def _board_craftsman(db: Session, user: User) -> tuple[CraftsmanProfile, Pin]:
+    profile = _craftsman(db, user)
+    if profile.status != "approved":
+        raise AppError("NOT_A_PARTY", details={"reason": "The job board is for approved craftsmen."})
+    pin = _pin(db, CraftsmanProfile, profile.id)
+    if pin is None:
+        raise AppError("NO_WORKSHOP_PIN", details={"craftsman_id": profile.id})
+    return profile, pin
+
+
+def list_open_jobs(db: Session, user: User, page: PageParams) -> tuple[list[OpenJobOut], int]:
+    """Public jobs within open_job_radius_km of your workshop that still take quotes, nearest
+    first. Leaves out your own jobs, ones you hid and ones you already quoted."""
+    profile, _ = _board_craftsman(db, user)
+    now = _now()
+    radius_m = float(get_setting(db, "open_job_radius_km")) * 1000
+    max_quotes = int(get_setting(db, "open_job_max_quotes"))
+    work = select(CraftsmanProfile.location).where(CraftsmanProfile.id == profile.id).scalar_subquery()
+    distance = func.ST_Distance(ServiceRequest.delivery_location, work)
+    quotes = (select(func.count()).select_from(RequestInvitation)
+              .where(RequestInvitation.request_id == ServiceRequest.id).correlate(ServiceRequest).scalar_subquery())
+    rated = exists().where(CraftsmanTemplateRate.craftsman_id == profile.id,
+                           CraftsmanTemplateRate.template_id == ServiceRequest.template_id)
+    stmt = (select(ServiceRequest, distance.label("distance_m"), quotes.label("quote_count"), rated.label("rated"))
+            .where(ServiceRequest.visibility == "open", ServiceRequest.status == "open",
+                   ServiceRequest.open_until > now, ServiceRequest.customer_id != user.id,
+                   func.ST_DWithin(ServiceRequest.delivery_location, work, radius_m),
+                   quotes < max_quotes,
+                   ~exists().where(RequestHide.request_id == ServiceRequest.id,
+                                   RequestHide.craftsman_id == profile.id),
+                   ~exists().where(RequestInvitation.request_id == ServiceRequest.id,
+                                   RequestInvitation.craftsman_id == profile.id))
+            .order_by(distance, ServiceRequest.created_at.desc(), ServiceRequest.id.desc()))
+    rows, total = paginate(db, stmt, page)
+    out = []
+    for req, distance_m, count, matches in rows:
+        template = db.get(Template, req.template_id) if req.template_id else None
+        imgs = images.images_for(db, OWNER, req.id)
+        primary = next((i for i in imgs if i.is_primary), imgs[0] if imgs else None)
+        out.append(OpenJobOut(
+            id=req.id, request_type=req.request_type, title=req.title, description=req.description,
+            template=TemplateBriefOut(id=template.id, slug=template.slug, title=template.title) if template else None,
+            material_mode=req.material_mode, budget=req.budget, distance_km=round(distance_m / 1000, 1),
+            delivery_area=req.delivery_address, customer_name=db.get(User, req.customer_id).full_name,
+            image_url=images.to_out(primary).thumb_url if primary else None, quote_count=count,
+            open_until=req.open_until, matches_services=bool(matches), created_at=req.created_at))
+    return out, total
+
+
+def hide_open_job(db: Session, user: User, request_id: int) -> None:
+    """"Not interested": the public job leaves this craftsman's board. Hiding twice is fine."""
+    profile, _ = _board_craftsman(db, user)
+    req = db.get(ServiceRequest, request_id)
+    if req is None or req.visibility != "open":
+        raise AppError("NOT_FOUND", details={"request_id": request_id})
+    if db.get(RequestHide, (req.id, profile.id)) is None:
+        db.add(RequestHide(request_id=req.id, craftsman_id=profile.id))
+        db.commit()

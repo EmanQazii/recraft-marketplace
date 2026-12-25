@@ -26,11 +26,13 @@ from app.models.enums import (
     QUOTE_STATUS,
     REQUEST_STATUS,
     REQUEST_TYPES,
+    REQUEST_VISIBILITY,
 )
 from app.schemas.images import ImageOut
 from app.schemas.plans import AnyPlanResult
 
 RequestType = Literal[REQUEST_TYPES]  # type: ignore[valid-type]
+RequestVisibility = Literal[REQUEST_VISIBILITY]  # type: ignore[valid-type]
 RequestStatus = Literal[REQUEST_STATUS]  # type: ignore[valid-type]
 InvitationStatus = Literal[INVITATION_STATUS]  # type: ignore[valid-type]
 QuoteStatus = Literal[QUOTE_STATUS]  # type: ignore[valid-type]
@@ -53,7 +55,11 @@ def _squash(v: str | None) -> str | None:
 
 class RequestIn(BaseModel):
     """template: attach one of your saved plans (plan_id); the project and sizes come from it.
-    custom: describe the piece (description, optional sizes); add photos afterwards."""
+    custom: describe the piece (description, optional sizes); add photos afterwards.
+
+    visibility direct: invite up to 3 craftsmen (craftsman_ids). open: a public job on the job
+    board; every approved craftsman within open_job_radius_km of the delivery pin can quote it,
+    for open_job_days or until open_job_max_quotes quotes arrive."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -69,7 +75,9 @@ class RequestIn(BaseModel):
     delivery_location: Pin | None = Field(default=None,
                                           description="Where the finished piece goes (leg 2); defaults to your pin")
     delivery_address: str | None = Field(default=None, max_length=300)
-    craftsman_ids: list[int] = Field(min_length=1, max_length=3, description="Up to 3 approved craftsmen (C13)")
+    visibility: RequestVisibility = Field(default="direct", description="direct (invite) or open (public job)")
+    craftsman_ids: list[int] = Field(default_factory=list, max_length=3,
+                                     description="direct: 1 to 3 approved craftsmen (C13); open: none")
 
     @field_validator("title", "description", "delivery_address")
     @classmethod
@@ -85,6 +93,10 @@ class RequestIn(BaseModel):
 
     @model_validator(mode="after")
     def _by_type(self) -> "RequestIn":
+        if self.visibility == "direct" and not self.craftsman_ids:
+            raise ValueError("Invite at least one craftsman, or post a public job (visibility open)")
+        if self.visibility == "open" and self.craftsman_ids:
+            raise ValueError("A public job invites nobody: leave craftsman_ids empty")
         if self.request_type == "template":
             if self.plan_id is None:
                 raise ValueError("A template request needs plan_id (a saved plan)")
@@ -240,6 +252,10 @@ class InvitationOut(BaseModel):
 class RequestOut(BaseModel):
     id: int
     request_type: RequestType
+    visibility: RequestVisibility = "direct"
+    open_until: datetime | None = Field(default=None, description="Public jobs: on the job board until then")
+    quote_count: int = Field(default=0, description="Craftsmen who have quoted (the customer and admins)")
+    accepting_quotes: bool = Field(default=False, description="Public jobs: new craftsmen can still quote")
     status: RequestStatus
     title: str
     description: str | None
@@ -255,8 +271,28 @@ class RequestOut(BaseModel):
     customer_name: str
     my_role: Literal["customer", "craftsman", "admin"]
     invitations: list[InvitationOut] = Field(description="A craftsman sees only their own")
-    actions: list[str]
+    actions: list[str] = Field(description="cancel (customer); quote and hide (a craftsman on a public job)")
     job_id: int | None = Field(default=None, description="Set once a quote is accepted")
     contact_note: str = CONTACT_HIDDEN_NOTE
     created_at: datetime
     updated_at: datetime
+
+
+class OpenJobOut(BaseModel):
+    """A public job on a craftsman's job board (GET /requests/open-jobs)."""
+
+    id: int
+    request_type: RequestType
+    title: str
+    description: str | None
+    template: TemplateBriefOut | None
+    material_mode: MaterialMode
+    budget: int | None
+    distance_km: float = Field(description="Straight line from your workshop to the delivery pin (O4)")
+    delivery_area: str | None = Field(description="The delivery address as the customer wrote it")
+    customer_name: str
+    image_url: str | None = Field(description="The primary photo, if any")
+    quote_count: int
+    open_until: datetime
+    matches_services: bool = Field(description="A template job for a project you have a rate for")
+    created_at: datetime

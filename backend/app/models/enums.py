@@ -24,6 +24,7 @@ ACTOR_TYPES = ("buyer", "provider", "customer", "craftsman", "admin", "system")
 TRANSPORT_STATUS = ("pending", "arranged", "in_transit", "delivered", "cancelled")
 
 REQUEST_TYPES = ("template", "custom")  # C3
+REQUEST_VISIBILITY = ("direct", "open")  # invited craftsmen, or a public job on the board
 MATERIAL_MODES = ("buyer_supplies", "craftsman_sources", "mixed")  # C5
 REQUEST_STATUS = ("open", "accepted", "cancelled", "expired", "closed")
 INVITATION_STATUS = ("requested", "quoted", "declined", "expired", "closed", "accepted")

@@ -10,6 +10,7 @@ from app.models.jobs import (
     JobStatusHistory,
     Quote,
     QuoteLine,
+    RequestHide,
     RequestInvitation,
     ServiceRequest,
 )
@@ -47,7 +48,8 @@ __all__ = [
     "JobStatusHistory", "Listing", "ListingEvent", "ListingTemplateLink", "MaterialCategory", "MaterialType",
     "Message", "Notification", "Order", "OrderGroup", "OrderItem", "OrderStatusHistory", "PlanRun",
     "PortfolioItem", "PriceBaseline", "Product", "ProductMaterialSource", "Quote", "QuoteLine", "RefreshToken",
-    "Report", "RequestInvitation", "Review", "SavedItem", "SellerProfile", "ServiceOffer", "ServiceRequest",
+    "Report", "RequestHide", "RequestInvitation", "Review", "SavedItem", "SellerProfile", "ServiceOffer",
+    "ServiceRequest",
     "SystemSetting", "Template", "TemplateCategory", "TemplateExtra", "TemplatePart", "TransportArrangement",
     "User",
 ]

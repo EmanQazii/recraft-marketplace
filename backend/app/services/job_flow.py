@@ -440,7 +440,12 @@ def _due_requests(now: datetime):
     lapsed_quote = exists().where(
         RequestInvitation.request_id == ServiceRequest.id, RequestInvitation.status == "quoted",
         Quote.invitation_id == RequestInvitation.id, and_(Quote.status == "active", Quote.valid_until <= now))
-    return ServiceRequest.status == "open", overdue_invitation | lapsed_quote
+    # A public job off the board with no live quote closes too.
+    lapsed_board = and_(
+        ServiceRequest.visibility == "open", ServiceRequest.open_until <= now,
+        ~exists().where(RequestInvitation.request_id == ServiceRequest.id,
+                        RequestInvitation.status.in_(("requested", "quoted"))))
+    return ServiceRequest.status == "open", overdue_invitation | lapsed_quote | lapsed_board
 
 
 def expire_requests(db: Session, now: datetime | None = None, limit: int = 500) -> list[int]:

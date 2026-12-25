@@ -130,6 +130,13 @@ def request_received(db: Session, req: ServiceRequest, craftsman_id: int) -> Non
            {"request_id": req.id})
 
 
+def open_job_posted(db: Session, req: ServiceRequest, craftsman_id: int) -> None:
+    """A public job was posted near the craftsman's workshop."""
+    notify(db, _craftsman_user(db, craftsman_id), "request.open_job", CRAFTING,
+           f"New job near you: {req.title}", "See it on your job board and send a quote.",
+           {"request_id": req.id})
+
+
 def request_cancelled(db: Session, req: ServiceRequest, craftsman_id: int) -> None:
     notify(db, _craftsman_user(db, craftsman_id), "request.cancelled", CRAFTING,
            f"Request withdrawn: {req.title}", None, {"request_id": req.id})

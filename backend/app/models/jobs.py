@@ -34,6 +34,7 @@ from app.models.enums import (
     QUOTE_STATUS,
     REQUEST_STATUS,
     REQUEST_TYPES,
+    REQUEST_VISIBILITY,
 )
 
 
@@ -43,6 +44,9 @@ class ServiceRequest(TimestampMixin, Base):
         one_of("request_type", REQUEST_TYPES),
         one_of("material_mode", MATERIAL_MODES),
         one_of("status", REQUEST_STATUS),
+        one_of("visibility", REQUEST_VISIBILITY),
+        # A public job stays on the job board until open_until.
+        CheckConstraint("visibility = 'direct' OR open_until IS NOT NULL", name="open_until"),
         # Template requests attach a saved plan; custom requests carry a description (C3).
         CheckConstraint(
             "(request_type = 'template' AND plan_run_id IS NOT NULL AND template_id IS NOT NULL) OR "
@@ -51,6 +55,7 @@ class ServiceRequest(TimestampMixin, Base):
         ),
         gist_index("service_requests", "delivery_location"),
         Index("ix_service_requests_customer_status", "customer_id", "status"),
+        Index("ix_service_requests_board", "visibility", "status", "open_until"),
     )
 
     id: Mapped[int] = pk()
@@ -66,10 +71,24 @@ class ServiceRequest(TimestampMixin, Base):
     delivery_location: Mapped[Any | None] = mapped_column(point())  # leg 2 destination
     delivery_address: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(20), server_default="open", nullable=False)
+    visibility: Mapped[str] = mapped_column(String(10), server_default="direct", nullable=False)
+    open_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # public jobs: off the board after
+
+
+class RequestHide(CreatedAtMixin, Base):
+    """A craftsman chose "Not interested" on a public job, so it leaves their job board."""
+
+    __tablename__ = "request_hides"
+
+    request_id: Mapped[int] = mapped_column(ForeignKey("service_requests.id", ondelete="CASCADE"), primary_key=True)
+    craftsman_id: Mapped[int] = mapped_column(
+        ForeignKey("craftsman_profiles.id", ondelete="CASCADE"), primary_key=True
+    )
 
 
 class RequestInvitation(TimestampMixin, Base):
-    """Each craftsman's own state before acceptance (section 9). Up to 3 per request."""
+    """Each craftsman's own state before acceptance (section 9). Up to 3 per request; on a
+    public job, created when a craftsman first quotes it."""
 
     __tablename__ = "request_invitations"
     __table_args__ = (
