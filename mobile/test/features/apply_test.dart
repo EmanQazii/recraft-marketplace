@@ -102,7 +102,14 @@ void main() {
     await tapText(tester, ApplyStrings.continueLabel);
     expect(find.text(ApplyStrings.pinRequired), findsOneWidget);
 
-    await tapText(tester, ApplyStrings.chooseCity);
+    // Province, then search the city.
+    await tapText(tester, ApplyStrings.provinceHint);
+    await tapText(tester, 'Punjab');
+    await tapText(tester, ApplyStrings.cityHint);
+    expect(find.text(ApplyStrings.cityIn('Punjab')), findsOneWidget);
+    await tester.enterText(find.byType(EditableText).last, 'mult');
+    await tester.pump();
+    expect(find.text('Karachi'), findsNothing);
     await tapText(tester, 'Multan');
     expect(find.text(ApplyStrings.pinFromCity('Multan')), findsOneWidget);
     await fill(tester, ApplyStrings.address, 'Gulgasht Colony');
@@ -140,7 +147,13 @@ void main() {
 
     await tapText(tester, ApplyStrings.useMyLocation);
     expect(find.text(ApplyStrings.pinFromDevice), findsOneWidget);
-    await fill(tester, ApplyStrings.city, 'Multan');
+    // A town that is not in the list can be typed; the device pin stays.
+    await tapText(tester, ApplyStrings.cityHintAny);
+    await tester.enterText(find.byType(EditableText).last, 'Shah Jamal');
+    await tester.pump();
+    await tapText(tester, ApplyStrings.useTypedCity('Shah Jamal'));
+    expect(find.text('Shah Jamal'), findsOneWidget);
+    expect(find.text(ApplyStrings.pinFromDevice), findsOneWidget);
     await tapOn(tester, find.byType(Switch));
     await fill(tester, ApplyStrings.radius, '15');
     await fill(tester, ApplyStrings.baseFee, '200');
@@ -233,8 +246,12 @@ void main() {
     await _tapInStudio(tester, AccountStrings.become(ProfileKind.seller));
     await tapText(tester, ApplyStrings.both);
     await tapText(tester, ApplyStrings.continueLabel);
-    await tapText(tester, ApplyStrings.chooseCity);
+    // Searching without a province finds any city and fills in its province.
+    await tapText(tester, ApplyStrings.cityHintAny);
+    await tester.enterText(find.byType(EditableText).last, 'laho');
+    await tester.pump();
     await tapText(tester, 'Lahore');
+    expect(find.text('Punjab'), findsOneWidget);
     await tapOn(tester, find.byType(Switch));
     await fill(tester, ApplyStrings.radius, '10');
     await fill(tester, ApplyStrings.baseFee, '150');

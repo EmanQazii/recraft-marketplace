@@ -46,16 +46,24 @@ abstract final class ApplyStrings {
       'measured from it.';
   static const useMyLocation = 'Use My Current Location';
   static const locating = 'Finding you…';
-  static const chooseCity = 'Choose City Instead';
   static const pinFromDevice = 'Pin set from your current location';
-  static String pinFromCity(String city) => 'Pin set at the centre of $city';
+  static String pinFromCity(String city) => 'Pin set at the centre of $city. Use your current location for an exact pin.';
   static const pinSaved = 'Pin saved on your profile';
-  static const pinRequired = 'Set your location to continue.';
+  static const pinRequired = 'Choose your city or use your current location to continue.';
   static const cityCentreNote =
       'A city-centre pin gives rough distances. Use your current location when you are at your '
       'workshop or pickup point.';
   static const city = 'City';
-  static const cityHint = 'e.g. Multan';
+  static const cityHint = 'Select your city';
+  static const cityHintAny = 'Search any city';
+  static String cityIn(String province) => 'City in $province';
+  static const cityRequired = 'Choose your city.';
+  static const searchCity = 'Search city or town';
+  static const noCity = 'No city by that name. Check the spelling, or type the full name.';
+  static String useTypedCity(String name) => 'Use “$name” (not in the list)';
+  static const province = 'Province';
+  static const provinceHint = 'Select province';
+  static String cityCount(int n) => n == 1 ? '1 city' : '$n cities';
   static const address = 'Area or Address (optional)';
   static const addressHint = 'e.g. Gulgasht Colony';
   static const delivery = 'Delivery';

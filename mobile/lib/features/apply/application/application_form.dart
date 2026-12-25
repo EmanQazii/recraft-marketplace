@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/location/geo_pin.dart';
+import '../../../core/location/pakistan_cities.dart';
 import '../../../core/widgets/media/photo_picker.dart';
 import '../../account/domain/capabilities.dart';
 import '../../explore/domain/common.dart';
@@ -34,6 +35,7 @@ class ApplicationForm extends ChangeNotifier {
     pinSource = pin == null ? null : PinSource.profile;
     city.text = (withPin ?? existing.firstOrNull)?.city ?? '';
     address.text = (withPin ?? existing.firstOrNull)?.address ?? '';
+    province = findCity(city.text)?.province;
     final delivery = existing.firstOrNull?.delivery ?? const DeliverySettings();
     offersDelivery = delivery.offersDelivery;
     radius.text = delivery.radiusKm?.toString() ?? '';
@@ -54,6 +56,9 @@ class ApplicationForm extends ChangeNotifier {
   Set<ProfileKind> roles = {};
   GeoPin? pin;
   PinSource? pinSource;
+
+  /// Only narrows the city list; the backend stores the city alone.
+  String? province;
   bool offersDelivery = false;
   Set<int> skills = {};
   List<FormPhoto> workPhotos = [];
@@ -84,6 +89,35 @@ class ApplicationForm extends ChangeNotifier {
     pin = value;
     pinSource = source;
     if (cityName != null) city.text = cityName;
+    notifyListeners();
+  }
+
+  /// A new province clears a city that is not in it.
+  void setProvince(String value) {
+    if (value == province) return;
+    province = value;
+    if (findCity(city.text)?.province != value) {
+      city.clear();
+      if (pinSource == PinSource.city) {
+        pin = null;
+        pinSource = null;
+      }
+    }
+    notifyListeners();
+  }
+
+  /// A known city also fills in its province, and sets the pin at its centre unless a more
+  /// precise pin (device or saved) is already there. A name not in the list is kept as typed.
+  void setCity(String name) {
+    final known = findCity(name);
+    city.text = known?.name ?? name.trim();
+    if (known != null) {
+      province = known.province;
+      if (pin == null || pinSource == PinSource.city) {
+        pin = known.centre;
+        pinSource = PinSource.city;
+      }
+    }
     notifyListeners();
   }
 

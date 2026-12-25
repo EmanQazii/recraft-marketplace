@@ -10,6 +10,7 @@ import '../../../../core/widgets/forms/switch_row.dart';
 import '../../../auth/application/session_controller.dart';
 import '../../application/application_form.dart';
 import '../../apply_strings.dart';
+import '../widgets/city_fields.dart';
 import '../widgets/location_field.dart';
 import '../widgets/step_intro.dart';
 
@@ -45,14 +46,8 @@ class DetailsStep extends ConsumerWidget {
         title: ApplyStrings.location,
         note: ApplyStrings.locationNote,
         children: [
+          CityFields(form: form),
           LocationField(form: form),
-          AppTextField(
-            label: ApplyStrings.city,
-            hint: ApplyStrings.cityHint,
-            controller: form.city,
-            textCapitalization: TextCapitalization.words,
-            validator: (v) => (v?.trim().length ?? 0) < 2 ? ApplyStrings.nameRequired : null,
-          ),
           AppTextField(
             label: ApplyStrings.address,
             hint: ApplyStrings.addressHint,
