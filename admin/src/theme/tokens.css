@@ -1,0 +1,76 @@
+/*
+ * ReCraft admin theme. Every colour, radius and shadow the panel uses is a variable here;
+ * components only use the Tailwind names mapped in globals.css (bg-surface, text-muted...).
+ * Light values come from the mobile app's palette (mobile/lib/core/theme/tokens/app_palette.dart).
+ * A new theme is one more [data-theme] block.
+ */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --c-bg: #f5f1e5;
+  --c-surface: #fffcf4;
+  --c-surface-2: #f8f5ec;
+  --c-field: #fcf5e9;
+  --c-border: #e6d8c2;
+  --c-border-strong: #d1b493;
+  --c-text: #303222;
+  --c-muted: #6f6a58;
+  --c-subtle: #8f8975;
+  --c-primary: #626c49;
+  --c-primary-hover: #545d3d;
+  --c-on-primary: #ffffff;
+  --c-primary-soft: #e4e8d5;
+  --c-accent: #a44f2c;
+  --c-accent-soft: #f3e0d6;
+  --c-warning: #b88531;
+  --c-warning-soft: #f6ead2;
+  --c-danger: #b3261e;
+  --c-danger-soft: #f7dedb;
+  --c-success: #3f7a4a;
+  --c-success-soft: #dcecdc;
+  --c-info: #3e6a8a;
+  --c-info-soft: #dde8f0;
+  --c-neutral-soft: #efe3cf;
+  --c-sidebar: #303222;
+  --c-sidebar-text: #e8e3d2;
+  --c-sidebar-muted: #a9a58f;
+  --c-sidebar-active: #626c49;
+  --c-overlay: rgb(48 50 34 / 0.45);
+  --shadow-card: 0 1px 2px rgb(48 50 34 / 0.06), 0 1px 1px rgb(48 50 34 / 0.04);
+  --shadow-pop: 0 12px 32px rgb(48 50 34 / 0.18);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-bg: #17180f;
+  --c-surface: #212318;
+  --c-surface-2: #282a1e;
+  --c-field: #1c1e14;
+  --c-border: #393b2b;
+  --c-border-strong: #55583f;
+  --c-text: #eeead9;
+  --c-muted: #b5b09b;
+  --c-subtle: #8c8874;
+  --c-primary: #9aa77a;
+  --c-primary-hover: #aab78a;
+  --c-on-primary: #17180f;
+  --c-primary-soft: #2f3424;
+  --c-accent: #d9825c;
+  --c-accent-soft: #3d2a20;
+  --c-warning: #d9a64f;
+  --c-warning-soft: #3a3020;
+  --c-danger: #ef7b72;
+  --c-danger-soft: #3f2220;
+  --c-success: #7fbf89;
+  --c-success-soft: #213325;
+  --c-info: #86b4d6;
+  --c-info-soft: #1f2d38;
+  --c-neutral-soft: #303224;
+  --c-sidebar: #111209;
+  --c-sidebar-text: #e8e3d2;
+  --c-sidebar-muted: #8c8874;
+  --c-sidebar-active: #3b4129;
+  --c-overlay: rgb(0 0 0 / 0.6);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.5);
+}
