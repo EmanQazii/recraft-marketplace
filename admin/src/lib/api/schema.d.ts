@@ -3353,6 +3353,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Order List
+         * @description Every order, newest first.
+         */
+        get: operations["order_list_api_v1_admin_orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Order Detail */
+        get: operations["order_detail_api_v1_admin_orders__order_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Request List
+         * @description Every project request, newest first.
+         */
+        get: operations["request_list_api_v1_admin_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Request Detail */
+        get: operations["request_detail_api_v1_admin_requests__request_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Job List
+         * @description Every commission job, newest first.
+         */
+        get: operations["job_list_api_v1_admin_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Job Detail */
+        get: operations["job_detail_api_v1_admin_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3412,6 +3523,44 @@ export interface components {
              */
             created_at: string;
         };
+        /** AdminJobRow */
+        AdminJobRow: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "accepted" | "materials_pending" | "in_progress" | "ready" | "completed" | "cancelled" | "disputed" | "settled";
+            customer: components["schemas"]["PersonOut"];
+            craftsman: components["schemas"]["PersonOut"];
+            /** Craftsman Id */
+            craftsman_id: number;
+            /** Request Id */
+            request_id: number;
+            /** Agreed Total */
+            agreed_total: number;
+            /** Paid Total */
+            paid_total: number;
+            /** Agreed Date */
+            agreed_date: string | null;
+            /** Dispute Id */
+            dispute_id: number | null;
+            /** Dispute Status */
+            dispute_status: ("open" | "resolved") | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** AdminListingDetailOut */
         AdminListingDetailOut: {
             listing: components["schemas"]["ListingOut"];
@@ -3453,6 +3602,55 @@ export interface components {
              */
             created_at: string;
         };
+        /** AdminOrderRow */
+        AdminOrderRow: {
+            /** Id */
+            id: number;
+            /**
+             * Order Type
+             * @enum {string}
+             */
+            order_type: "material" | "product";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "placed" | "fee_revised" | "confirmed" | "ready" | "out_for_delivery" | "completed" | "rejected" | "cancelled" | "expired" | "disputed" | "settled";
+            /**
+             * Delivery Method
+             * @enum {string}
+             */
+            delivery_method: "pickup" | "seller_delivery" | "platform_arranged";
+            buyer: components["schemas"]["PersonOut"];
+            provider: components["schemas"]["OrderProviderOut"];
+            /**
+             * Title
+             * @description The first item's title
+             */
+            title: string;
+            /** Item Count */
+            item_count: number;
+            /** Total */
+            total: number;
+            /** Delivery Fee */
+            delivery_fee: number;
+            /** Job Id */
+            job_id: number | null;
+            /** Dispute Id */
+            dispute_id: number | null;
+            /** Dispute Status */
+            dispute_status: ("open" | "resolved") | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** AdminOverviewOut */
         AdminOverviewOut: {
             /**
@@ -3474,6 +3672,11 @@ export interface components {
             requests_by_status: {
                 [key: string]: number;
             };
+            /**
+             * Public Jobs Open
+             * @description Public jobs still on the board (open, before open_until)
+             */
+            public_jobs_open: number;
             /** Listings By Status */
             listings_by_status: {
                 [key: string]: number;
@@ -3556,6 +3759,56 @@ export interface components {
             open_reports_on_target: number;
             /** Handled By */
             handled_by: number | null;
+        };
+        /** AdminRequestRow */
+        AdminRequestRow: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /**
+             * Request Type
+             * @enum {string}
+             */
+            request_type: "template" | "custom";
+            /**
+             * Visibility
+             * @description direct: invited craftsmen; open: a public job
+             * @enum {string}
+             */
+            visibility: "direct" | "open";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "accepted" | "cancelled" | "expired" | "closed";
+            customer: components["schemas"]["PersonOut"];
+            /**
+             * Material Mode
+             * @enum {string}
+             */
+            material_mode: "buyer_supplies" | "craftsman_sources" | "mixed";
+            /** Budget */
+            budget: number | null;
+            /** Invitation Count */
+            invitation_count: number;
+            /**
+             * Quote Count
+             * @description Craftsmen who sent at least one quote
+             */
+            quote_count: number;
+            /**
+             * Open Until
+             * @description Public jobs: off the board after this
+             */
+            open_until: string | null;
+            /** Job Id */
+            job_id: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** AdminReviewOut */
         AdminReviewOut: {
@@ -5720,6 +5973,18 @@ export interface components {
              */
             actions: string[];
         };
+        /** OrderProviderOut */
+        OrderProviderOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "seller" | "craftsman";
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
         /**
          * OrderTransportOut
          * @description Platform-arranged orders only (5.11). The transporter's phone is shown once the
@@ -5768,6 +6033,20 @@ export interface components {
             /** Offset */
             offset: number;
         };
+        /** Page[AdminJobRow] */
+        Page_AdminJobRow_: {
+            /** Items */
+            items: components["schemas"]["AdminJobRow"][];
+            /**
+             * Total
+             * @description Rows matching the filters, ignoring limit and offset
+             */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
         /** Page[AdminListingOut] */
         Page_AdminListingOut_: {
             /** Items */
@@ -5786,6 +6065,20 @@ export interface components {
         Page_AdminLogOut_: {
             /** Items */
             items: components["schemas"]["AdminLogOut"][];
+            /**
+             * Total
+             * @description Rows matching the filters, ignoring limit and offset
+             */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /** Page[AdminOrderRow] */
+        Page_AdminOrderRow_: {
+            /** Items */
+            items: components["schemas"]["AdminOrderRow"][];
             /**
              * Total
              * @description Rows matching the filters, ignoring limit and offset
@@ -5828,6 +6121,20 @@ export interface components {
         Page_AdminReportOut_: {
             /** Items */
             items: components["schemas"]["AdminReportOut"][];
+            /**
+             * Total
+             * @description Rows matching the filters, ignoring limit and offset
+             */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /** Page[AdminRequestRow] */
+        Page_AdminRequestRow_: {
+            /** Items */
+            items: components["schemas"]["AdminRequestRow"][];
             /**
              * Total
              * @description Rows matching the filters, ignoring limit and offset
@@ -6193,6 +6500,13 @@ export interface components {
             received_at?: string | null;
             /** Note */
             note?: string | null;
+        };
+        /** PersonOut */
+        PersonOut: {
+            /** User Id */
+            user_id: number;
+            /** Name */
+            name: string;
         };
         /** Pin */
         Pin: {
@@ -14845,6 +15159,220 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminOverviewOut"];
+                };
+            };
+        };
+    };
+    order_list_api_v1_admin_orders_get: {
+        parameters: {
+            query?: {
+                /** @description Repeat for several */
+                status?: ("placed" | "fee_revised" | "confirmed" | "ready" | "out_for_delivery" | "completed" | "rejected" | "cancelled" | "expired" | "disputed" | "settled")[];
+                order_type?: ("material" | "product") | null;
+                delivery_method?: ("pickup" | "seller_delivery" | "platform_arranged") | null;
+                /** @description Buyer name or email, seller or craftsman name, item title */
+                q?: string | null;
+                buyer_id?: number | null;
+                seller_id?: number | null;
+                craftsman_id?: number | null;
+                job_id?: number | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminOrderRow_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    order_detail_api_v1_admin_orders__order_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_list_api_v1_admin_requests_get: {
+        parameters: {
+            query?: {
+                /** @description Repeat for several */
+                status?: ("open" | "accepted" | "cancelled" | "expired" | "closed")[];
+                /** @description direct: invited craftsmen; open: public jobs */
+                visibility?: ("direct" | "open") | null;
+                type?: ("template" | "custom") | null;
+                /** @description Title or customer */
+                q?: string | null;
+                customer_id?: number | null;
+                craftsman_id?: number | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminRequestRow_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_detail_api_v1_admin_requests__request_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    job_list_api_v1_admin_jobs_get: {
+        parameters: {
+            query?: {
+                /** @description Repeat for several */
+                status?: ("accepted" | "materials_pending" | "in_progress" | "ready" | "completed" | "cancelled" | "disputed" | "settled")[];
+                /** @description Title, customer or craftsman */
+                q?: string | null;
+                customer_id?: number | null;
+                craftsman_id?: number | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminJobRow_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    job_detail_api_v1_admin_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

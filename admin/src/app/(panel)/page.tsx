@@ -74,7 +74,14 @@ export default function DashboardPage() {
             </CardBody>
           </Card>
           <Card>
-            <CardHeader title="Commission work" />
+            <CardHeader
+              title="Commission work"
+              action={
+                <Link href="/requests?visibility=open&status=open" className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent hover:underline">
+                  {data.public_jobs_open ?? 0} public job{data.public_jobs_open === 1 ? "" : "s"} on the board
+                </Link>
+              }
+            />
             <CardBody>
               <Breakdown title="Requests" counts={data.requests_by_status as Record<string, number>} href="/requests?status=" />
               <Breakdown title="Jobs" counts={data.jobs_by_status as Record<string, number>} href="/jobs?status=" />

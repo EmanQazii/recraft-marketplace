@@ -11772,6 +11772,673 @@
           }
         ]
       }
+    },
+    "/api/v1/admin/orders": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Order List",
+        "description": "Every order, newest first.",
+        "operationId": "order_list_api_v1_admin_orders_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "placed",
+                  "fee_revised",
+                  "confirmed",
+                  "ready",
+                  "out_for_delivery",
+                  "completed",
+                  "rejected",
+                  "cancelled",
+                  "expired",
+                  "disputed",
+                  "settled"
+                ],
+                "type": "string"
+              },
+              "description": "Repeat for several",
+              "title": "Status"
+            },
+            "description": "Repeat for several"
+          },
+          {
+            "name": "order_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "material",
+                    "product"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Order Type"
+            }
+          },
+          {
+            "name": "delivery_method",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pickup",
+                    "seller_delivery",
+                    "platform_arranged"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Delivery Method"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Buyer name or email, seller or craftsman name, item title",
+              "title": "Q"
+            },
+            "description": "Buyer name or email, seller or craftsman name, item title"
+          },
+          {
+            "name": "buyer_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Buyer Id"
+            }
+          },
+          {
+            "name": "seller_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seller Id"
+            }
+          },
+          {
+            "name": "craftsman_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Craftsman Id"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AdminOrderRow_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/orders/{order_id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Order Detail",
+        "operationId": "order_detail_api_v1_admin_orders__order_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/requests": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Request List",
+        "description": "Every project request, newest first.",
+        "operationId": "request_list_api_v1_admin_requests_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "open",
+                  "accepted",
+                  "cancelled",
+                  "expired",
+                  "closed"
+                ],
+                "type": "string"
+              },
+              "description": "Repeat for several",
+              "title": "Status"
+            },
+            "description": "Repeat for several"
+          },
+          {
+            "name": "visibility",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "direct",
+                    "open"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "direct: invited craftsmen; open: public jobs",
+              "title": "Visibility"
+            },
+            "description": "direct: invited craftsmen; open: public jobs"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "template",
+                    "custom"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Title or customer",
+              "title": "Q"
+            },
+            "description": "Title or customer"
+          },
+          {
+            "name": "customer_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          },
+          {
+            "name": "craftsman_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Craftsman Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AdminRequestRow_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/requests/{request_id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Request Detail",
+        "operationId": "request_detail_api_v1_admin_requests__request_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/jobs": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Job List",
+        "description": "Every commission job, newest first.",
+        "operationId": "job_list_api_v1_admin_jobs_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "accepted",
+                  "materials_pending",
+                  "in_progress",
+                  "ready",
+                  "completed",
+                  "cancelled",
+                  "disputed",
+                  "settled"
+                ],
+                "type": "string"
+              },
+              "description": "Repeat for several",
+              "title": "Status"
+            },
+            "description": "Repeat for several"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Title, customer or craftsman",
+              "title": "Q"
+            },
+            "description": "Title, customer or craftsman"
+          },
+          {
+            "name": "customer_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          },
+          {
+            "name": "craftsman_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Craftsman Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AdminJobRow_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Job Detail",
+        "operationId": "job_detail_api_v1_admin_jobs__job_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11903,6 +12570,120 @@
         ],
         "title": "AdminConversationOut"
       },
+      "AdminJobRow": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "materials_pending",
+              "in_progress",
+              "ready",
+              "completed",
+              "cancelled",
+              "disputed",
+              "settled"
+            ],
+            "title": "Status"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "craftsman": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "craftsman_id": {
+            "type": "integer",
+            "title": "Craftsman Id"
+          },
+          "request_id": {
+            "type": "integer",
+            "title": "Request Id"
+          },
+          "agreed_total": {
+            "type": "integer",
+            "title": "Agreed Total"
+          },
+          "paid_total": {
+            "type": "integer",
+            "title": "Paid Total"
+          },
+          "agreed_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agreed Date"
+          },
+          "dispute_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispute Id"
+          },
+          "dispute_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "resolved"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispute Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "status",
+          "customer",
+          "craftsman",
+          "craftsman_id",
+          "request_id",
+          "agreed_total",
+          "paid_total",
+          "agreed_date",
+          "dispute_id",
+          "dispute_status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "AdminJobRow"
+      },
       "AdminListingDetailOut": {
         "properties": {
           "listing": {
@@ -12020,6 +12801,137 @@
         ],
         "title": "AdminLogOut"
       },
+      "AdminOrderRow": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "order_type": {
+            "type": "string",
+            "enum": [
+              "material",
+              "product"
+            ],
+            "title": "Order Type"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "placed",
+              "fee_revised",
+              "confirmed",
+              "ready",
+              "out_for_delivery",
+              "completed",
+              "rejected",
+              "cancelled",
+              "expired",
+              "disputed",
+              "settled"
+            ],
+            "title": "Status"
+          },
+          "delivery_method": {
+            "type": "string",
+            "enum": [
+              "pickup",
+              "seller_delivery",
+              "platform_arranged"
+            ],
+            "title": "Delivery Method"
+          },
+          "buyer": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/OrderProviderOut"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "The first item's title"
+          },
+          "item_count": {
+            "type": "integer",
+            "title": "Item Count"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "delivery_fee": {
+            "type": "integer",
+            "title": "Delivery Fee"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "dispute_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispute Id"
+          },
+          "dispute_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "resolved"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispute Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "order_type",
+          "status",
+          "delivery_method",
+          "buyer",
+          "provider",
+          "title",
+          "item_count",
+          "total",
+          "delivery_fee",
+          "job_id",
+          "dispute_id",
+          "dispute_status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "AdminOrderRow"
+      },
       "AdminOverviewOut": {
         "properties": {
           "generated_at": {
@@ -12054,6 +12966,11 @@
             "type": "object",
             "title": "Requests By Status"
           },
+          "public_jobs_open": {
+            "type": "integer",
+            "title": "Public Jobs Open",
+            "description": "Public jobs still on the board (open, before open_until)"
+          },
           "listings_by_status": {
             "additionalProperties": {
               "type": "integer"
@@ -12077,6 +12994,7 @@
           "orders_by_status",
           "jobs_by_status",
           "requests_by_status",
+          "public_jobs_open",
           "listings_by_status",
           "products_by_status"
         ],
@@ -12287,6 +13205,124 @@
           "handled_by"
         ],
         "title": "AdminReportOut"
+      },
+      "AdminRequestRow": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "request_type": {
+            "type": "string",
+            "enum": [
+              "template",
+              "custom"
+            ],
+            "title": "Request Type"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "open"
+            ],
+            "title": "Visibility",
+            "description": "direct: invited craftsmen; open: a public job"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "accepted",
+              "cancelled",
+              "expired",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "material_mode": {
+            "type": "string",
+            "enum": [
+              "buyer_supplies",
+              "craftsman_sources",
+              "mixed"
+            ],
+            "title": "Material Mode"
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
+          "invitation_count": {
+            "type": "integer",
+            "title": "Invitation Count"
+          },
+          "quote_count": {
+            "type": "integer",
+            "title": "Quote Count",
+            "description": "Craftsmen who sent at least one quote"
+          },
+          "open_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Until",
+            "description": "Public jobs: off the board after this"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "request_type",
+          "visibility",
+          "status",
+          "customer",
+          "material_mode",
+          "budget",
+          "invitation_count",
+          "quote_count",
+          "open_until",
+          "job_id",
+          "created_at"
+        ],
+        "title": "AdminRequestRow"
       },
       "AdminReviewOut": {
         "properties": {
@@ -18431,6 +19467,33 @@
         ],
         "title": "OrderOut"
       },
+      "OrderProviderOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "seller",
+              "craftsman"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ],
+        "title": "OrderProviderOut"
+      },
       "OrderTransportOut": {
         "properties": {
           "status": {
@@ -18554,6 +19617,38 @@
         ],
         "title": "Page[AdminConversationOut]"
       },
+      "Page_AdminJobRow_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminJobRow"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows matching the filters, ignoring limit and offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[AdminJobRow]"
+      },
       "Page_AdminListingOut_": {
         "properties": {
           "items": {
@@ -18617,6 +19712,38 @@
           "offset"
         ],
         "title": "Page[AdminLogOut]"
+      },
+      "Page_AdminOrderRow_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminOrderRow"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows matching the filters, ignoring limit and offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[AdminOrderRow]"
       },
       "Page_AdminPortfolioOut_": {
         "properties": {
@@ -18713,6 +19840,38 @@
           "offset"
         ],
         "title": "Page[AdminReportOut]"
+      },
+      "Page_AdminRequestRow_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminRequestRow"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows matching the filters, ignoring limit and offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[AdminRequestRow]"
       },
       "Page_AdminReviewOut_": {
         "properties": {
@@ -19520,6 +20679,24 @@
         ],
         "title": "PaymentIn",
         "description": "The craftsman records cash received (C7). The final payment is recorded by complete."
+      },
+      "PersonOut": {
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "name"
+        ],
+        "title": "PersonOut"
       },
       "Pin": {
         "properties": {

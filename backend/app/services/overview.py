@@ -52,6 +52,9 @@ def overview(db: Session) -> AdminOverviewOut:
         orders_by_status=_by_status(db, Order.status),
         jobs_by_status=_by_status(db, Job.status),
         requests_by_status=_by_status(db, ServiceRequest.status),
+        public_jobs_open=db.scalar(select(func.count()).select_from(ServiceRequest).where(
+            ServiceRequest.visibility == "open", ServiceRequest.status == "open",
+            ServiceRequest.open_until > now)) or 0,
         listings_by_status=listings,
         products_by_status=products,
     )

@@ -6,26 +6,10 @@ import { Skeleton } from "@/components/ui/states";
 import type { AdminLog } from "@/lib/api/types";
 import { ago, dateTime, label } from "@/lib/format";
 
+import { adminHref } from "@/lib/links";
+
 /** Where a log row's entity lives in the panel, when it has a page. */
-export function entityHref(type: string, id: number | null | undefined): string | null {
-  if (!id) return null;
-  const map: Record<string, string> = {
-    listing: `/listings/${id}`,
-    product: `/products/${id}`,
-    portfolio_item: `/portfolio/${id}`,
-    template: `/templates/${id}`,
-    user: `/users/${id}`,
-    seller_profile: `/approvals/seller/${id}`,
-    craftsman_profile: `/approvals/craftsman/${id}`,
-    dispute: `/disputes/${id}`,
-    order: `/orders/${id}`,
-    transport: `/transport/${id}`,
-    review: `/reviews/${id}`,
-    report: `/reports/${id}`,
-    job: `/jobs/${id}`,
-  };
-  return map[type] ?? null;
-}
+export const entityHref = adminHref;
 
 export function LogList({ logs, loading }: { logs?: AdminLog[]; loading?: boolean }) {
   if (loading && !logs) return <div className="space-y-2 p-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div>;

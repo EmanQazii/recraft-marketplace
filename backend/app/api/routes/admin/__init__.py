@@ -13,6 +13,7 @@ from app.api.routes.admin import (
     listing_links,
     listings,
     logs,
+    operations,
     overview,
     portfolio,
     price_baselines,
@@ -28,5 +29,5 @@ from app.api.routes.admin import (
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 for module in (profiles, portfolio, listings, products, listing_links, templates, price_baselines, users, logs,
-               settings, disputes, transport, reviews, conversations, reports, overview):
+               settings, disputes, transport, reviews, conversations, reports, overview, operations):
     router.include_router(module.router)

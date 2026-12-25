@@ -34,5 +34,6 @@ class AdminOverviewOut(BaseModel):
     orders_by_status: dict[str, int]
     jobs_by_status: dict[str, int]
     requests_by_status: dict[str, int]
+    public_jobs_open: int = Field(description="Public jobs still on the board (open, before open_until)")
     listings_by_status: dict[str, int]
     products_by_status: dict[str, int]
