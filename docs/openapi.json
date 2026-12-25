@@ -5249,7 +5249,7 @@
           "requests"
         ],
         "summary": "Create Request",
-        "description": "Invite up to 3 approved craftsmen who are taking work (C13). template: attach your saved\nplan (plan_id). custom: a title, a description and optional sizes; add photos next.\n\nAt most max_open_requests open requests (409 REQUEST_LIMIT_REACHED, C36). Inviting\nyourself is 403 SELF_DEALING (C17). Each craftsman has request_response_hours to quote or\ndecline. The leg-2 destination defaults to your saved pin.",
+        "description": "visibility direct: invite up to 3 approved craftsmen who are taking work (C13).\nvisibility open: post a public job with no craftsman_ids; approved craftsmen within\nopen_job_radius_km of the delivery pin see it on their job board for open_job_days, until\nopen_job_max_quotes have quoted, and the closest are notified. It needs a delivery pin\n(422 LOCATION_REQUIRED). template: attach your saved plan (plan_id). custom: a title, a\ndescription and optional sizes; add photos next.\n\nAt most max_open_requests open requests (409 REQUEST_LIMIT_REACHED, C36). Inviting\nyourself is 403 SELF_DEALING (C17). Each craftsman has request_response_hours to quote or\ndecline. The leg-2 destination defaults to your saved pin.",
         "operationId": "create_request_api_v1_requests_post",
         "security": [
           {
@@ -5393,13 +5393,75 @@
         }
       }
     },
+    "/api/v1/requests/open-jobs": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Open Jobs",
+        "description": "The job board: public jobs within open_job_radius_km of your workshop that still take\nquotes, nearest first, without your own, the ones you hid and the ones you quoted (those\nare in GET /requests?role=crafting). Approved craftsmen with a workshop pin only.",
+        "operationId": "open_jobs_api_v1_requests_open_jobs_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_OpenJobOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/requests/{request_id}": {
       "get": {
         "tags": [
           "requests"
         ],
         "summary": "Request Detail",
-        "description": "The customer sees every invitation and every quote version; an invited craftsman sees\nonly their own; an admin sees everything.",
+        "description": "The customer sees every invitation and every quote version; an invited craftsman sees\nonly their own; an admin sees everything. Any approved craftsman can open a public job\nthat is still open (actions quote and hide until they quote).",
         "operationId": "request_detail_api_v1_requests__request_id__get",
         "security": [
           {
@@ -5657,7 +5719,7 @@
           "requests"
         ],
         "summary": "Submit Quote",
-        "description": "Version 1, or a re-quote: the active version is superseded and the new one is valid for\nquote_validity_hours (C4, C37). Material source per line must fit the request's material\nmode (422 MATERIAL_SOURCE_NOT_ALLOWED). After the response window or the quote's validity\nthe invitation has expired: 409 INVITATION_EXPIRED. Not while your profile is suspended.",
+        "description": "Version 1, or a re-quote: the active version is superseded and the new one is valid for\nquote_validity_hours (C4, C37). Material source per line must fit the request's material\nmode (422 MATERIAL_SOURCE_NOT_ALLOWED). After the response window or the quote's validity\nthe invitation has expired: 409 INVITATION_EXPIRED. Not while your profile is suspended.\nOn a public job your first quote joins it, while it is on the board and under its quote\nlimit (409 ILLEGAL_TRANSITION otherwise).",
         "operationId": "submit_quote_api_v1_requests__request_id__quotes_post",
         "security": [
           {
@@ -5760,6 +5822,47 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{request_id}/hide": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Hide Open Job",
+        "description": "\"Not interested\": the public job leaves your job board. It does not tell the customer.",
+        "operationId": "hide_open_job_api_v1_requests__request_id__hide_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -17701,6 +17804,139 @@
         ],
         "title": "NotificationOut"
       },
+      "OpenJobOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "request_type": {
+            "type": "string",
+            "enum": [
+              "template",
+              "custom"
+            ],
+            "title": "Request Type"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateBriefOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "material_mode": {
+            "type": "string",
+            "enum": [
+              "buyer_supplies",
+              "craftsman_sources",
+              "mixed"
+            ],
+            "title": "Material Mode"
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
+          "distance_km": {
+            "type": "number",
+            "title": "Distance Km",
+            "description": "Straight line from your workshop to the delivery pin (O4)"
+          },
+          "delivery_area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Area",
+            "description": "The delivery address as the customer wrote it"
+          },
+          "customer_name": {
+            "type": "string",
+            "title": "Customer Name"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url",
+            "description": "The primary photo, if any"
+          },
+          "quote_count": {
+            "type": "integer",
+            "title": "Quote Count"
+          },
+          "open_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Open Until"
+          },
+          "matches_services": {
+            "type": "boolean",
+            "title": "Matches Services",
+            "description": "A template job for a project you have a rate for"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "request_type",
+          "title",
+          "description",
+          "template",
+          "material_mode",
+          "budget",
+          "distance_km",
+          "delivery_area",
+          "customer_name",
+          "image_url",
+          "quote_count",
+          "open_until",
+          "matches_services",
+          "created_at"
+        ],
+        "title": "OpenJobOut",
+        "description": "A public job on a craftsman's job board (GET /requests/open-jobs)."
+      },
       "OrderActionIn": {
         "properties": {
           "reason": {
@@ -18733,6 +18969,38 @@
           "offset"
         ],
         "title": "Page[NotificationOut]"
+      },
+      "Page_OpenJobOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OpenJobOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Rows matching the filters, ignoring limit and offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[OpenJobOut]"
       },
       "Page_OrderOut_": {
         "properties": {
@@ -23021,25 +23289,33 @@
             ],
             "title": "Delivery Address"
           },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "open"
+            ],
+            "title": "Visibility",
+            "description": "direct (invite) or open (public job)",
+            "default": "direct"
+          },
           "craftsman_ids": {
             "items": {
               "type": "integer"
             },
             "type": "array",
             "maxItems": 3,
-            "minItems": 1,
             "title": "Craftsman Ids",
-            "description": "Up to 3 approved craftsmen (C13)"
+            "description": "direct: 1 to 3 approved craftsmen (C13); open: none"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "request_type",
-          "craftsman_ids"
+          "request_type"
         ],
         "title": "RequestIn",
-        "description": "template: attach one of your saved plans (plan_id); the project and sizes come from it.\ncustom: describe the piece (description, optional sizes); add photos afterwards."
+        "description": "template: attach one of your saved plans (plan_id); the project and sizes come from it.\ncustom: describe the piece (description, optional sizes); add photos afterwards.\n\nvisibility direct: invite up to 3 craftsmen (craftsman_ids). open: a public job on the job\nboard; every approved craftsman within open_job_radius_km of the delivery pin can quote it,\nfor open_job_days or until open_job_max_quotes quotes arrive."
       },
       "RequestOut": {
         "properties": {
@@ -23054,6 +23330,40 @@
               "custom"
             ],
             "title": "Request Type"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "open"
+            ],
+            "title": "Visibility",
+            "default": "direct"
+          },
+          "open_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Until",
+            "description": "Public jobs: on the job board until then"
+          },
+          "quote_count": {
+            "type": "integer",
+            "title": "Quote Count",
+            "description": "Craftsmen who have quoted (the customer and admins)",
+            "default": 0
+          },
+          "accepting_quotes": {
+            "type": "boolean",
+            "title": "Accepting Quotes",
+            "description": "Public jobs: new craftsmen can still quote",
+            "default": false
           },
           "status": {
             "type": "string",
@@ -23203,7 +23513,8 @@
               "type": "string"
             },
             "type": "array",
-            "title": "Actions"
+            "title": "Actions",
+            "description": "cancel (customer); quote and hide (a craftsman on a public job)"
           },
           "job_id": {
             "anyOf": [
