@@ -22,7 +22,7 @@ export function Modal({
   description?: React.ReactNode;
   children?: React.ReactNode;
   footer?: React.ReactNode;
-  size?: "md" | "lg";
+  size?: "md" | "lg" | "xl";
 }) {
   const panel = useRef<HTMLDivElement>(null);
 
@@ -51,7 +51,7 @@ export function Modal({
         aria-labelledby="modal-title"
         className={cn(
           "relative flex max-h-[92vh] w-full flex-col rounded-t-2xl border border-border bg-surface shadow-pop sm:rounded-2xl",
-          size === "md" ? "sm:max-w-md" : "sm:max-w-2xl",
+          size === "md" ? "sm:max-w-md" : size === "lg" ? "sm:max-w-2xl" : "sm:max-w-5xl",
         )}
       >
         <div className="flex items-start justify-between gap-4 px-5 pt-5">

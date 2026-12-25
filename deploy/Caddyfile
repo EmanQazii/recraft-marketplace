@@ -8,3 +8,15 @@
 	}
 	reverse_proxy api:8000
 }
+
+# The admin dashboard. ADMIN_ADDRESS=":8080" serves it on port 8080 of the server IP;
+# ADMIN_ADDRESS="admin.example.com" gets its own HTTPS certificate (set ADMIN_COOKIE_SECURE=true).
+{$ADMIN_ADDRESS} {
+	encode gzip
+	header {
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+	}
+	reverse_proxy admin:3000
+}

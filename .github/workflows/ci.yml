@@ -48,12 +48,36 @@ jobs:
           name: coverage
           path: backend/coverage.xml
 
+  admin:
+    # The web admin dashboard: types match docs/openapi.json, then typecheck, lint, tests, build.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+      - run: npm ci
+      - name: API types match docs/openapi.json
+        run: |
+          npm run gen:api
+          git diff --exit-code -- src/lib/api/schema.d.ts
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
   docker:
-    # The deploy image must build (task 2.9); it is not pushed anywhere.
+    # The deploy images must build (task 2.9); they are not pushed anywhere.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t recraft-api:ci backend
+      - run: docker build -t recraft-admin:ci admin
       - name: Validate compose file
         run: |
           cp deploy/.env.example deploy/.env

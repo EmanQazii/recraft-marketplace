@@ -1,4 +1,5 @@
-# Minimal production stack (task 2.9): PostGIS, the API, Caddy in front, nightly backups (7.6).
+# Minimal production stack (task 2.9): PostGIS, the API, the admin dashboard, Caddy in front,
+# nightly backups (7.6).
 #   cd deploy && cp .env.example .env   (fill it in)
 #   docker compose up -d --build
 # See deploy/README.md.
@@ -33,6 +34,19 @@ services:
     volumes:
       - media:/app/media  # uploads when STORAGE_BACKEND=local
 
+  admin:
+    # The web admin dashboard (Next.js). It talks to the API over the internal network only;
+    # browsers reach it through Caddy at ADMIN_ADDRESS. Create an admin account with
+    #   docker compose exec api python -m scripts.create_admin you@example.com --create ...
+    build: ../admin
+    restart: unless-stopped
+    environment:
+      API_BASE_URL: http://api:8000/api/v1
+      # true once ADMIN_ADDRESS is a domain served over HTTPS
+      COOKIE_SECURE: ${ADMIN_COOKIE_SECURE:-false}
+    depends_on:
+      - api
+
   backup:
     # Nightly pg_dump + uploads archive into the backups volume (task 7.6). Same image as db,
     # so pg_dump always matches the server version. See deploy/README.md, "Backups".
@@ -61,14 +75,17 @@ services:
     ports:
       - "80:80"
       - "443:443"
+      - "8080:8080"  # the admin dashboard while ADMIN_ADDRESS is the default :8080
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      ADMIN_ADDRESS: ${ADMIN_ADDRESS:-:8080}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
       - api
+      - admin
 
 volumes:
   pgdata:

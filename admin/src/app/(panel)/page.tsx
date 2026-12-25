@@ -32,7 +32,7 @@ export default function DashboardPage() {
     <>
       <PageHeader
         title="Dashboard"
-        description={data ? (waiting ? `${waiting} items are waiting for an admin.` : "Every queue is clear.") : "Loading the queues…"}
+        description={data ? (waiting ? `${waiting} ${waiting === 1 ? "item is" : "items are"} waiting for an admin.` : "Every queue is clear.") : "Loading the queues…"}
         meta={data ? <span className="text-xs text-subtle">Updated {ago(data.generated_at)}</span> : null}
       />
 

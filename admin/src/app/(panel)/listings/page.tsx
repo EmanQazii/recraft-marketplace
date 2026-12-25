@@ -42,9 +42,9 @@ const columns: Column<AdminListing>[] = [
     ),
   },
   { key: "seller", header: "Seller", cell: (r) => r.seller.business_name },
-  { key: "price", header: "Price", cell: (r) => `${rs(r.listing.price)} × ${r.listing.quantity}` },
+  { key: "price", header: "Price", cell: (r) => <span className="whitespace-nowrap">{rs(r.listing.price)} × {r.listing.quantity}</span> },
   { key: "grade", header: "Grade", cell: (r) => r.listing.grade.replace(/_/g, " "), hideOnMobile: true },
-  { key: "when", header: "Submitted", cell: (r) => ago(r.listing.submitted_at ?? r.listing.updated_at), hideOnMobile: true },
+  { key: "when", header: "Submitted", cell: (r) => <span className="whitespace-nowrap">{ago(r.listing.submitted_at ?? r.listing.updated_at)}</span>, hideOnMobile: true },
   { key: "status", header: "Status", cell: (r) => <StatusBadge status={r.listing.status} /> },
 ];
 

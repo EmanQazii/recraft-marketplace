@@ -42,8 +42,8 @@ const columns: Column<AdminProduct>[] = [
     ),
   },
   { key: "craftsman", header: "Craftsman", cell: (r) => r.craftsman.display_name },
-  { key: "price", header: "Price", cell: (r) => `${rs(r.product.price)} × ${r.product.quantity}` },
-  { key: "when", header: "Submitted", cell: (r) => ago(r.product.submitted_at ?? r.product.updated_at), hideOnMobile: true },
+  { key: "price", header: "Price", cell: (r) => <span className="whitespace-nowrap">{rs(r.product.price)} × {r.product.quantity}</span> },
+  { key: "when", header: "Submitted", cell: (r) => <span className="whitespace-nowrap">{ago(r.product.submitted_at ?? r.product.updated_at)}</span>, hideOnMobile: true },
   { key: "status", header: "Status", cell: (r) => <StatusBadge status={r.product.status} /> },
 ];
 
