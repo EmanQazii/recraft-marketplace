@@ -99,10 +99,26 @@ abstract final class PlanStrings {
   static const makeItBody = 'Browse and purchase the required materials yourself.';
   static const selectMaterials = 'Select Materials';
   static const getItMadeTitle = 'Get It Made';
-  static const getItMadeBody = 'Find a craftsman to make the project for you.';
+  static const getItMadeBody =
+      'Post it as a public job for craftsmen near you to quote, or choose up to 3 craftsmen '
+      'yourself.';
   static const getItMadeNote =
       'Craftsmen can discuss alternatives, but sourcing is not guaranteed.';
-  static const findCraftsmen = 'Find Craftsmen';
+  static const postPublicJob = 'Post a Public Job';
+  static const chooseCraftsmen = 'Choose Craftsmen';
+
+  // Public job on the request form.
+  static const whoCanQuote = 'Who can quote';
+  static const publicJobTitle = 'Public job';
+  static const publicJobBody =
+      'Approved craftsmen near your delivery location see this job on their job board and can '
+      'send you a quote. It stays up for 7 days or until 10 craftsmen have quoted. You compare '
+      'the quotes and accept the one you like.';
+  static const chooseInstead = 'Choose craftsmen instead';
+  static const postJob = 'Post Job';
+  static const jobPosted = 'Job posted. Craftsmen nearby can now quote.';
+  static const publicFootnote =
+      'Your phone number stays hidden until you accept a quote. Posting a job does not hire anyone.';
   static const savedToProjects = 'Saved to My Projects';
 
   // Material Selection.
@@ -164,6 +180,22 @@ abstract final class PlanStrings {
 
   // Quote Comparison.
   static const quotesTitle = 'Quote Comparison';
+  static String publicJobStatus(int quotes, DateTime? until, bool accepting) {
+    final count = quotes == 1 ? '1 quote' : '$quotes quotes';
+    if (!accepting || until == null) return 'Public job · $count · no longer taking quotes';
+    final left = until.difference(DateTime.now());
+    final when = left.inDays >= 1
+        ? 'closes in ${left.inDays} ${left.inDays == 1 ? 'day' : 'days'}'
+        : left.inHours >= 1
+        ? 'closes in ${left.inHours} h'
+        : 'closes soon';
+    return 'Public job · $count · $when';
+  }
+
+  static const waitingTitle = 'Waiting for craftsmen near you';
+  static const waitingBody =
+      'Your job is on the job board of craftsmen near your delivery location. Quotes appear '
+      'here as they come in, and we notify you of each one.';
   static const responses = 'Craftsman responses';
   static const quotedPrice = 'Quoted price';
   static const completion = 'Estimated completion';

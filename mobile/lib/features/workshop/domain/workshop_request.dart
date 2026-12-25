@@ -54,6 +54,7 @@ extension WorkshopRequest on QuoteRequest {
 
   /// The badge on the card: what the craftsman's invitation says.
   String get invitationLabel => switch (myInvitation?.status) {
+    null when isPublic && isOpen => 'Public job',
     'requested' when isOpen => 'New',
     'quoted' when isOpen => 'Quoted',
     'accepted' => 'Accepted',

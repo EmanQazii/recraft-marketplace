@@ -39,6 +39,37 @@ Map<String, Object?> invitedRequest(
   };
 }
 
+/// A public job this craftsman has not quoted yet, as `GET /requests/{id}` shows it.
+Map<String, Object?> publicJobRequest(int id) => {
+  ...quoteRequest(id, quoted: false),
+  'visibility': 'open',
+  'open_until': '2099-01-01T00:00:00Z',
+  'quote_count': 2,
+  'accepting_quotes': true,
+  'my_role': 'craftsman',
+  'invitations': <Object>[],
+  'actions': ['quote', 'hide'],
+};
+
+/// One job board entry (`OpenJobOut`).
+Map<String, Object?> openJob(int id, {bool matches = true}) => {
+  'id': id,
+  'request_type': 'template',
+  'title': 'Oak Study Desk',
+  'description': null,
+  'template': {'id': 1, 'slug': 'study-desk', 'title': 'Study Desk'},
+  'material_mode': 'craftsman_sources',
+  'budget': 15000,
+  'distance_km': 3.2,
+  'delivery_area': 'Gulgasht Colony',
+  'customer_name': 'Sara Malik',
+  'image_url': null,
+  'quote_count': 2,
+  'open_until': '2099-01-01T00:00:00Z',
+  'matches_services': matches,
+  'created_at': '2026-12-04T09:00:00Z',
+};
+
 const quoteDraft = {
   'labour_fee': 6000,
   'labour_note': 'Your rate for Reclaimed Wood Bench × 1.',

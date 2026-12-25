@@ -95,10 +95,12 @@ class PlanRepository {
 
   // ---------- quote requests ----------
 
-  /// Sends a request for [planId] to up to three craftsmen.
+  /// Sends a request for [planId] to up to three craftsmen, or posts it as a public job
+  /// ([publicJob]) that every approved craftsman nearby can quote.
   Future<QuoteRequest> sendRequest({
     required int planId,
     required List<int> craftsmanIds,
+    bool publicJob = false,
     required MaterialMode materialMode,
     String? description,
     int? budget,
@@ -108,7 +110,8 @@ class PlanRepository {
     body: {
       'request_type': 'template',
       'plan_id': planId,
-      'craftsman_ids': craftsmanIds,
+      'visibility': publicJob ? 'open' : 'direct',
+      'craftsman_ids': publicJob ? const <int>[] : craftsmanIds,
       'material_mode': materialMode.api,
       'description': ?description,
       'budget': ?budget,

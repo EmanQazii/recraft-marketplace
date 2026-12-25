@@ -5,6 +5,7 @@ import '../../../core/network/network_providers.dart';
 import '../../explore/domain/common.dart';
 import '../../plan/domain/quote_request.dart';
 import '../domain/job.dart';
+import '../domain/open_job.dart';
 import '../domain/quote_draft.dart';
 
 /// The craftsman's side of the API: requests they were invited to (`role=crafting`), quote
@@ -27,6 +28,18 @@ class WorkshopRepository {
       for (final r in (json! as Json)['items'] as List) QuoteRequest.fromJson(r as Json),
     ],
   );
+
+  /// The job board: public jobs near the workshop that still take quotes, nearest first.
+  Future<List<OpenJob>> openJobs({int limit = 100}) => _api.get(
+    '/requests/open-jobs',
+    query: {'limit': limit},
+    decode: (json) => [
+      for (final j in (json! as Json)['items'] as List) OpenJob.fromJson(j as Json),
+    ],
+  );
+
+  /// "Not interested": the job leaves this craftsman's board.
+  Future<void> hideJob(int requestId) => _api.post('/requests/$requestId/hide', decode: (_) {});
 
   Future<QuoteRequest> request(int id) => _api.get('/requests/$id', decode: _request);
 

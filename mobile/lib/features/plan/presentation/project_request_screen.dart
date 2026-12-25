@@ -79,6 +79,7 @@ class _ProjectRequestScreenState extends ConsumerState<ProjectRequestScreen> wit
     final request = await repository.sendRequest(
       planId: saved.id,
       craftsmanIds: [for (final c in flow.craftsmen) c.id],
+      publicJob: flow.publicJob,
       materialMode: _mode,
       description: text(_notes),
       budget: int.tryParse(_budget.text.trim()),
@@ -94,7 +95,15 @@ class _ProjectRequestScreenState extends ConsumerState<ProjectRequestScreen> wit
     }
     unawaited(HapticFeedback.mediumImpact());
     messenger.showSnackBar(
-      SnackBar(content: Text(photosFailed ? PlanStrings.photosFailed : PlanStrings.requestSent)),
+      SnackBar(
+        content: Text(
+          photosFailed
+              ? PlanStrings.photosFailed
+              : flow.publicJob
+              ? PlanStrings.jobPosted
+              : PlanStrings.requestSent,
+        ),
+      ),
     );
     router.go(AppRoutes.plan);
     unawaited(router.push(AppRoutes.quoteRequest(request.id)));
@@ -144,17 +153,27 @@ class _ProjectRequestScreenState extends ConsumerState<ProjectRequestScreen> wit
           ],
         ),
       ),
-      PlanHeading(
-        PlanStrings.selectedCraftsmen,
-        trailing: flow.craftsmen.length < maxCraftsmen
-            ? TextButton(
-                onPressed: context.addMoreCraftsmen,
-                style: TextButton.styleFrom(foregroundColor: palette.accent),
-                child: const Text(PlanStrings.addMore),
-              )
-            : null,
-      ),
-      _ChosenCraftsmen(craftsmen: flow.craftsmen),
+      if (flow.publicJob) ...[
+        const PlanHeading(PlanStrings.whoCanQuote),
+        _PublicJobNote(
+          onChoose: () {
+            ref.read(planFlowProvider.notifier).setPublicJob(false);
+            context.addMoreCraftsmen();
+          },
+        ),
+      ] else ...[
+        PlanHeading(
+          PlanStrings.selectedCraftsmen,
+          trailing: flow.craftsmen.length < maxCraftsmen
+              ? TextButton(
+                  onPressed: context.addMoreCraftsmen,
+                  style: TextButton.styleFrom(foregroundColor: palette.accent),
+                  child: const Text(PlanStrings.addMore),
+                )
+              : null,
+        ),
+        _ChosenCraftsmen(craftsmen: flow.craftsmen),
+      ],
       const PlanHeading(PlanStrings.materialAvailability),
       _Availability(plan: plan),
       const PlanHeading(PlanStrings.materials),
@@ -200,7 +219,7 @@ class _ProjectRequestScreenState extends ConsumerState<ProjectRequestScreen> wit
       ReferencePhotos(paths: _photos, onChanged: (p) => setState(() => _photos = p)),
       const SizedBox(height: AppSpacing.md),
       Text(
-        PlanStrings.requestFootnote,
+        flow.publicJob ? PlanStrings.publicFootnote : PlanStrings.requestFootnote,
         style: type.micro.copyWith(fontSize: 13, color: palette.textSubtle),
       ),
       const SizedBox(height: AppSpacing.lg),
@@ -229,11 +248,63 @@ class _ProjectRequestScreenState extends ConsumerState<ProjectRequestScreen> wit
         child: Shake(
           trigger: failedAttempts,
           child: AppButton.primary(
-            label: PlanStrings.sendRequest,
+            label: flow.publicJob ? PlanStrings.postJob : PlanStrings.sendRequest,
             loading: submitting,
-            onPressed: flow.craftsmen.isEmpty ? null : _send,
+            onPressed: flow.canSend ? _send : null,
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A public job: who sees it and for how long, with a way back to choosing craftsmen.
+class _PublicJobNote extends StatelessWidget {
+  const _PublicJobNote({required this.onChoose});
+
+  final VoidCallback onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final type = context.type;
+    return SurfaceCard(
+      radius: 16,
+      padding: const EdgeInsets.fromLTRB(13, 13, 6, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: palette.sand,
+                child: Icon(Icons.campaign_outlined, size: 18, color: palette.primary),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                PlanStrings.publicJobTitle,
+                style: type.label.copyWith(fontWeight: FontWeight.w700, color: palette.textStrong),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.only(right: 7),
+            child: Text(
+              PlanStrings.publicJobBody,
+              style: type.bodySmall.copyWith(color: palette.textSubtle),
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: onChoose,
+              style: TextButton.styleFrom(foregroundColor: palette.accent),
+              child: const Text(PlanStrings.chooseInstead),
+            ),
+          ),
+        ],
       ),
     );
   }

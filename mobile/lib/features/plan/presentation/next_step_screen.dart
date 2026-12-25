@@ -58,9 +58,26 @@ class NextStepScreen extends ConsumerWidget {
               title: PlanStrings.getItMadeTitle,
               body: PlanStrings.getItMadeBody,
               note: PlanStrings.getItMadeNote,
-              action: AppButton.secondary(
-                label: PlanStrings.findCraftsmen,
-                onPressed: () => context.push(AppRoutes.craftsmanDiscovery),
+              action: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppButton.primary(
+                    label: PlanStrings.postPublicJob,
+                    icon: Icons.campaign_outlined,
+                    onPressed: () {
+                      ref.read(planFlowProvider.notifier).setPublicJob(true);
+                      context.push(AppRoutes.projectRequest);
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  AppButton.secondary(
+                    label: PlanStrings.chooseCraftsmen,
+                    onPressed: () {
+                      ref.read(planFlowProvider.notifier).setPublicJob(false);
+                      context.push(AppRoutes.craftsmanDiscovery);
+                    },
+                  ),
+                ],
               ),
             ),
           ),

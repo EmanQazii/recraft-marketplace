@@ -64,6 +64,23 @@ class _State extends ConsumerState<WorkshopRequestDetailScreen> {
     }
   }
 
+  /// "Not interested" on a public job: it leaves the job board.
+  Future<void> _hide() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref.read(workshopRepositoryProvider).hideJob(widget.id);
+      messenger.showSnackBar(const SnackBar(content: Text(WorkshopStrings.hidden)));
+      ref.refreshRequests();
+      if (router.canPop()) router.pop();
+    } on ApiException catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(error.message)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final request = ref.watch(workshopRequestProvider(widget.id));
@@ -88,6 +105,26 @@ class _State extends ConsumerState<WorkshopRequestDetailScreen> {
 
   Widget? _actions(QuoteRequest r) {
     final invitation = r.myInvitation;
+    if (invitation == null && r.actions.contains('quote')) {
+      // A public job this craftsman has not quoted yet.
+      return BottomActionArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppButton.primary(
+              label: WorkshopStrings.submitQuote,
+              onPressed: _busy ? null : () => context.push(AppRoutes.quoteForm(r.id)),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            AppButton.secondary(
+              label: WorkshopStrings.notInterested,
+              loading: _busy,
+              onPressed: _hide,
+            ),
+          ],
+        ),
+      );
+    }
     final canQuote = invitation?.actions.contains('quote') ?? false;
     final canDecline = invitation?.actions.contains('decline') ?? false;
     final chat = AppButton.secondary(
@@ -153,10 +190,20 @@ class _Details extends StatelessWidget {
         alignment: Alignment.centerLeft,
         child: StatusBadge(
           label: r.invitationLabel,
-          tone: r.invitationLabel == 'New' ? StatusTone.waiting : StatusTone.neutral,
-          icon: Icons.schedule_rounded,
+          tone: const {'New', 'Public job'}.contains(r.invitationLabel)
+              ? StatusTone.waiting
+              : StatusTone.neutral,
+          icon: r.isPublic && invitation == null ? Icons.campaign_outlined : Icons.schedule_rounded,
         ),
       ),
+      if (r.isPublic && invitation == null)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            WorkshopStrings.publicJobNote,
+            style: type.micro.copyWith(color: palette.textSubtle),
+          ),
+        ),
       if (invitation?.status == 'requested' && invitation?.expiresAt != null)
         Padding(
           padding: const EdgeInsets.only(top: 6),

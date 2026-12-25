@@ -30,6 +30,26 @@ abstract final class WorkshopStrings {
   static const availability = 'Material availability';
   static const noRequestsHere = 'Nothing here';
   static const noRequestsHereBody = 'No requests in this view.';
+
+  // Job board (public jobs).
+  static const jobBoard = 'Job board';
+  static const noBoardJobsTitle = 'No public jobs near you';
+  static const noBoardJobsBody =
+      'When a buyer near your workshop posts a job, it shows here and we notify you.';
+  static String kmAway(double km) => '${km < 10 ? km.toStringAsFixed(1) : km.round()} km away';
+  static String quotesSoFar(int n) => n == 0 ? 'No quotes yet' : n == 1 ? '1 quote so far' : '$n quotes so far';
+  static String posted(DateTime when) {
+    final ago = DateTime.now().difference(when);
+    if (ago.inMinutes < 60) return 'Posted just now';
+    if (ago.inHours < 24) return 'Posted ${ago.inHours} h ago';
+    return 'Posted ${ago.inDays} ${ago.inDays == 1 ? 'day' : 'days'} ago';
+  }
+  static const matchesServices = 'Matches your services';
+  static const publicJobNote =
+      'A public job: any craftsman nearby can quote. Send yours, and the buyer compares the '
+      'quotes and accepts one.';
+  static const notInterested = 'Not Interested';
+  static const hidden = 'Hidden from your job board.';
   static const customRequest = 'Custom request';
 
   // Request details.

@@ -81,7 +81,7 @@ void main() {
     final app = await _openPlan(tester);
     await _planBench(tester);
 
-    await tapText(tester, PlanStrings.findCraftsmen);
+    await tapText(tester, PlanStrings.chooseCraftsmen);
     expect(find.text('Ustad Rafiq'), findsOneWidget);
     expect(find.text(PlanStrings.chosen(0)), findsOneWidget);
     await tapText(tester, PlanStrings.select);
@@ -126,6 +126,28 @@ void main() {
     expect(find.text(PlanStrings.acceptedTitle), findsOneWidget);
   });
 
+  testWidgets('get it made: post a public job for craftsmen nearby', (tester) async {
+    final app = await _openPlan(tester);
+    await _planBench(tester);
+
+    await tapText(tester, PlanStrings.postPublicJob);
+    expect(find.text(PlanStrings.publicJobTitle), findsOneWidget);
+    expect(find.text(PlanStrings.selectedCraftsmen), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text(PlanStrings.publicFootnote),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tapText(tester, PlanStrings.postJob);
+    await play(tester, const Duration(seconds: 2));
+
+    final sent = _posts(app, '/requests').single;
+    expect(sent['visibility'], 'open');
+    expect(sent['craftsman_ids'], isEmpty);
+    expect(sent['plan_id'], 32);
+    expect(find.text(PlanStrings.quotesTitle), findsOneWidget);
+  });
+
   testWidgets('continue picks a saved project up on Material Matching', (tester) async {
     final app = await _openPlan(tester);
     await tapText(tester, PlanStrings.continueLabel);
@@ -138,7 +160,7 @@ void main() {
   testWidgets('an open request can be cancelled', (tester) async {
     final app = await _openPlan(tester);
     await _planBench(tester);
-    await tapText(tester, PlanStrings.findCraftsmen);
+    await tapText(tester, PlanStrings.chooseCraftsmen);
     await tapText(tester, PlanStrings.select);
     await tapText(tester, PlanStrings.continueToRequest);
     await tapText(tester, PlanStrings.sendRequest);
@@ -157,7 +179,7 @@ void main() {
     await tapText(tester, PlanStrings.select);
     await tester.pageBack();
     await play(tester);
-    await tapText(tester, PlanStrings.findCraftsmen);
+    await tapText(tester, PlanStrings.chooseCraftsmen);
     await tapText(tester, PlanStrings.select);
     await tapText(tester, PlanStrings.continueToRequest);
     expect(tester.takeException(), isNull);

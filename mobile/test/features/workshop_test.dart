@@ -28,6 +28,9 @@ import '../support/workshop_fixtures.dart';
       200,
       page([invitedRequest(77), invitedRequest(78, invitationStatus: 'quoted')]),
     ),
+    ('GET', '/requests/open-jobs') => (200, page([openJob(90)])),
+    ('GET', '/requests/90') => (200, publicJobRequest(90)),
+    ('POST', '/requests/90/hide') => (204, null),
     ('GET', '/requests/77') => (200, invitedRequest(77)),
     ('GET', '/requests/77/quote-draft') => (200, quoteDraft),
     ('POST', '/requests/77/quotes') => (201, invitedRequest(77, invitationStatus: 'quoted')),
@@ -122,6 +125,25 @@ void main() {
       'craftsman',
     ]);
     expect(find.text(WorkshopStrings.quoteSentTitle), findsOneWidget);
+  });
+
+  testWidgets('job board: a public job nearby, opened and hidden', (tester) async {
+    final app = await _openWorkshop(tester);
+    await tapOn(tester, find.text(WorkshopStrings.viewAll).first);
+    await tapText(tester, WorkshopStrings.jobBoard);
+    await play(tester);
+    expect(find.text('Oak Study Desk'), findsOneWidget);
+    expect(find.text('3.2 km away · PKR 15,000'), findsOneWidget);
+    expect(find.text(WorkshopStrings.matchesServices), findsOneWidget);
+
+    await tapText(tester, 'Oak Study Desk');
+    expect(find.text(WorkshopStrings.publicJobNote), findsOneWidget);
+    expect(find.text('Public job'), findsOneWidget);
+    expect(find.text(WorkshopStrings.submitQuote), findsOneWidget);
+    await tapText(tester, WorkshopStrings.notInterested);
+    await play(tester);
+    expect(_calls(app, 'POST', '/requests/90/hide'), hasLength(1));
+    expect(find.text(WorkshopStrings.hidden), findsOneWidget);
   });
 
   testWidgets('decline a request with a reason', (tester) async {

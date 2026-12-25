@@ -8,6 +8,7 @@ import '../../../../core/widgets/feedback/status_badge.dart';
 import '../../../../core/widgets/media/image_thumb.dart';
 import '../../../plan/domain/quote_request.dart';
 import '../../domain/job.dart';
+import '../../domain/open_job.dart';
 import '../../domain/workshop_request.dart';
 import '../../workshop_strings.dart';
 
@@ -235,6 +236,74 @@ class JobCard extends StatelessWidget {
                   children: [
                     StatusBadge(label: j.status.label, tone: j.status.tone, icon: j.status.icon),
                     CardAction(label: WorkshopStrings.viewJob, onPressed: onTap),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A public job on the job board: photo, title, distance, budget, when it was posted and
+/// how many craftsmen have quoted.
+class OpenJobCard extends StatelessWidget {
+  const OpenJobCard({super.key, required this.job, required this.onTap});
+
+  final OpenJob job;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final type = context.type;
+    final meta = [
+      WorkshopStrings.kmAway(job.distanceKm),
+      if (job.budget != null) Formats.money(job.budget!),
+    ].join(' · ');
+    return PressScale(
+      pressedScale: 0.98,
+      child: GestureDetector(
+        onTap: onTap,
+        child: SurfaceCard(
+          radius: 16,
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ImageThumb(url: job.imageUrl, size: 86, icon: Icons.chair_outlined),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (job.matchesServices) ...[
+                      const StatusBadge(
+                        label: WorkshopStrings.matchesServices,
+                        tone: StatusTone.positive,
+                        icon: Icons.verified_outlined,
+                      ),
+                      const SizedBox(height: 6),
+                    ],
+                    Text(
+                      job.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.cardTitle.copyWith(fontSize: 17, color: palette.textStrong),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      meta,
+                      style: type.note.copyWith(fontWeight: FontWeight.w600, color: palette.primary),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${WorkshopStrings.posted(job.createdAt)} · '
+                      '${WorkshopStrings.quotesSoFar(job.quoteCount)}',
+                      style: type.micro.copyWith(color: palette.textSubtle),
+                    ),
                   ],
                 ),
               ),

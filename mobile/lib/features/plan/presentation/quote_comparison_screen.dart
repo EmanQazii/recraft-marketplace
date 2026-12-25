@@ -11,6 +11,7 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/feedback/app_sheet.dart';
 import '../../../core/widgets/feedback/confirm_sheet.dart';
+import '../../../core/widgets/feedback/empty_state.dart';
 import '../../../core/widgets/feedback/status_badge.dart';
 import '../../../core/widgets/layout/bottom_action_area.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
@@ -129,7 +130,31 @@ class _QuoteComparisonScreenState extends ConsumerState<QuoteComparisonScreen> {
         alignment: Alignment.centerLeft,
         child: StatusBadge(label: PlanStrings.requestStatus(r.status), tone: tone, icon: icon),
       ),
+      if (r.isPublic) ...[
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          children: [
+            Icon(Icons.campaign_outlined, size: 16, color: palette.primary),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                PlanStrings.publicJobStatus(r.quoteCount, r.openUntil, r.acceptingQuotes),
+                style: type.note.copyWith(fontWeight: FontWeight.w600, color: palette.primary),
+              ),
+            ),
+          ],
+        ),
+      ],
       const PlanHeading(PlanStrings.responses),
+      if (r.isPublic && r.invitations.isEmpty && r.isOpen)
+        const Padding(
+          padding: EdgeInsets.only(bottom: 10),
+          child: EmptyState(
+            icon: Icons.hourglass_top_rounded,
+            title: PlanStrings.waitingTitle,
+            message: PlanStrings.waitingBody,
+          ),
+        ),
       for (final i in r.invitations)
         Padding(
           padding: const EdgeInsets.only(bottom: 10),

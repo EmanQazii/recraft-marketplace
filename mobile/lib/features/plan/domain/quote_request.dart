@@ -182,7 +182,7 @@ class Invitation {
   bool get canAccept => actions.contains('accept') && quote != null;
 }
 
-/// A quote request to up to three craftsmen (backend `RequestOut`).
+/// A quote request to up to three chosen craftsmen, or a public job (backend `RequestOut`).
 @immutable
 class QuoteRequest {
   const QuoteRequest({
@@ -204,11 +204,19 @@ class QuoteRequest {
     this.invitations = const [],
     this.actions = const [],
     this.jobId,
+    this.isPublic = false,
+    this.openUntil,
+    this.quoteCount = 0,
+    this.acceptingQuotes = false,
   });
 
   factory QuoteRequest.fromJson(Json json) => QuoteRequest(
     id: json['id'] as int,
     status: json['status'] as String,
+    isPublic: json['visibility'] == 'open',
+    openUntil: DateTime.tryParse(json['open_until'] as String? ?? ''),
+    quoteCount: json['quote_count'] as int? ?? 0,
+    acceptingQuotes: json['accepting_quotes'] as bool? ?? false,
     title: json['title'] as String,
     customerName: json['customer_name'] as String? ?? '',
     sizes: Map<String, Object?>.from(json['sizes'] as Map? ?? const {}),
@@ -253,6 +261,18 @@ class QuoteRequest {
   final int? jobId;
   final String contactNote;
   final DateTime createdAt;
+
+  /// A public job on the job board, not sent to chosen craftsmen.
+  final bool isPublic;
+
+  /// Public jobs: on the job board until then.
+  final DateTime? openUntil;
+
+  /// Craftsmen who have quoted.
+  final int quoteCount;
+
+  /// Public jobs: more craftsmen can still quote.
+  final bool acceptingQuotes;
 
   bool get isOpen => status == 'open';
 
