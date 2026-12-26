@@ -23,14 +23,22 @@ abstract final class AppTheme {
           error: palette.danger,
         );
 
-    const pillShape = StadiumBorder();
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadii.button),
+    );
     const buttonSize = Size.fromHeight(AppSizes.buttonHeight);
+    final buttonText = typography.label.copyWith(fontSize: 15, fontWeight: FontWeight.w700);
 
+    // Fields are light wells with no outline at rest; focus draws a ring, errors a red one.
     OutlineInputBorder border(Color color, [double width = AppSizes.borderWidth]) =>
         OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.field),
           borderSide: BorderSide(color: color, width: width),
         );
+    final quiet = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadii.field),
+      borderSide: BorderSide(color: palette.line.withValues(alpha: 0.7)),
+    );
 
     return ThemeData(
       useMaterial3: true,
@@ -45,32 +53,56 @@ abstract final class AppTheme {
           disabledBackgroundColor: palette.disabled,
           disabledForegroundColor: palette.onDisabled,
           minimumSize: buttonSize,
-          shape: pillShape,
-          textStyle: typography.label,
+          shape: buttonShape,
+          elevation: 0,
+          textStyle: buttonText,
         ),
       ),
+      // The secondary action: a tonal fill, no outline.
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: palette.primary,
+          foregroundColor: palette.textStrong,
+          backgroundColor: palette.tonal,
+          disabledForegroundColor: palette.onDisabled,
           minimumSize: buttonSize,
-          shape: pillShape,
-          side: BorderSide(color: palette.outline, width: AppSizes.outlineWidth),
-          textStyle: typography.label,
+          shape: buttonShape,
+          side: BorderSide.none,
+          textStyle: buttonText,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: palette.primary,
+          textStyle: typography.label.copyWith(fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.sm)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: palette.field,
-        hintStyle: typography.body.copyWith(color: palette.textMuted.withValues(alpha: 0.85)),
+        fillColor: palette.well,
+        hintStyle: typography.body.copyWith(color: palette.textSubtle),
         errorStyle: typography.micro.copyWith(color: palette.danger),
         errorMaxLines: 2,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-        border: border(palette.outline),
-        enabledBorder: border(palette.outline),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        border: quiet,
+        enabledBorder: quiet,
         focusedBorder: border(palette.primary, AppSizes.focusWidth),
-        errorBorder: border(palette.danger),
+        errorBorder: border(palette.danger, 1.5),
         focusedErrorBorder: border(palette.danger, AppSizes.focusWidth),
-        disabledBorder: border(palette.outline.withValues(alpha: 0.4)),
+        disabledBorder: border(Colors.transparent),
+      ),
+      dividerTheme: DividerThemeData(color: palette.line, thickness: 1, space: 1),
+      dialogTheme: DialogThemeData(
+        backgroundColor: palette.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
+        titleTextStyle: typography.headline.copyWith(color: palette.textStrong),
+        contentTextStyle: typography.bodySmall.copyWith(color: palette.textMuted),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: palette.primary,
+        linearTrackColor: palette.highlight,
+        circularTrackColor: Colors.transparent,
       ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: palette.primary,
@@ -78,19 +110,19 @@ abstract final class AppTheme {
         selectionHandleColor: palette.primary,
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: palette.field,
+        backgroundColor: palette.surface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
-        dragHandleColor: palette.outline.withValues(alpha: 0.4),
+        dragHandleColor: palette.textSubtle.withValues(alpha: 0.35),
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.lg)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         elevation: 2,
         backgroundColor: palette.textStrong,
-        contentTextStyle: typography.bodySmall.copyWith(color: palette.field),
+        contentTextStyle: typography.bodySmall.copyWith(color: palette.surface),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.field)),
       ),
       pageTransitionsTheme: const PageTransitionsTheme(

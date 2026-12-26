@@ -223,6 +223,14 @@ Future<void> launch(WidgetTester tester, TestApp app) async {
   await play(tester, splashTime + const Duration(seconds: 3));
 }
 
+/// The innermost vertical scroll view: the page itself, not a text field's own horizontal
+/// scroller or a carousel.
+Finder get pageScrollable => find
+    .byWidgetPredicate(
+      (w) => w is Scrollable && axisDirectionToAxis(w.axisDirection) == Axis.vertical,
+    )
+    .last;
+
 /// Scrolls [finder] into view, taps it and lets transitions finish.
 Future<void> tapOn(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);

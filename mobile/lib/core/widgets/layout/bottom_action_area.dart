@@ -27,18 +27,15 @@ class BottomActionArea extends StatelessWidget {
     final hasSummary = leading != null || trailing != null;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: palette.background,
-        border: Border(top: BorderSide(color: palette.line)),
+        color: palette.surface,
+        boxShadow: const [
+          BoxShadow(color: Color(0x14302F26), blurRadius: 16, offset: Offset(0, -4)),
+        ],
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenGutter,
-            10,
-            AppSpacing.screenGutter,
-            10,
-          ),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageGutter, 12, AppSpacing.pageGutter, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -67,11 +64,7 @@ class BottomActionArea extends StatelessWidget {
                           child: Text(
                             trailing!,
                             key: ValueKey(trailing),
-                            style: type.label.copyWith(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                              color: palette.primary,
-                            ),
+                            style: type.price.copyWith(color: palette.accent),
                           ),
                         ),
                     ],

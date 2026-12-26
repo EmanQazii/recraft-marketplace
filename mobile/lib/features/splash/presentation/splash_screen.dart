@@ -52,10 +52,7 @@ class SplashScreen extends ConsumerWidget {
                 Entrance(
                   delay: AppMotion.staggered(5),
                   offset: const Offset(0, 12),
-                  child: Text(
-                    AppStrings.appName,
-                    style: type.brand.copyWith(color: palette.primary, fontSize: 34),
-                  ),
+                  child: const BrandWordmark(height: 36),
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Entrance(

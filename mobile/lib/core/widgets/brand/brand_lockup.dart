@@ -1,70 +1,81 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../constants/app_assets.dart';
-import '../../theme/theme_context.dart';
+import '../../constants/app_strings.dart';
 
-/// The handcrafted timber mark. The source PNG is a strip whose first tile is the mark, so
-/// it is scaled to [size] height and clipped to that tile (as in Figma).
+/// The ReCraft R mark: a timber plank beside an olive R with a terracotta leg.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 40});
 
-  /// Height in logical pixels; width keeps the Figma ratio of 43 x 40.
+  /// Height in logical pixels; the width keeps the mark's 300 x 336 proportions.
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: size * 43 / 40,
-      height: size,
-      child: ClipRect(
-        child: OverflowBox(
-          alignment: Alignment.centerLeft,
-          maxWidth: double.infinity,
-          child: Image.asset(
-            AppAssets.timberMarkSprite,
-            height: size,
-            fit: BoxFit.fitHeight,
-            alignment: Alignment.centerLeft,
-            filterQuality: FilterQuality.medium,
-          ),
-        ),
+    return Semantics(
+      label: AppStrings.appName,
+      image: true,
+      excludeSemantics: true,
+      child: SvgPicture.asset(AppAssets.recraftMark, height: size, width: size * 300 / 336),
+    );
+  }
+}
+
+/// The ReCraft wordmark on its own (charcoal "Re", terracotta "Craft"; cream and copper on
+/// dark grounds), for screens that animate the mark and the name separately.
+class BrandWordmark extends StatelessWidget {
+  const BrandWordmark({super.key, this.height = 28, this.onDark = false});
+
+  final double height;
+  final bool onDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: AppStrings.appName,
+      excludeSemantics: true,
+      child: SvgPicture.asset(
+        onDark ? AppAssets.recraftWordmarkOnDark : AppAssets.recraftWordmark,
+        height: height,
+        width: height * 994 / 194,
       ),
     );
   }
 }
 
-/// Mark and "ReCraft" wordmark side by side (Figma "ReCraft / Brand lockup").
+/// The R mark and the ReCraft wordmark side by side: the logo in headers and on the entry
+/// screens.
 class BrandLockup extends StatelessWidget {
-  const BrandLockup({super.key, this.name = 'ReCraft', this.scale = 1});
+  const BrandLockup({
+    super.key,
+    this.name = AppStrings.appName,
+    this.scale = 1,
+    this.onDark = false,
+  });
 
+  /// Read out by screen readers.
   final String name;
 
-  /// 1 is the Figma size (mark 40 px, wordmark 28 px).
+  /// 1 is the standard header size (40 px high).
   final double scale;
+
+  /// Use the version drawn for dark grounds (cream and copper letters).
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
-    final type = context.type.brand;
+    final height = 40 * scale;
     return Semantics(
       label: name,
       excludeSemantics: true,
-      // Shrinks as a unit rather than overflowing on very narrow screens or large text.
+      // Shrinks as a unit rather than overflowing on very narrow screens.
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            BrandMark(size: 40 * scale),
-            SizedBox(width: 10 * scale),
-            Text(
-              name,
-              maxLines: 1,
-              style: type.copyWith(
-                color: context.palette.primary,
-                fontSize: type.fontSize! * scale,
-              ),
-            ),
-          ],
+        child: SvgPicture.asset(
+          onDark ? AppAssets.recraftLockupOnDark : AppAssets.recraftLockup,
+          height: height,
+          width: height * 1340 / 336,
         ),
       ),
     );

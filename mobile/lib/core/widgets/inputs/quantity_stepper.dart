@@ -27,7 +27,7 @@ class QuantityStepper extends StatelessWidget {
       button: true,
       label: label,
       child: Material(
-        color: next == null ? palette.highlight.withValues(alpha: 0.5) : palette.highlight,
+        color: next == null ? palette.tonal.withValues(alpha: 0.5) : palette.tonal,
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),

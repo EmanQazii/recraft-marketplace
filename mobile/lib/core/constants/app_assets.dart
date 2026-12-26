@@ -5,7 +5,13 @@ abstract final class AppAssets {
   static const _welcome = 'assets/images/welcome';
   static const _icons = 'assets/icons';
 
-  static const timberMarkSprite = '$_brand/timber_mark_sprite.png';
+  /// The ReCraft logo: the R mark (a timber plank and an olive and terracotta R) on its own,
+  /// and the mark with the wordmark, for light and dark grounds.
+  static const recraftMark = '$_brand/recraft_mark.svg';
+  static const recraftLockup = '$_brand/recraft_lockup.svg';
+  static const recraftLockupOnDark = '$_brand/recraft_lockup_on_dark.svg';
+  static const recraftWordmark = '$_brand/recraft_wordmark.svg';
+  static const recraftWordmarkOnDark = '$_brand/recraft_wordmark_on_dark.svg';
 
   // Line icons (24 px, olive stroke; recoloured from the palette by AppIcon).
   static const iconBack = '$_icons/back_arrow.svg';

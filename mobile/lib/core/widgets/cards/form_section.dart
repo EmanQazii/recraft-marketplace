@@ -25,7 +25,7 @@ class FormSection extends StatelessWidget {
             header: true,
             child: Text(
               title,
-              style: type.headline.copyWith(fontSize: 22, color: palette.textStrong),
+              style: type.headline.copyWith(color: palette.textStrong),
             ),
           ),
           if (note != null) ...[

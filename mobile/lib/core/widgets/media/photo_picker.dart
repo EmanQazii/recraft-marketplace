@@ -99,16 +99,16 @@ class PhotoPicker extends StatelessWidget {
                       width: _tile.width,
                       height: _tile.height,
                       decoration: BoxDecoration(
-                        color: palette.background,
+                        color: palette.tonal,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: errorText != null ? palette.danger : palette.line,
-                        ),
+                        border: errorText != null
+                            ? Border.all(color: palette.danger, width: 1.5)
+                            : null,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.photo_camera_outlined, size: 20, color: palette.textStrong),
+                          Icon(Icons.photo_camera_outlined, size: 20, color: palette.primaryDeep),
                           const SizedBox(height: 4),
                           Text(
                             addLabel,

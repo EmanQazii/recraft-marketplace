@@ -41,7 +41,7 @@ class EmptyState extends StatelessWidget {
                   Container(
                     width: 84,
                     height: 84,
-                    decoration: BoxDecoration(color: palette.highlight, shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: palette.selection, shape: BoxShape.circle),
                     child: Icon(
                       icon ?? Icons.auto_awesome_outlined,
                       size: 38,
@@ -65,7 +65,7 @@ class EmptyState extends StatelessWidget {
             child: Text(
               message,
               textAlign: TextAlign.center,
-              style: type.bodySmall.copyWith(color: palette.textSubtle),
+              style: type.bodySmall.copyWith(color: palette.textMuted),
             ),
           ),
           if (action != null) ...[

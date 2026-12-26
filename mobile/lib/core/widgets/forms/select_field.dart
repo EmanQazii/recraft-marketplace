@@ -44,7 +44,7 @@ class SelectField extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(label, style: type.label.copyWith(color: palette.primary)),
+            Text(label, style: type.label.copyWith(color: palette.textStrong)),
             const SizedBox(height: AppSpacing.xs),
             Semantics(
               button: true,
@@ -53,10 +53,12 @@ class SelectField extends StatelessWidget {
               child: PressScale(
                 pressedScale: 0.98,
                 child: Material(
-                  color: palette.field,
+                  color: palette.well,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadii.field),
-                    side: BorderSide(color: error != null ? palette.danger : palette.outline),
+                    side: error != null
+                        ? BorderSide(color: palette.danger, width: 1.5)
+                        : BorderSide(color: palette.line.withValues(alpha: 0.7)),
                   ),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(AppRadii.field),
@@ -88,7 +90,7 @@ class SelectField extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            AppIcon(AppAssets.iconChevronDown, size: 17, color: palette.textStrong),
+                            AppIcon(AppAssets.iconChevronDown, size: 17, color: palette.textSubtle),
                           ],
                         ),
                       ),

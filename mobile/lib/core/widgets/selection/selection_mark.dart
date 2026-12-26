@@ -44,10 +44,17 @@ class SelectionMark extends StatelessWidget {
           width: AppSizes.checkbox,
           height: AppSizes.checkbox,
           decoration: BoxDecoration(
-            color: Color.lerp(palette.field, palette.primary, t),
+            color: Color.lerp(palette.well, palette.primary, t),
             shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
             borderRadius: isCircle ? null : BorderRadius.circular(AppRadii.xs),
-            border: Border.all(color: Color.lerp(outline, palette.primary, t)!, width: 1.5),
+            border: Border.all(
+              color: Color.lerp(
+                error ? outline : palette.textSubtle.withValues(alpha: 0.55),
+                palette.primary,
+                t,
+              )!,
+              width: 1.5,
+            ),
           ),
           child: CustomPaint(
             painter: isCircle

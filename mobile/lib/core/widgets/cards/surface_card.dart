@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../theme/theme_context.dart';
 import '../../theme/tokens/app_dimens.dart';
 
-/// The cream card with a hairline border used across the app (Studio workspaces, profile
-/// header, settings groups).
+/// The app's card: a borderless cream surface lifted off the ground by a soft shadow
+/// (Studio workspaces, profile header, form sections).
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     super.key,
@@ -24,9 +24,9 @@ class SurfaceCard extends StatelessWidget {
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: palette.field,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: palette.line),
+        boxShadow: AppShadows.soft,
       ),
       child: Padding(padding: padding, child: child),
     );

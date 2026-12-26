@@ -311,7 +311,7 @@ class ProjectSummaryCard extends StatelessWidget {
   }
 }
 
-/// A Figma section heading (Roboto Condensed, 22).
+/// A section heading (the headline style, 22).
 class PlanHeading extends StatelessWidget {
   const PlanHeading(this.title, {super.key, this.trailing, this.top = 20});
 

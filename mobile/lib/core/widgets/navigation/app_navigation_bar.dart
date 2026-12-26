@@ -40,7 +40,9 @@ class AppNavigationBar extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: palette.chrome,
-        border: Border(top: BorderSide(color: palette.line)),
+        boxShadow: const [
+          BoxShadow(color: Color(0x0F302F26), blurRadius: 12, offset: Offset(0, -2)),
+        ],
       ),
       child: SafeArea(
         top: false,
@@ -98,16 +100,16 @@ class _DestinationButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-              width: 47,
-              height: 29,
+              width: 56,
+              height: 30,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
                   AnimatedContainer(
                     duration: AppMotion.medium,
                     curve: AppMotion.emphasized,
-                    width: selected ? 47 : 20,
-                    height: 29,
+                    width: selected ? 56 : 24,
+                    height: 30,
                     decoration: BoxDecoration(
                       color: selected ? palette.selection : palette.selection.withValues(alpha: 0),
                       borderRadius: BorderRadius.circular(16),
@@ -121,18 +123,24 @@ class _DestinationButton extends StatelessWidget {
                       scale: selected ? 1.06 : 1,
                       duration: AppMotion.medium,
                       curve: AppMotion.spring,
-                      child: CountBadge(count: destination.badge, child: AppIcon(destination.icon)),
+                      child: CountBadge(
+                        count: destination.badge,
+                        child: AppIcon(
+                          destination.icon,
+                          color: selected ? palette.primaryDeep : palette.textMuted,
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             AnimatedDefaultTextStyle(
               duration: AppMotion.fast,
               style: context.type.navLabel.copyWith(
-                color: palette.primary,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                color: selected ? palette.primaryDeep : palette.textSubtle,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),
               child: Text(destination.label, maxLines: 1),
             ),

@@ -31,22 +31,19 @@ class SettingsGroup extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(
-            title,
-            style: context.type.headline.copyWith(color: palette.textStrong, fontSize: 22),
-          ),
+          child: Text(title, style: context.type.headline.copyWith(color: palette.textStrong)),
         ),
-        const SizedBox(height: 7),
+        const SizedBox(height: AppSpacing.xs),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: palette.field,
-            borderRadius: BorderRadius.circular(AppRadii.field),
-            border: Border.all(color: palette.line),
+            color: palette.surface,
+            borderRadius: BorderRadius.circular(AppRadii.md),
+            boxShadow: AppShadows.soft,
           ),
           child: Material(
             type: MaterialType.transparency,
             clipBehavior: Clip.antiAlias,
-            borderRadius: BorderRadius.circular(AppRadii.field),
+            borderRadius: BorderRadius.circular(AppRadii.md),
             child: Column(
               children: [
                 for (final (i, row) in rows.indexed) ...[
@@ -54,9 +51,9 @@ class SettingsGroup extends StatelessWidget {
                     Divider(
                       height: 1,
                       thickness: 1,
-                      color: palette.line.withValues(alpha: 0.6),
-                      indent: 13,
-                      endIndent: 13,
+                      color: palette.line,
+                      indent: 16,
+                      endIndent: 16,
                     ),
                   _Row(row: row),
                 ],
@@ -85,7 +82,7 @@ class _Row extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppSizes.tapTarget),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
               children: [
                 Expanded(
@@ -94,14 +91,15 @@ class _Row extends StatelessWidget {
                     style: context.type.label.copyWith(
                       color: palette.textStrong,
                       fontSize: 15,
-                      height: 1.23,
+                      fontWeight: FontWeight.w500,
+                      height: 1.3,
                     ),
                   ),
                 ),
                 if (row.trailing != null) ...[const SizedBox(width: AppSpacing.xs), row.trailing!],
                 if (row.onTap != null) ...[
                   const SizedBox(width: AppSpacing.xs),
-                  AppIcon(AppAssets.iconChevronRight, size: 17, color: palette.textStrong),
+                  AppIcon(AppAssets.iconChevronRight, size: 17, color: palette.textSubtle),
                 ],
               ],
             ),

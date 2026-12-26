@@ -27,14 +27,13 @@ class PillLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final radius = BorderRadius.circular(21);
+    final radius = BorderRadius.circular(AppRadii.field);
     return PressScale(
       child: Material(
-        color: filled ? palette.background : palette.field,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: palette.line),
-        ),
+        color: filled ? palette.tonal : palette.surface,
+        shape: RoundedRectangleBorder(borderRadius: radius),
+        shadowColor: const Color(0x33302F26),
+        elevation: filled ? 0 : 1,
         child: InkWell(
           borderRadius: radius,
           onTap: onPressed,
@@ -48,7 +47,7 @@ class PillLink extends StatelessWidget {
                     child: Text(
                       label,
                       style: context.type.label.copyWith(
-                        color: palette.primary,
+                        color: palette.textStrong,
                         fontWeight: FontWeight.w700,
                         fontSize: large ? 16 : 14,
                       ),
@@ -58,7 +57,7 @@ class PillLink extends StatelessWidget {
                   AppIcon(
                     AppAssets.iconChevronRight,
                     size: large ? 24 : 17,
-                    color: palette.textStrong,
+                    color: palette.textSubtle,
                   ),
                 ],
               ),

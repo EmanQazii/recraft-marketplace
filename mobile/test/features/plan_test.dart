@@ -90,11 +90,7 @@ void main() {
 
     expect(find.text('Available: Primary boards'), findsOneWidget);
     expect(find.text('Missing: Support stock'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('A mix of both'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
+    await tester.scrollUntilVisible(find.text('A mix of both'), 200, scrollable: pageScrollable);
     await tapText(tester, 'A mix of both');
     await fill(tester, PlanStrings.notes, 'Dark finish please.');
     await fill(tester, PlanStrings.budget, '9000');
@@ -136,7 +132,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text(PlanStrings.publicFootnote),
       200,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: pageScrollable,
     );
     await tapText(tester, PlanStrings.postJob);
     await play(tester, const Duration(seconds: 2));

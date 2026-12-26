@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/theme_context.dart';
+import '../../theme/tokens/app_dimens.dart';
 
 /// Figma toggle row ("Delivery available"): a title, a note under it and a switch, on an
 /// outlined ivory field.
@@ -23,17 +24,14 @@ class SwitchRow extends StatelessWidget {
     final palette = context.palette;
     final type = context.type;
     return Material(
-      color: palette.background,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(11),
-        side: BorderSide(color: palette.line),
-      ),
+      color: palette.tonal.withValues(alpha: 0.6),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.field)),
       child: SwitchListTile.adaptive(
         value: value,
         onChanged: onChanged,
         activeTrackColor: palette.primary,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.field)),
         title: Text(title, style: type.label.copyWith(color: palette.textStrong)),
         subtitle: subtitle == null
             ? null

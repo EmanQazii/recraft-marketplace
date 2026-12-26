@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../motion/motion.dart';
 import '../../theme/theme_context.dart';
+import '../../theme/tokens/app_dimens.dart';
 
 /// Figma "ReCraft / Category tile": an 80 px terracotta tile with hand-drawn art and a
 /// label. Selected tiles get an olive outline.
@@ -33,21 +34,28 @@ class CategoryTile extends StatelessWidget {
       child: PressScale(
         pressedScale: 0.93,
         child: Material(
-          color: palette.accent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: selected ? BorderSide(color: palette.primary, width: 1.5) : BorderSide.none,
-          ),
+          type: MaterialType.transparency,
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadii.field),
             onTap: onTap,
             child: SizedBox(
-              width: 80,
+              width: 76,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
+                padding: const EdgeInsets.fromLTRB(2, 4, 2, 4),
                 child: Column(
                   children: [
-                    SvgPicture.asset(art, width: 52, height: 52),
+                    AnimatedContainer(
+                      duration: AppMotion.medium,
+                      curve: AppMotion.emphasized,
+                      width: 56,
+                      height: 56,
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        color: selected ? palette.timberTint : Colors.transparent,
+                        borderRadius: BorderRadius.circular(AppRadii.md),
+                      ),
+                      child: SvgPicture.asset(art, width: 46, height: 46),
+                    ),
                     const SizedBox(height: 6),
                     Text(
                       label,
@@ -56,8 +64,9 @@ class CategoryTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: context.type.label.copyWith(
                         fontSize: 12,
-                        height: 1.2,
-                        color: palette.onAccent,
+                        height: 16 / 12,
+                        fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                        color: selected ? palette.onTimberTint : palette.textStrong,
                       ),
                     ),
                   ],

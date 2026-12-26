@@ -48,11 +48,8 @@ class FilterDropdown<T> extends StatelessWidget {
       child: PressScale(
         pressedScale: 0.98,
         child: Material(
-          color: palette.field,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: palette.line),
-          ),
+          color: palette.tonal,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
             onTap: () => _choose(context),
@@ -77,7 +74,7 @@ class FilterDropdown<T> extends StatelessWidget {
                           style: context.type.label.copyWith(
                             fontWeight: FontWeight.w700,
                             height: 1.23,
-                            color: palette.primary,
+                            color: palette.textStrong,
                           ),
                         ),
                       ),

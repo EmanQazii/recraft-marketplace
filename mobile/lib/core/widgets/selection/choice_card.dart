@@ -49,15 +49,16 @@ class ChoiceCard extends StatelessWidget {
           duration: AppMotion.medium,
           curve: AppMotion.emphasized,
           decoration: BoxDecoration(
-            color: selected ? palette.highlight : palette.field,
+            color: selected ? palette.selection : palette.surface,
             borderRadius: radius,
             border: Border.all(
-              color: palette.outline,
-              width: selected ? AppSizes.focusWidth : AppSizes.borderWidth,
+              color: selected ? palette.primary : Colors.transparent,
+              width: AppSizes.focusWidth,
             ),
             boxShadow: [
+              const BoxShadow(color: Color(0x0F302F26), blurRadius: 2, offset: Offset(0, 1)),
               BoxShadow(
-                color: palette.primary.withValues(alpha: selected ? 0.10 : 0),
+                color: palette.primary.withValues(alpha: selected ? 0.12 : 0),
                 blurRadius: 18,
                 spreadRadius: -4,
                 offset: const Offset(0, 6),
@@ -86,9 +87,9 @@ class ChoiceCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(title, style: type.cardTitle.copyWith(color: palette.primary)),
+                            Text(title, style: type.cardTitle.copyWith(color: palette.textStrong)),
                             const SizedBox(height: AppSpacing.xxs),
-                            Text(description, style: type.micro.copyWith(color: palette.primary)),
+                            Text(description, style: type.micro.copyWith(color: palette.textMuted)),
                           ],
                         ),
                       ),

@@ -26,9 +26,8 @@ class FormBanner extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 10),
             decoration: BoxDecoration(
-              color: palette.danger.withValues(alpha: 0.08),
+              color: palette.danger.withValues(alpha: 0.09),
               borderRadius: BorderRadius.circular(AppRadii.field),
-              border: Border.all(color: palette.danger.withValues(alpha: 0.35)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,

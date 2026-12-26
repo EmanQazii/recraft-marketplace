@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
-/// Font families bundled in pubspec.yaml.
+/// Font family bundled in pubspec.yaml (Plus Jakarta Sans, SIL Open Font License).
 abstract final class AppFonts {
-  static const body = 'Roboto';
-  static const display = 'RobotoCondensed';
+  static const body = 'PlusJakartaSans';
+  static const display = body;
 }
 
 /// Text styles by role, without colour. Colour comes from the palette at the call site, so
 /// the same type scale works with any palette.
+///
+/// Weights: 400 body, 500 supporting, 600 labels and chips, 700 titles and buttons, 800
+/// prices only.
 @immutable
 class AppTypography extends ThemeExtension<AppTypography> {
   const AppTypography({
@@ -25,77 +28,107 @@ class AppTypography extends ThemeExtension<AppTypography> {
     required this.barTitle,
     required this.tabTitle,
     required this.navLabel,
+    required this.price,
   });
 
-  /// Sizes from ReCraft V1.0 (Figma variables size/12 to size/28, display 40/44).
+  /// The ReCraft redesign type scale.
   static const recraft = AppTypography(
     display: TextStyle(
-      fontFamily: AppFonts.display,
+      fontFamily: AppFonts.body,
       fontWeight: FontWeight.w700,
-      fontSize: 40,
-      height: 44 / 40,
-      letterSpacing: -0.4,
+      fontSize: 28,
+      height: 34 / 28,
+      letterSpacing: -0.56,
     ),
     title: TextStyle(
-      fontFamily: AppFonts.display,
+      fontFamily: AppFonts.body,
       fontWeight: FontWeight.w700,
-      fontSize: 32,
-      height: 36 / 32,
-      letterSpacing: -0.4,
+      fontSize: 26,
+      height: 32 / 26,
+      letterSpacing: -0.52,
     ),
     cardTitle: TextStyle(
-      fontFamily: AppFonts.display,
+      fontFamily: AppFonts.body,
       fontWeight: FontWeight.w700,
       fontSize: 15,
       height: 20 / 15,
     ),
-    brand: TextStyle(fontFamily: AppFonts.body, fontWeight: FontWeight.w700, fontSize: 28),
+    brand: TextStyle(
+      fontFamily: AppFonts.body,
+      fontWeight: FontWeight.w800,
+      fontSize: 28,
+      height: 34 / 28,
+      letterSpacing: -0.56,
+    ),
     body: TextStyle(
       fontFamily: AppFonts.body,
       fontWeight: FontWeight.w400,
       fontSize: 15,
-      height: 22 / 15,
+      height: 23 / 15,
     ),
     bodySmall: TextStyle(
       fontFamily: AppFonts.body,
       fontWeight: FontWeight.w400,
       fontSize: 14,
-      height: 20 / 14,
+      height: 21 / 14,
     ),
     label: TextStyle(
       fontFamily: AppFonts.body,
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w600,
       fontSize: 14,
       height: 18 / 14,
     ),
     note: TextStyle(
       fontFamily: AppFonts.body,
-      fontWeight: FontWeight.w400,
+      fontWeight: FontWeight.w500,
       fontSize: 13,
       height: 18 / 13,
     ),
     caption: TextStyle(
       fontFamily: AppFonts.body,
-      fontWeight: FontWeight.w400,
+      fontWeight: FontWeight.w600,
       fontSize: 13,
       height: 18 / 13,
-      letterSpacing: 0.6,
     ),
     micro: TextStyle(
       fontFamily: AppFonts.body,
-      fontWeight: FontWeight.w400,
+      fontWeight: FontWeight.w500,
       fontSize: 12,
       height: 16 / 12,
     ),
     headline: TextStyle(
-      fontFamily: AppFonts.display,
+      fontFamily: AppFonts.body,
       fontWeight: FontWeight.w700,
-      fontSize: 23,
-      height: 1.23,
+      fontSize: 18,
+      height: 24 / 18,
+      letterSpacing: -0.18,
     ),
-    barTitle: TextStyle(fontFamily: AppFonts.display, fontWeight: FontWeight.w700, fontSize: 19),
-    tabTitle: TextStyle(fontFamily: AppFonts.display, fontWeight: FontWeight.w700, fontSize: 29),
-    navLabel: TextStyle(fontFamily: AppFonts.body, fontWeight: FontWeight.w400, fontSize: 11),
+    barTitle: TextStyle(
+      fontFamily: AppFonts.body,
+      fontWeight: FontWeight.w700,
+      fontSize: 17,
+      height: 22 / 17,
+    ),
+    tabTitle: TextStyle(
+      fontFamily: AppFonts.body,
+      fontWeight: FontWeight.w700,
+      fontSize: 24,
+      height: 30 / 24,
+      letterSpacing: -0.48,
+    ),
+    navLabel: TextStyle(
+      fontFamily: AppFonts.body,
+      fontWeight: FontWeight.w600,
+      fontSize: 11,
+      height: 14 / 11,
+    ),
+    price: TextStyle(
+      fontFamily: AppFonts.body,
+      fontWeight: FontWeight.w800,
+      fontSize: 17,
+      height: 22 / 17,
+      fontFeatures: [FontFeature.tabularFigures()],
+    ),
   );
 
   /// Hero headlines (welcome, log in).
@@ -109,19 +142,21 @@ class AppTypography extends ThemeExtension<AppTypography> {
 
   /// The ReCraft wordmark.
   final TextStyle brand;
+
   final TextStyle body;
+
   final TextStyle bodySmall;
 
-  /// Buttons, field labels, links.
+  /// Buttons, field labels, links and chips.
   final TextStyle label;
 
   /// Helper and guidance lines.
   final TextStyle note;
 
-  /// Spaced-out small print (brand promise).
+  /// Small print (brand promise).
   final TextStyle caption;
 
-  /// Smallest text: card descriptions, password rules.
+  /// Smallest text: metadata, card descriptions, password rules.
   final TextStyle micro;
 
   /// Card and section headings (Studio cards, settings groups).
@@ -135,6 +170,9 @@ class AppTypography extends ThemeExtension<AppTypography> {
 
   /// Bottom navigation labels.
   final TextStyle navLabel;
+
+  /// Prices: the heaviest weight in the app, with tabular figures.
+  final TextStyle price;
 
   @override
   AppTypography copyWith({
@@ -152,6 +190,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
     TextStyle? barTitle,
     TextStyle? tabTitle,
     TextStyle? navLabel,
+    TextStyle? price,
   }) {
     return AppTypography(
       display: display ?? this.display,
@@ -168,6 +207,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       barTitle: barTitle ?? this.barTitle,
       tabTitle: tabTitle ?? this.tabTitle,
       navLabel: navLabel ?? this.navLabel,
+      price: price ?? this.price,
     );
   }
 
@@ -190,6 +230,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       barTitle: mix(barTitle, other.barTitle),
       tabTitle: mix(tabTitle, other.tabTitle),
       navLabel: mix(navLabel, other.navLabel),
+      price: mix(price, other.price),
     );
   }
 }

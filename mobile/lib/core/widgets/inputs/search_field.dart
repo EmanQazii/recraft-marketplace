@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import '../../constants/app_assets.dart';
 import '../../motion/motion.dart';
 import '../../theme/theme_context.dart';
+import '../../theme/tokens/app_dimens.dart';
 import '../icons/app_icon.dart';
 
-/// Figma "ReCraft / Search field": a 48 px pill with the search icon, a text field and an
-/// olive filter button. [activeFilters] puts a count on the filter button.
+/// The search bar: a light raised well with the search icon, a text field and a
+/// rounded-square olive filter button. [activeFilters] puts a count on the filter button.
 ///
 /// With [onTap] set the field is read-only and acts as a button (Explore home opens the
 /// results screen); otherwise it edits [controller] and calls [onSubmitted].
@@ -32,23 +33,21 @@ class SearchField extends StatelessWidget {
   final int activeFilters;
   final bool autofocus;
 
-  static const _fill = Color(0xFFFCFAF3);
-
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     final type = context.type;
     return Container(
-      height: 48,
+      height: 50,
       padding: const EdgeInsets.only(left: 16, right: 6),
       decoration: BoxDecoration(
-        color: Color.lerp(_fill, palette.field, 0.5),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: palette.line.withValues(alpha: 0.7)),
+        color: palette.well,
+        borderRadius: BorderRadius.circular(AppRadii.field),
+        boxShadow: AppShadows.raised,
       ),
       child: Row(
         children: [
-          AppIcon(AppAssets.iconSearch, size: 20, color: palette.textStrong),
+          AppIcon(AppAssets.iconSearch, size: 20, color: palette.textSubtle),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -77,19 +76,19 @@ class SearchField extends StatelessWidget {
               pressedScale: 0.9,
               child: Material(
                 color: palette.primary,
-                shape: const CircleBorder(),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 child: InkWell(
-                  customBorder: const CircleBorder(),
+                  borderRadius: BorderRadius.circular(10),
                   onTap: onFilter,
                   child: Tooltip(
                     message: 'Filters',
                     child: SizedBox.square(
-                      dimension: 36,
+                      dimension: 38,
                       child: Stack(
                         clipBehavior: Clip.none,
                         alignment: Alignment.center,
                         children: [
-                          AppIcon(AppAssets.iconSliders, size: 18, color: palette.field),
+                          AppIcon(AppAssets.iconSliders, size: 18, color: palette.onPrimary),
                           if (activeFilters > 0)
                             Positioned(
                               top: -2,

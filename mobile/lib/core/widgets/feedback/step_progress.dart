@@ -39,9 +39,8 @@ class StepProgress extends StatelessWidget {
                   width: i == index ? _long : _short,
                   height: _height,
                   decoration: BoxDecoration(
-                    color: i == index ? palette.primary : Colors.transparent,
+                    color: i == index ? palette.primary : palette.primary.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(_height / 2),
-                    border: Border.all(color: palette.primary),
                   ),
                 ),
               ],
@@ -53,7 +52,7 @@ class StepProgress extends StatelessWidget {
             child: Text(
               label,
               key: ValueKey(index),
-              style: context.type.note.copyWith(color: palette.primary),
+              style: context.type.note.copyWith(color: palette.textMuted),
             ),
           ),
         ],

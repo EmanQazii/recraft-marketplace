@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../../motion/motion.dart';
+import '../../theme/theme_context.dart';
 import '../../theme/tokens/app_dimens.dart';
 
 enum AppButtonVariant {
-  /// Filled terracotta: the one main action of a screen (Figma "ReBuild / Primary action").
+  /// Filled terracotta: a transaction or starting something new (Get started, Request to buy).
   primary,
 
-  /// Outlined olive companion (Figma "ReCraft / Secondary action").
+  /// Tonal companion with no outline (Cancel, Back, the quieter of two actions).
   secondary,
+
+  /// Filled olive: a brand action that is not a transaction (Log in, Continue, Contact).
+  brand,
 }
 
-/// The app's action button: 48 px pill, full width by default, a press animation and a
-/// loading state. Colours and shape come from the theme (AppTheme), not from here.
+/// The app's action button: 52 px, radius 14, full width by default, a press animation and
+/// a loading state. Colours and shape come from the theme (AppTheme), not from here.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -42,6 +46,15 @@ class AppButton extends StatelessWidget {
     this.expand = true,
   }) : variant = AppButtonVariant.secondary;
 
+  const AppButton.brand({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.loading = false,
+    this.expand = true,
+  }) : variant = AppButtonVariant.brand;
+
   final String label;
 
   /// Null disables the button.
@@ -68,6 +81,14 @@ class AppButton extends StatelessWidget {
     final button = switch (variant) {
       AppButtonVariant.primary => FilledButton(onPressed: onTap, child: content),
       AppButtonVariant.secondary => OutlinedButton(onPressed: onTap, child: content),
+      AppButtonVariant.brand => FilledButton(
+        onPressed: onTap,
+        style: FilledButton.styleFrom(
+          backgroundColor: context.palette.primary,
+          foregroundColor: context.palette.onPrimary,
+        ),
+        child: content,
+      ),
     };
 
     return PressScale(

@@ -57,6 +57,12 @@ void main() {
     await tester.tapAt(const Offset(200, 40));
     await play(tester);
 
+    // The list builds lazily, so bring the button into the built range first.
+    await tester.scrollUntilVisible(
+      find.text(AccountStrings.logOut),
+      200,
+      scrollable: pageScrollable,
+    );
     await tapText(tester, AccountStrings.logOut);
     expect(find.text(AccountStrings.logOutTitle), findsOneWidget);
     await tapText(tester, AccountStrings.stayLoggedIn);

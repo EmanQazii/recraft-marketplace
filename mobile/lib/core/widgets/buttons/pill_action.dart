@@ -20,13 +20,13 @@ class PillAction extends StatelessWidget {
       icon: Icon(icon, size: 20),
       label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       style: OutlinedButton.styleFrom(
-        foregroundColor: palette.primary,
-        backgroundColor: palette.field,
-        minimumSize: const Size.fromHeight(40),
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        side: BorderSide(color: palette.line),
-        shape: const StadiumBorder(),
-        textStyle: context.type.label.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+        foregroundColor: palette.primaryDeep,
+        backgroundColor: palette.tonal,
+        minimumSize: const Size.fromHeight(42),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        side: BorderSide.none,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: context.type.label.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
       ),
     );
   }

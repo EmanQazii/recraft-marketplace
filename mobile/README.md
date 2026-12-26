@@ -176,5 +176,5 @@ cannot give a position, the user picks a city and its centre is used.
 Image URLs from a local backend (`localhost`) are rewritten to the API host
 (`AppConfig.mediaUrl`), so photos load on the emulator and on a phone.
 
-Fonts (Roboto, Roboto Condensed) are bundled under `assets/fonts` (SIL Open Font License,
-`OFL-Roboto.txt`), so text looks the same offline and on first launch.
+The font, Plus Jakarta Sans, is bundled under `assets/fonts` (SIL Open Font License,
+`OFL-PlusJakartaSans.txt`), so text looks the same offline and on first launch.

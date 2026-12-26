@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../motion/motion.dart';
 import '../../theme/theme_context.dart';
+import '../../theme/tokens/app_dimens.dart';
 
 /// Figma "ReCraft / Explore tabs": equal segments on a blush track, with an olive thumb
 /// that slides to the selected one.
@@ -25,7 +26,10 @@ class SegmentedTabs extends StatelessWidget {
     return Container(
       height: 44,
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: palette.highlight, borderRadius: BorderRadius.circular(24)),
+      decoration: BoxDecoration(
+        color: palette.tonal,
+        borderRadius: BorderRadius.circular(AppRadii.field),
+      ),
       child: LayoutBuilder(
         builder: (context, box) {
           final width = box.maxWidth / labels.length;
@@ -40,8 +44,9 @@ class SegmentedTabs extends StatelessWidget {
                 width: width,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: palette.primary,
-                    borderRadius: BorderRadius.circular(20),
+                    color: palette.primaryDeep,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: AppShadows.soft,
                   ),
                 ),
               ),
@@ -53,7 +58,7 @@ class SegmentedTabs extends StatelessWidget {
                         selected: i == selected,
                         button: true,
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(10),
                           onTap: () {
                             if (i == selected) return;
                             HapticFeedback.selectionClick();
@@ -63,7 +68,7 @@ class SegmentedTabs extends StatelessWidget {
                             child: AnimatedDefaultTextStyle(
                               duration: AppMotion.fast,
                               style: type.label.copyWith(
-                                color: i == selected ? palette.onPrimary : palette.textSubtle,
+                                color: i == selected ? palette.onPrimary : palette.textMuted,
                                 fontWeight: i == selected ? FontWeight.w600 : FontWeight.w500,
                               ),
                               child: Text(label, maxLines: 1),
