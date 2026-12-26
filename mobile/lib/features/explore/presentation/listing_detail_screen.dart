@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/icons/app_icon.dart';
 import '../../chat/domain/conversation.dart';
 import '../../chat/presentation/open_chat.dart';
 import '../../purchasing/application/cart_controller.dart';
@@ -20,10 +18,13 @@ import '../domain/search_query.dart';
 import '../explore_strings.dart';
 import 'widgets/detail_parts.dart';
 import 'widgets/location_line.dart';
+import 'widgets/plank_diagram.dart';
 import 'widgets/similar_items.dart';
 
-/// Figma "ReCraft · Material Details" (166:447) from `GET /listings/{id}`. Contact Seller
-/// (Chat) and Add to Items (Purchasing) arrive with their phases.
+/// Material details from `GET /listings/{id}`: photos edge to edge, then the type, name,
+/// price and stock, the size of one piece drawn as a plank with its specifications, the
+/// description, the seller and their reviews. Contact Seller and Add to Items stay fixed at
+/// the bottom.
 class ListingDetailScreen extends ConsumerWidget {
   const ListingDetailScreen({super.key, required this.id});
 
@@ -56,7 +57,15 @@ class _ListingDetail extends ConsumerWidget {
       cartProvider.select((items) => items.any((i) => i.key == 'listing:${l.id}')),
     );
     return DetailScaffold(
-      actions: [SaveButton(type: ExploreKind.materials.savedType, id: l.id, size: 44)],
+      gallery: PhotoGallery(photos: l.photos, heroTag: 'listing-${l.id}', bleed: true),
+      actions: [
+        SaveButton(
+          type: ExploreKind.materials.savedType,
+          id: l.id,
+          size: 40,
+          background: Colors.transparent,
+        ),
+      ],
       bottomBar: l.isOwn
           ? null
           : DetailActionBar(
@@ -70,8 +79,9 @@ class _ListingDetail extends ConsumerWidget {
                   : () => addToItems(context, ref, CartItem.fromListing(l)),
             ),
       children: [
-        PhotoGallery(photos: l.photos, heroTag: 'listing-${l.id}'),
         DetailIdentity(
+          eyebrow: l.typeName,
+          eyebrowColor: palette.timber,
           title: l.title,
           price: ExploreStrings.perPiece(l.price),
           badge: l.isOwn
@@ -81,24 +91,31 @@ class _ListingDetail extends ConsumerWidget {
               : ExploreStrings.soldOut,
           badgeMuted: !l.inStock || l.isOwn,
         ),
-        DetailSection(
+        DetailPanel(
           title: ExploreStrings.materialDetails,
-          child: FactRows(
-            facts: [
-              (
-                ExploreStrings.dimensions,
-                Formats.dimensions(l.lengthMm, l.widthMm, l.thicknessMm)!,
-              ),
-              (ExploreStrings.quantity, ExploreStrings.pieces(l.quantity)),
-              (ExploreStrings.condition, l.grade.label),
-              (ExploreStrings.type, l.typeName),
-              if (l.colour != null) (ExploreStrings.colour, l.colour!),
-              if (l.finish != null) (ExploreStrings.finish, l.finish!),
-              if (l.weightKg != null)
-                (ExploreStrings.weight, '${l.weightKg!.toStringAsFixed(1)} kg / piece'),
-              (
-                ExploreStrings.delivery,
-                l.deliveryAvailable ? ExploreStrings.deliveryYes : ExploreStrings.deliveryNo,
+          leading: Icon(Icons.straighten_rounded, size: 18, color: palette.timber),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PlankDiagram(lengthMm: l.lengthMm, widthMm: l.widthMm, thicknessMm: l.thicknessMm),
+              const SizedBox(height: 6),
+              FactTiles(
+                facts: [
+                  (
+                    ExploreStrings.dimensions,
+                    Formats.dimensions(l.lengthMm, l.widthMm, l.thicknessMm)!,
+                  ),
+                  (ExploreStrings.quantity, ExploreStrings.pieces(l.quantity)),
+                  (ExploreStrings.type, l.typeName),
+                  if (l.colour != null) (ExploreStrings.colour, l.colour!),
+                  if (l.finish != null) (ExploreStrings.finish, l.finish!),
+                  if (l.weightKg != null)
+                    (ExploreStrings.weight, '${l.weightKg!.toStringAsFixed(1)} kg / piece'),
+                  (
+                    ExploreStrings.delivery,
+                    l.deliveryAvailable ? ExploreStrings.deliveryYes : ExploreStrings.deliveryNo,
+                  ),
+                ],
               ),
             ],
           ),
@@ -106,41 +123,22 @@ class _ListingDetail extends ConsumerWidget {
         if (l.description != null && l.description!.trim().isNotEmpty)
           DetailSection(
             title: ExploreStrings.description,
-            child: Text(l.description!, style: type.bodySmall.copyWith(color: palette.textSubtle)),
+            child: Text(
+              l.description!,
+              style: type.bodySmall.copyWith(height: 22 / 14, color: palette.textMuted),
+            ),
           ),
         DetailSection(
           title: ExploreStrings.seller,
-          child: Row(
-            children: [
-              AppIcon(AppAssets.iconStore, size: 25, color: palette.textStrong),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l.seller.name,
-                      style: type.label.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: palette.textStrong,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    LocationLine(city: l.seller.city, distanceKm: l.distanceKm, size: 13),
-                    if (l.withinDeliveryRadius ?? false) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        ExploreStrings.deliversToYou,
-                        style: type.micro.copyWith(
-                          color: palette.primary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ],
+          child: PartyCard(
+            name: l.seller.name,
+            lines: [
+              LocationLine(city: l.seller.city, distanceKm: l.distanceKm, size: 13),
+              if (l.withinDeliveryRadius ?? false)
+                Text(
+                  ExploreStrings.deliversToYou,
+                  style: type.micro.copyWith(color: palette.primary, fontWeight: FontWeight.w600),
                 ),
-              ),
             ],
           ),
         ),

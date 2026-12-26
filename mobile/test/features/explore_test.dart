@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recraft/features/explore/domain/search_query.dart';
 import 'package:recraft/features/explore/explore_strings.dart';
+import 'package:recraft/features/explore/presentation/widgets/detail_parts.dart';
 import 'package:recraft/features/saved/presentation/save_button.dart';
 
 import '../support/test_app.dart';
@@ -66,7 +67,10 @@ void main() {
 
     await tapOn(tester, find.text('Fir Wood Offcuts').hitTestable().first);
     expect(_visible(ExploreStrings.materialDetails), findsOneWidget);
-    expect(find.text('18 × 6 × 2 in'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(FactTiles), matching: find.text('18 × 6 × 2 in')),
+      findsOneWidget,
+    );
     await tester.scrollUntilVisible(
       find.text('Multan Timber Yard'),
       200,

@@ -5,6 +5,7 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/avatar/initials_avatar.dart';
+import '../../../core/widgets/surfaces/textures.dart';
 import '../../chat/domain/conversation.dart';
 import '../../chat/presentation/open_chat.dart';
 import '../../purchasing/domain/cart_item.dart';
@@ -59,7 +60,15 @@ class _ProductDetail extends ConsumerWidget {
         ? ExploreStrings.reclaimedVerified
         : ExploreStrings.reclaimed;
     return DetailScaffold(
-      actions: [SaveButton(type: ExploreKind.products.savedType, id: p.id, size: 44)],
+      gallery: PhotoGallery(photos: p.photos, heroTag: 'product-${p.id}', bleed: true),
+      actions: [
+        SaveButton(
+          type: ExploreKind.products.savedType,
+          id: p.id,
+          size: 40,
+          background: Colors.transparent,
+        ),
+      ],
       bottomBar: p.isOwn
           ? null
           : DetailActionBar(
@@ -71,8 +80,8 @@ class _ProductDetail extends ConsumerWidget {
                   : null,
             ),
       children: [
-        PhotoGallery(photos: p.photos, heroTag: 'product-${p.id}'),
         DetailIdentity(
+          eyebrow: p.category.name,
           title: p.title,
           price: Formats.money(p.price),
           badge: p.inStock ? ExploreStrings.available(p.quantity) : ExploreStrings.soldOut,
@@ -80,7 +89,7 @@ class _ProductDetail extends ConsumerWidget {
         ),
         DetailSection(
           title: ExploreStrings.productDetails,
-          child: FactRows(
+          child: FactTiles(
             facts: [
               (ExploreStrings.category, p.category.name),
               (
@@ -100,45 +109,65 @@ class _ProductDetail extends ConsumerWidget {
         if (p.description != null && p.description!.trim().isNotEmpty)
           DetailSection(
             title: ExploreStrings.description,
-            child: Text(p.description!, style: type.bodySmall.copyWith(color: palette.textSubtle)),
+            child: Text(
+              p.description!,
+              style: type.bodySmall.copyWith(height: 22 / 14, color: palette.textMuted),
+            ),
           ),
         DetailSection(
           title: ExploreStrings.maker,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadii.field),
-            onTap: () => context.openCraftsman(p.maker.id),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                children: [
-                  InitialsAvatar(name: p.maker.name, size: 40),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+          // The maker sits on cane, the products signature.
+          child: TexturedFill(
+            color: palette.accentTint,
+            texture: SurfaceTexture.cane,
+            ink: palette.accent,
+            strength: 0.8,
+            borderRadius: BorderRadius.circular(AppRadii.card),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: () => context.openCraftsman(p.maker.id),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(color: palette.surface, shape: BoxShape.circle),
+                        child: InitialsAvatar(name: p.maker.name, size: 44),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              p.maker.name,
+                              style: type.label.copyWith(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: palette.textStrong,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            LocationLine(city: p.maker.city, distanceKm: p.distanceKm, size: 13),
+                          ],
+                        ),
+                      ),
+                      if (p.maker.ratingAvg != null) ...[
+                        Icon(Icons.star_rounded, size: 18, color: palette.warm),
                         Text(
-                          p.maker.name,
+                          Formats.rating(p.maker.ratingAvg!),
                           style: type.label.copyWith(
-                            fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: palette.textStrong,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        LocationLine(city: p.maker.city, distanceKm: p.distanceKm, size: 13),
                       ],
-                    ),
+                      Icon(Icons.chevron_right_rounded, color: palette.onAccentTint),
+                    ],
                   ),
-                  if (p.maker.ratingAvg != null) ...[
-                    Icon(Icons.star_rounded, size: 18, color: palette.warm),
-                    Text(
-                      Formats.rating(p.maker.ratingAvg!),
-                      style: type.label.copyWith(color: palette.textStrong),
-                    ),
-                  ],
-                  Icon(Icons.chevron_right_rounded, color: palette.textStrong),
-                ],
+                ),
               ),
             ),
           ),
@@ -149,13 +178,13 @@ class _ProductDetail extends ConsumerWidget {
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
-                color: palette.highlight,
+                color: palette.mustardTint,
                 borderRadius: BorderRadius.circular(AppRadii.field),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.info_outline_rounded, size: 18, color: palette.warm),
+                  Icon(Icons.info_outline_rounded, size: 18, color: palette.onMustardTint),
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(

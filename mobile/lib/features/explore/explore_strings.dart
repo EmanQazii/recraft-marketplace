@@ -79,6 +79,9 @@ abstract final class ExploreStrings {
       years == null ? skill : '$skill, ${Formats.count(years, 'year')}';
   static String reviewCount(int n) => '(${Formats.count(n, 'review')})';
   static const delivers = 'Delivers';
+  static String photoCount(int at, int of) => '$at of $of';
+  static const fromYou = 'from you';
+  static String skillIn(String skill, String? city) => city == null ? skill : '$skill in $city';
   static const locationNotListed = 'Location not listed';
   static const viewProfile = 'View profile';
   static const materialDetails = 'Material Details';

@@ -9,7 +9,28 @@ import '../../../../core/widgets/media/net_image.dart';
 import '../../domain/order.dart';
 import '../../purchasing_strings.dart';
 
-/// Figma status pill ("◷ Pending"), coloured by how the order is going.
+/// Colours of an order status: mustard while waiting, green once agreed, red when refused
+/// or cancelled. Returns the icon, the tint and the text colour.
+(IconData, Color, Color) orderStatusLook(BuildContext context, OrderStatus status) {
+  final palette = context.palette;
+  return switch (status) {
+    OrderStatus.placed ||
+    OrderStatus.feeRevised => (Icons.schedule_rounded, palette.mustardTint, palette.onMustardTint),
+    OrderStatus.rejected || OrderStatus.cancelled || OrderStatus.expired => (
+      Icons.block_rounded,
+      palette.danger.withValues(alpha: 0.1),
+      palette.danger,
+    ),
+    OrderStatus.disputed => (
+      Icons.report_gmailerrorred_rounded,
+      palette.mustardTint,
+      palette.onMustardTint,
+    ),
+    _ => (Icons.check_circle_outline_rounded, palette.successTint, palette.onSuccessTint),
+  };
+}
+
+/// Status pill ("◷ Pending"), coloured by how the order is going.
 class OrderStatusPill extends StatelessWidget {
   const OrderStatusPill({super.key, required this.status, this.label});
 
@@ -20,26 +41,14 @@ class OrderStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-    final (icon, background, foreground) = switch (status) {
-      OrderStatus.placed ||
-      OrderStatus.feeRevised => (Icons.schedule_rounded, palette.highlight, palette.textStrong),
-      OrderStatus.rejected || OrderStatus.cancelled || OrderStatus.expired => (
-        Icons.block_rounded,
-        palette.danger.withValues(alpha: 0.1),
-        palette.danger,
-      ),
-      OrderStatus.disputed => (
-        Icons.report_gmailerrorred_rounded,
-        palette.warm.withValues(alpha: 0.18),
-        palette.textStrong,
-      ),
-      _ => (Icons.check_circle_outline_rounded, palette.selection, palette.primary),
-    };
+    final (icon, background, foreground) = orderStatusLook(context, status);
     return AnimatedContainer(
       duration: AppMotion.medium,
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -47,7 +56,7 @@ class OrderStatusPill extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             label ?? status.label,
-            style: context.type.micro.copyWith(fontWeight: FontWeight.w500, color: foreground),
+            style: context.type.micro.copyWith(fontWeight: FontWeight.w600, color: foreground),
           ),
         ],
       ),
@@ -55,8 +64,8 @@ class OrderStatusPill extends StatelessWidget {
   }
 }
 
-/// Label/value rows in a cream card, the last one optionally emphasised as the total
-/// (Figma "Request summary").
+/// Label/value rows in a card, the last one optionally emphasised as the total (the
+/// request summary).
 class SummaryCard extends StatelessWidget {
   const SummaryCard({super.key, required this.rows, this.total, this.trailing});
 
@@ -76,30 +85,29 @@ class SummaryCard extends StatelessWidget {
             child: Text(
               label,
               style: strong
-                  ? type.label.copyWith(fontSize: 15, color: palette.textStrong)
-                  : type.note.copyWith(color: palette.textSubtle),
+                  ? type.label.copyWith(fontWeight: FontWeight.w700, color: palette.textStrong)
+                  : type.note.copyWith(color: palette.textMuted),
             ),
           ),
           Text(
             value,
             style: strong
-                ? type.label.copyWith(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: palette.primary,
-                  )
-                : type.label.copyWith(color: palette.textStrong),
+                ? type.price.copyWith(fontSize: 20, color: palette.accent)
+                : type.label.copyWith(
+                    color: palette.textStrong,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
           ),
         ],
       ),
     );
     return SurfaceCard(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 12),
       child: Column(
         children: [
           for (final (label, value) in rows) row(label, value),
           if (total != null) ...[
-            Divider(height: 14, color: palette.line),
+            Divider(height: 18, color: palette.line),
             row(total!.$1, total!.$2, strong: true),
           ],
           if (trailing != null) ...[Divider(height: 14, color: palette.line), trailing!],
@@ -136,12 +144,11 @@ class OrderTimeline extends StatelessWidget {
                         height: 12,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: i == events.length - 1 ? palette.primary : palette.field,
-                          border: Border.all(color: palette.primary, width: 2),
+                          color: i == events.length - 1 ? palette.primary : palette.selection,
                         ),
                       ),
                       if (i < events.length - 1)
-                        Expanded(child: Container(width: 2, color: palette.line)),
+                        Expanded(child: Container(width: 2, color: palette.selection)),
                     ],
                   ),
                 ),
@@ -212,7 +219,7 @@ class OrderListCard extends StatelessWidget {
                             '$first$more',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: type.cardTitle.copyWith(fontSize: 17, color: palette.textStrong),
+                            style: type.cardTitle.copyWith(color: palette.textStrong),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.xs),
@@ -229,11 +236,7 @@ class OrderListCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       Formats.money(order.total),
-                      style: type.label.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: palette.primary,
-                      ),
+                      style: type.price.copyWith(fontSize: 15, color: palette.accent),
                     ),
                   ],
                 ),
@@ -260,7 +263,7 @@ class PurchasingHeading extends StatelessWidget {
         header: true,
         child: Text(
           title,
-          style: context.type.headline.copyWith(fontSize: 22, color: context.palette.textStrong),
+          style: context.type.headline.copyWith(color: context.palette.textStrong),
         ),
       ),
     );
