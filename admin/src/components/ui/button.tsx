@@ -10,15 +10,17 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "accent";
 type Size = "sm" | "md";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-[var(--radius-field)] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap";
+  "inline-flex items-center justify-center gap-2 rounded-[var(--radius-field)] font-medium transition-[background-color,color,box-shadow] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-45";
 const variants: Record<Variant, string> = {
+  /** Turmeric: the one thing the admin is here to do. */
   primary: "bg-primary text-on-primary hover:bg-primary-hover",
-  accent: "bg-accent text-white hover:opacity-90",
-  secondary: "border border-border-strong bg-surface text-text hover:bg-surface-2",
+  accent: "bg-primary text-on-primary hover:bg-primary-hover",
+  /** Raised olive: other actions on a card. */
+  secondary: "bg-surface-2 text-text hover:bg-surface-3",
   ghost: "text-muted hover:bg-surface-2 hover:text-text",
-  danger: "bg-danger text-white hover:opacity-90",
+  danger: "bg-danger-fill text-on-danger hover:brightness-110",
 };
-const sizes: Record<Size, string> = { sm: "h-8 px-3 text-sm", md: "h-10 px-4 text-sm" };
+const sizes: Record<Size, string> = { sm: "h-9 px-3.5 text-sm", md: "h-11 px-5 text-sm" };
 
 export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant;

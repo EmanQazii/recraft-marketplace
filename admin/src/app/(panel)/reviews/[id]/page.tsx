@@ -53,7 +53,7 @@ export default function ReviewDetailPage({ params }: { params: Promise<{ id: str
               <CardBody>
                 <p className="text-sm whitespace-pre-line text-text">{r.comment || <em className="text-muted">The reviewer left only a rating.</em>}</p>
                 {r.reply ? (
-                  <div className="mt-4 rounded-lg border-l-4 border-primary bg-surface-2 p-3 text-sm">
+                  <div className="mt-4 rounded-[var(--radius-panel)] border-l-4 border-primary bg-surface-2 p-3.5 text-sm">
                     <p className="text-xs text-subtle">Craftsman&apos;s reply · {dateTime(r.replied_at)}</p>
                     <p className="mt-1 text-text">{r.reply}</p>
                   </div>

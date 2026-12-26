@@ -50,23 +50,23 @@ export function Modal({
         aria-modal="true"
         aria-labelledby="modal-title"
         className={cn(
-          "relative flex max-h-[92vh] w-full flex-col rounded-t-2xl border border-border bg-surface shadow-pop sm:rounded-2xl",
+          "relative flex max-h-[92vh] w-full flex-col rounded-t-[20px] bg-surface text-text shadow-pop sm:rounded-[20px]",
           size === "md" ? "sm:max-w-md" : size === "lg" ? "sm:max-w-2xl" : "sm:max-w-5xl",
         )}
       >
-        <div className="flex items-start justify-between gap-4 px-5 pt-5">
+        <div className="flex items-start justify-between gap-4 px-6 pt-6">
           <div>
             <h2 id="modal-title" className="font-display text-xl text-text">
               {title}
             </h2>
             {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
           </div>
-          <button onClick={onClose} className="rounded-md p-1 text-muted hover:bg-surface-2 hover:text-text" aria-label="Close">
+          <button onClick={onClose} className="-mt-1 -mr-2 rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-text" aria-label="Close">
             <X className="size-5" />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
-        {footer ? <div className="flex flex-col-reverse gap-2 border-t border-border px-5 py-3 sm:flex-row sm:justify-end">{footer}</div> : null}
+        <div className="overflow-y-auto px-6 py-5">{children}</div>
+        {footer ? <div className="flex flex-col-reverse gap-2 px-6 pt-1 pb-6 sm:flex-row sm:justify-end">{footer}</div> : null}
       </div>
     </div>,
     document.body,

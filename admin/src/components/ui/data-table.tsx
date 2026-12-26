@@ -42,9 +42,9 @@ export function DataTable<T>({
   if (error) return <ErrorState error={error} onRetry={onRetry} />;
   if (loading && !rows) {
     return (
-      <div className="space-y-2 p-4">
+      <div className="space-y-2 px-5 pb-5 sm:px-6">
         {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-11 w-full" />
+          <Skeleton key={i} className="h-12 w-full" />
         ))}
       </div>
     );
@@ -54,12 +54,12 @@ export function DataTable<T>({
   const primary = columns.find((c) => c.primary) ?? columns[0];
   return (
     <>
-      <div className="hidden overflow-x-auto md:block">
-        <table className="w-full text-left text-sm">
+      <div className="hidden overflow-x-auto px-3 pb-2 md:block">
+        <table className="w-full border-separate border-spacing-0 text-left text-sm">
           <thead>
-            <tr className="border-b border-border text-xs tracking-wide text-subtle uppercase">
+            <tr className="text-[13px] text-subtle">
               {columns.map((c) => (
-                <th key={c.key} scope="col" className={cn("px-4 py-2.5 font-medium", c.className)}>
+                <th key={c.key} scope="col" className={cn("bg-surface-2 px-3 py-2.5 font-medium first:rounded-l-[var(--radius-panel)] first:pl-4 last:rounded-r-[var(--radius-panel)] last:pr-4", c.className)}>
                   {c.header}
                 </th>
               ))}
@@ -69,11 +69,11 @@ export function DataTable<T>({
             {rows.map((row) => {
               const href = rowHref?.(row);
               return (
-                <tr key={rowKey(row)} className={cn("border-b border-border last:border-0", href && "group cursor-pointer hover:bg-surface-2")}>
+                <tr key={rowKey(row)} className={cn(href && "group cursor-pointer")}>
                   {columns.map((c, i) => (
-                    <td key={c.key} className={cn("px-4 py-3 align-middle", c.className)}>
+                    <td key={c.key} className={cn("border-b border-border px-3 py-3.5 align-middle transition-colors first:pl-4 last:pr-4 [tr:last-child_&]:border-b-0", href && "group-hover:bg-surface-2 first:group-hover:rounded-l-[var(--radius-panel)] last:group-hover:rounded-r-[var(--radius-panel)]", c.className)}>
                       {href && i === 0 ? (
-                        <Link href={href} className="font-medium text-text group-hover:text-primary after:absolute after:inset-0 relative">
+                        <Link href={href} className="font-medium text-text group-hover:text-primary after:absolute after:inset-0 relative focus-visible:outline-none focus-visible:after:rounded-[var(--radius-panel)] focus-visible:after:ring-2 focus-visible:after:ring-primary">
                           {c.cell(row)}
                         </Link>
                       ) : (
@@ -87,18 +87,18 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
-      <ul className={cn("divide-y divide-border md:hidden", loading && "opacity-60")}>
+      <ul className={cn("space-y-2 px-3 pb-3 md:hidden", loading && "opacity-60")}>
         {rows.map((row) => {
           const href = rowHref?.(row);
           const body = (
-            <div className="space-y-1.5 px-4 py-3">
+            <div className="space-y-2.5 rounded-[var(--radius-panel)] bg-surface-2 px-4 py-3.5">
               <div className="font-medium text-text">{primary.cell(row)}</div>
-              <dl className="grid grid-cols-2 gap-x-3 gap-y-1">
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
                 {columns
                   .filter((c) => c !== primary && !c.hideOnMobile)
                   .map((c) => (
                     <div key={c.key} className="min-w-0">
-                      <dt className="text-[11px] text-subtle uppercase">{c.header}</dt>
+                      <dt className="text-xs text-subtle">{c.header}</dt>
                       <dd className="truncate text-sm text-text">{c.cell(row)}</dd>
                     </div>
                   ))}
@@ -108,7 +108,7 @@ export function DataTable<T>({
           return (
             <li key={rowKey(row)}>
               {href ? (
-                <Link href={href} className="block hover:bg-surface-2">
+                <Link href={href} className="block rounded-[var(--radius-panel)] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                   {body}
                 </Link>
               ) : (

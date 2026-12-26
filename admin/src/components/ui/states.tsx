@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { Button } from "./button";
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-md bg-surface-2", className)} />;
+  return <div className={cn("animate-pulse rounded-[var(--radius-panel)] bg-surface-2", className)} />;
 }
 
 export function EmptyState({
@@ -20,11 +20,11 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center px-6 py-12 text-center">
-      <div className="mb-3 grid size-11 place-items-center rounded-full bg-primary-soft text-primary">
+    <div className="flex flex-col items-center px-6 py-14 text-center">
+      <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-surface-2 text-primary">
         {icon ?? <Inbox className="size-5" aria-hidden />}
       </div>
-      <p className="font-medium text-text">{title}</p>
+      <p className="font-display text-base text-text">{title}</p>
       {message ? <p className="mt-1 max-w-sm text-sm text-muted">{message}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>

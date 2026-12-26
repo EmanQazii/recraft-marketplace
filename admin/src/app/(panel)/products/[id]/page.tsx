@@ -75,7 +75,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 subtitle={p.reclaimed ? (p.reclaimed.verified ? `Verified${p.reclaimed.reused_kg != null ? ` · ${num(p.reclaimed.reused_kg, 1)} kg reused` : ""}` : "Claimed, not verified") : "No sources given"}
               />
               {p.reclaimed?.sources.length ? (
-                <ul className="divide-y divide-border">
+                <ul className="mt-1 divide-y divide-border pb-2">
                   {p.reclaimed.sources.map((s) => (
                     <li key={s.id} className="flex items-start justify-between gap-3 px-5 py-3 text-sm">
                       <div>

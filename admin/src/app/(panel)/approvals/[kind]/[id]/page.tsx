@@ -7,11 +7,11 @@ import { use } from "react";
 import { coords, PinMap } from "@/components/map/pin-map";
 import { ActionButtons, type ActionSpec } from "@/components/ui/actions";
 import { Badge, StatusBadge } from "@/components/ui/badge";
-import { Card, CardBody, CardHeader, KeyValue } from "@/components/ui/card";
+import { Card, CardBody, CardHeader, KeyValue, Panel } from "@/components/ui/card";
 import { DetailGrid, DetailLoading, Notice } from "@/components/ui/detail";
 import { PageHeader } from "@/components/ui/page-header";
 import type { AdminProfile, CraftsmanProfile, SellerProfile } from "@/lib/api/types";
-import { dateTime, km, rs } from "@/lib/format";
+import { ago, dateTime, km, rs } from "@/lib/format";
 import { ALWAYS, api, useAction, useApi } from "@/lib/hooks/use-api";
 import { useTemplateCategories } from "@/lib/hooks/use-reference";
 
@@ -48,6 +48,13 @@ export default function ProfileDetailPage({ params }: { params: Promise<{ kind: 
     actions.push({ key: "unsuspend", label: "Lift suspension", mode: "confirm", variant: "primary", icon: <Play className="size-4" />, run: run("unsuspend") });
   }
 
+  const decisionText: Record<string, string> = {
+    pending: profile.missing_for_approval?.length ? "Some details are still missing; see the note on the left." : "Everything needed is filled in. Check the details and the pin, then decide.",
+    approved: `Approved${profile.reviewed_at ? ` ${ago(profile.reviewed_at)}` : ""}. They can trade on ReCraft.`,
+    rejected: "Rejected. They can fix the profile and submit again.",
+    suspended: "Suspended. Their listings and services are hidden.",
+  };
+
   return (
     <>
       <PageHeader
@@ -60,64 +67,90 @@ export default function ProfileDetailPage({ params }: { params: Promise<{ kind: 
             {!owner.is_active ? <Badge tone="negative">Account deactivated</Badge> : null}
           </>
         }
-        actions={<ActionButtons actions={actions} />}
       />
       <DetailGrid
         main={
           <>
             {profile.missing_for_approval?.length ? (
-              <Notice title="Missing before approval">{profile.missing_for_approval.join(" · ")}</Notice>
+              <Notice title="Missing before approval">{profile.missing_for_approval.join(", ")}</Notice>
             ) : null}
             {profile.rejection_reason ? <Notice tone="danger" title="Last rejection reason">{profile.rejection_reason}</Notice> : null}
             {profile.suspended_reason ? <Notice tone="danger" title="Suspended because">{profile.suspended_reason}</Notice> : null}
             <Card>
+              <CardBody className="grid grid-cols-2 gap-2 pt-5 sm:grid-cols-4">
+                <Fact label="City" value={profile.city ?? "—"} />
+                <Fact label="Submitted" value={profile.submitted_at ? ago(profile.submitted_at) : "Not yet"} title={dateTime(profile.submitted_at)} />
+                {isCraftsman ? (
+                  <>
+                    <Fact label="Experience" value={c.years_experience != null ? `${c.years_experience} years` : "—"} />
+                    <Fact label="Rating" value={c.rating_avg != null ? `${c.rating_avg.toFixed(1)} of 5` : "No reviews"} hint={c.rating_count ? `${c.rating_count} reviews` : undefined} />
+                  </>
+                ) : (
+                  <>
+                    <Fact label="Delivery" value={profile.offers_delivery ? "Offers delivery" : "Pickup only"} hint={profile.offers_delivery ? `Up to ${km(profile.delivery_radius_km)}` : undefined} />
+                    <Fact label="Reviewed" value={profile.reviewed_at ? ago(profile.reviewed_at) : "Not yet"} title={dateTime(profile.reviewed_at)} />
+                  </>
+                )}
+              </CardBody>
+            </Card>
+            <Card>
               <CardHeader title="Profile" />
-              <CardBody>
+              <CardBody className="space-y-5">
                 <KeyValue
                   items={[
                     [isCraftsman ? "Display name" : "Business name", name],
-                    ["City", profile.city],
                     ["Address", profile.address_text],
-                    ["Submitted", dateTime(profile.submitted_at)],
-                    ["Reviewed", dateTime(profile.reviewed_at)],
                     ...(isCraftsman
                       ? ([
-                          ["Experience", c.years_experience != null ? `${c.years_experience} years` : "—"],
                           ["Taking work", c.is_available ? "Yes" : "No"],
-                          ["Rating", c.rating_avg != null ? `${c.rating_avg.toFixed(1)} ★ (${c.rating_count})` : "No reviews yet"],
                           ["Portfolio items", <Link key="p" className="text-primary hover:underline" href={`/portfolio?craftsman_id=${c.id}&status=`}>{portfolio_item_count}</Link>],
+                          ["Reviewed", dateTime(profile.reviewed_at)],
                         ] as [string, React.ReactNode][])
                       : []),
                   ]}
                 />
-                {isCraftsman && c.bio ? <p className="mt-4 text-sm whitespace-pre-line text-text">{c.bio}</p> : null}
+                {isCraftsman && c.bio ? (
+                  <div>
+                    <p className="mb-1.5 text-[13px] text-subtle">About</p>
+                    <p className="max-w-prose text-sm leading-relaxed whitespace-pre-line text-text">{c.bio}</p>
+                  </div>
+                ) : null}
                 {isCraftsman ? (
-                  <div className="mt-4">
-                    <p className="mb-1.5 text-xs font-medium text-subtle">Specializations</p>
+                  <div>
+                    <p className="mb-2 text-[13px] text-subtle">Specializations</p>
                     <div className="flex flex-wrap gap-1.5">
                       {c.skill_category_ids?.length ? c.skill_category_ids.map((sid) => <Badge key={sid}>{categories.name(sid)}</Badge>) : <span className="text-sm text-muted">None chosen</span>}
                     </div>
                   </div>
                 ) : null}
+                {profile.offers_delivery ? (
+                  <Panel title="Own delivery">
+                    <KeyValue
+                      columns={3}
+                      items={[
+                        ["Radius", km(profile.delivery_radius_km)],
+                        ["Base fee", rs(profile.delivery_base_fee)],
+                        ["Per km", rs(profile.delivery_fee_per_km)],
+                      ]}
+                    />
+                  </Panel>
+                ) : null}
               </CardBody>
             </Card>
             <Card>
-              <CardHeader title="Delivery" />
+              <CardHeader title={isCraftsman ? "Workshop pin" : "Pickup pin"} subtitle={coords(profile.location)} />
               <CardBody>
-                <KeyValue
-                  columns={3}
-                  items={[
-                    ["Offers delivery", profile.offers_delivery ? "Yes" : "No"],
-                    ["Radius", profile.offers_delivery ? km(profile.delivery_radius_km) : "—"],
-                    ["Fee", profile.offers_delivery ? `${rs(profile.delivery_base_fee)} + ${rs(profile.delivery_fee_per_km)}/km` : "—"],
-                  ]}
-                />
+                <PinMap className="h-72" points={[profile.location ? { ...profile.location, label: name } : null]} />
               </CardBody>
             </Card>
           </>
         }
         side={
           <>
+            <Card>
+              <CardHeader title="Decision" subtitle={decisionText[profile.status] ?? undefined} />
+              <CardBody>{actions.length ? <ActionButtons actions={actions} stretch /> : <p className="text-sm text-muted">No action available.</p>}</CardBody>
+            </Card>
             <Card>
               <CardHeader title="Owner" />
               <CardBody>
@@ -131,15 +164,19 @@ export default function ProfileDetailPage({ params }: { params: Promise<{ kind: 
                 />
               </CardBody>
             </Card>
-            <Card>
-              <CardHeader title={isCraftsman ? "Workshop pin" : "Pickup pin"} subtitle={coords(profile.location)} />
-              <CardBody>
-                <PinMap points={[profile.location ? { ...profile.location, label: name } : null]} />
-              </CardBody>
-            </Card>
           </>
         }
       />
     </>
+  );
+}
+
+function Fact({ label, value, hint, title }: { label: string; value: string; hint?: string; title?: string }) {
+  return (
+    <div className="rounded-[var(--radius-panel)] bg-surface-2 px-3.5 py-3" title={title}>
+      <p className="text-[13px] text-subtle">{label}</p>
+      <p className="mt-0.5 truncate font-medium text-text">{value}</p>
+      {hint ? <p className="text-xs text-muted">{hint}</p> : null}
+    </div>
   );
 }

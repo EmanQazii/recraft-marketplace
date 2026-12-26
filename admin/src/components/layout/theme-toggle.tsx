@@ -15,7 +15,7 @@ const OPTIONS: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
 export function ThemeToggle() {
   const { choice, setChoice } = useTheme();
   return (
-    <div className="flex rounded-full border border-border bg-surface-2 p-0.5" role="radiogroup" aria-label="Colour theme">
+    <div className="flex rounded-full bg-ink-line p-1" role="radiogroup" aria-label="Colour theme">
       {OPTIONS.map(({ value, label, icon: Icon }) => (
         <button
           key={value}
@@ -23,7 +23,7 @@ export function ThemeToggle() {
           aria-checked={choice === value}
           title={label}
           onClick={() => setChoice(value)}
-          className={cn("grid size-7 place-items-center rounded-full text-muted transition-colors", choice === value && "bg-surface text-primary shadow-card")}
+          className={cn("grid size-7 place-items-center rounded-full text-ink-muted transition-colors hover:text-ink", choice === value && "bg-surface text-primary hover:text-primary")}
         >
           <Icon className="size-4" aria-hidden />
           <span className="sr-only">{label}</span>

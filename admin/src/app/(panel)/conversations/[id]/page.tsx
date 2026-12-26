@@ -47,7 +47,7 @@ export default function ConversationDetailPage({ params }: { params: Promise<{ i
       />
       <Card className="mx-auto max-w-3xl overflow-hidden">
         <CardHeader title={c.participants.map((p) => p.name).join(" ↔ ")} subtitle={`${c.message_count} message${c.message_count === 1 ? "" : "s"}${c.message_count > 100 ? " · showing the latest 100" : ""}`} />
-        <div className="max-h-[70vh] space-y-4 overflow-y-auto bg-surface-2/50 px-4 py-5 sm:px-6">
+        <div className="max-h-[70vh] space-y-4 overflow-y-auto mx-3 mb-3 rounded-[var(--radius-panel)] bg-field px-4 py-5 sm:px-6">
           {msgs.isLoading ? <Skeleton className="h-40" /> : null}
           {!msgs.isLoading && !byDay.length ? <p className="py-8 text-center text-sm text-muted">No messages yet.</p> : null}
           {byDay.map((g) => (
@@ -57,7 +57,7 @@ export default function ConversationDetailPage({ params }: { params: Promise<{ i
                 const left = m.sender_id === first;
                 return (
                   <div key={m.id} className={cn("flex", left ? "justify-start" : "justify-end")}>
-                    <div className={cn("max-w-[85%] rounded-2xl px-3.5 py-2 text-sm sm:max-w-[70%]", left ? "rounded-bl-sm bg-surface text-text shadow-sm" : "rounded-br-sm bg-primary text-on-primary")}>
+                    <div className={cn("max-w-[85%] rounded-2xl px-3.5 py-2 text-sm sm:max-w-[70%]", left ? "rounded-bl-sm bg-surface-2 text-text" : "rounded-br-sm bg-primary text-on-primary")}>
                       <p className={cn("mb-0.5 text-[11px] font-medium", left ? "text-muted" : "text-on-primary/80")}>{nameOf(m.sender_id)}</p>
                       <p className="whitespace-pre-wrap break-words">{m.body}</p>
                       <p className={cn("mt-0.5 text-right text-[10px]", left ? "text-subtle" : "text-on-primary/70")}>

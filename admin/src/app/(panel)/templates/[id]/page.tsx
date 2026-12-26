@@ -56,7 +56,7 @@ export default function TemplateDetailPage({ params }: { params: Promise<{ id: s
               <CardHeader title="Parts" subtitle={`${t.parts.length} cut part${t.parts.length === 1 ? "" : "s"}; sizes at the default parameters`} />
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-sm">
-                  <thead className="bg-surface-2 text-left text-xs text-muted">
+                  <thead className="bg-surface-2 text-left text-[13px] text-subtle">
                     <tr>
                       <th className="px-5 py-2 font-medium">Part</th>
                       <th className="px-3 py-2 font-medium">Material</th>
@@ -124,7 +124,7 @@ export default function TemplateDetailPage({ params }: { params: Promise<{ id: s
             </Card>
             <Card>
               <CardHeader title="Parameters" subtitle="What buyers can change" />
-              <ul className="divide-y divide-border">
+              <ul className="mt-1 divide-y divide-border pb-2">
                 {t.parameters.map((p) => (
                   <li key={p.key} className="px-5 py-2.5 text-sm">
                     <p className="text-text">{p.label} <span className="font-mono text-xs text-subtle">{p.key}</span></p>
@@ -137,7 +137,7 @@ export default function TemplateDetailPage({ params }: { params: Promise<{ id: s
             {t.extras.length ? (
               <Card>
                 <CardHeader title="Bought separately" />
-                <ul className="divide-y divide-border">
+                <ul className="mt-1 divide-y divide-border pb-2">
                   {t.extras.map((x, i) => (
                     <li key={i} className="flex justify-between gap-3 px-5 py-2.5 text-sm">
                       <span className="text-text">{x.quantity} {x.unit ?? ""} {x.name}</span>

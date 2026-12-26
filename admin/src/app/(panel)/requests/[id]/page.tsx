@@ -67,7 +67,7 @@ export default function RequestDetailPage({ params }: { params: Promise<{ id: st
             <Card>
               <CardHeader title={isPublic ? "Craftsmen who quoted" : "Invited craftsmen"} subtitle={`${r.invitations.length} ${isPublic ? "joined" : "invited"}`} />
               {r.invitations.length ? (
-                <ul className="divide-y divide-border">
+                <ul className="mt-1 divide-y divide-border pb-2">
                   {r.invitations.map((inv) => <InvitationRow key={inv.id} inv={inv} />)}
                 </ul>
               ) : (
@@ -116,7 +116,7 @@ function InvitationRow({ inv }: { inv: Invitation }) {
         <StatusBadge status={inv.status} />
       </div>
       {q ? (
-        <div className="mt-2 grid gap-x-6 gap-y-1 rounded-lg bg-surface-2 p-3 text-xs text-muted sm:grid-cols-3">
+        <div className="mt-2 grid gap-x-6 gap-y-1 rounded-[var(--radius-panel)] bg-surface-2 p-3.5 text-xs text-muted sm:grid-cols-3">
           <span>Total <strong className="text-sm text-text">{rs(q.total)}</strong></span>
           <span>Labour {rs(q.labour_fee)} · material {rs(q.material_estimate)} · delivery {rs(q.delivery_fee)}</span>
           <span>{q.timeline_days} days · v{q.version} · {label(q.status)} · valid to {dateTime(q.valid_until)}</span>

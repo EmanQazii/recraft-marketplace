@@ -1,13 +1,14 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { CheckCircle2, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
+import { StatusBadge, statusTone, TONE_FILL } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { ErrorState, Skeleton } from "@/components/ui/states";
-import { StatusBadge } from "@/components/ui/badge";
 import type { Overview } from "@/lib/api/types";
+import { cn } from "@/lib/cn";
 import { ago, num } from "@/lib/format";
 import { useApi } from "@/lib/hooks/use-api";
 
@@ -23,62 +24,108 @@ const QUEUES: { key: keyof Overview["queues"]; label: string; href: string; hint
 ];
 
 export default function DashboardPage() {
-  const { data, error, refetch, isLoading } = useApi<Overview>("/admin/overview", undefined, { refetchInterval: 60_000 });
+  const { data, error, refetch } = useApi<Overview>("/admin/overview", undefined, { refetchInterval: 60_000 });
 
-  if (error) return <ErrorState error={error} onRetry={() => refetch()} />;
-  const waiting = data ? Object.values(data.queues).reduce((a, b) => a + b, 0) : 0;
+  if (error) {
+    return (
+      <Card>
+        <ErrorState error={error} onRetry={() => refetch()} />
+      </Card>
+    );
+  }
+  const waiting = data ? QUEUES.filter((q) => data.queues[q.key] > 0) : [];
+  const clear = data ? QUEUES.filter((q) => !data.queues[q.key]) : [];
+  const total = waiting.reduce((a, q) => a + (data?.queues[q.key] ?? 0), 0);
 
   return (
     <>
       <PageHeader
         title="Dashboard"
-        description={data ? (waiting ? `${waiting} ${waiting === 1 ? "item is" : "items are"} waiting for an admin.` : "Every queue is clear.") : "Loading the queues…"}
-        meta={data ? <span className="text-xs text-subtle">Updated {ago(data.generated_at)}</span> : null}
+        description={data ? (total ? `${total} ${total === 1 ? "item is" : "items are"} waiting for you.` : undefined) : "Loading the queues…"}
+        meta={data ? <span className="text-[13px]">Updated {ago(data.generated_at)}</span> : null}
       />
 
-      <section aria-label="Queues" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {QUEUES.map((q) => (
-          <Link key={q.key} href={q.href} className="group rounded-[var(--radius-card)] border border-border bg-surface p-4 shadow-card transition-colors hover:border-primary">
-            <div className="flex items-start justify-between">
-              <p className="text-sm font-medium text-muted">{q.label}</p>
-              <ArrowRight className="size-4 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+      {!data ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-36 bg-surface" />
+          ))}
+        </div>
+      ) : (
+        <section aria-labelledby="needs-you">
+          <h2 id="needs-you" className="sr-only">
+            Needs you
+          </h2>
+          {waiting.length ? (
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {waiting.map((q) => (
+                <li key={q.key}>
+                  <Link
+                    href={q.href}
+                    className="group flex h-full flex-col rounded-[var(--radius-card)] bg-primary p-5 text-on-primary shadow-card transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  >
+                    <span className="font-display text-[44px] leading-none tabular-nums [font-stretch:125%]">{num(data.queues[q.key])}</span>
+                    <span className="mt-3 font-medium">{q.label}</span>
+                    <span className="text-sm text-on-primary/75">{q.hint}</span>
+                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold">
+                      Review
+                      <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Card className="flex items-center gap-4 p-5">
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-success-fill text-on-fill">
+                <CheckCircle2 className="size-5" aria-hidden />
+              </span>
+              <div>
+                <p className="font-display text-base">Nothing is waiting for you</p>
+                <p className="text-sm text-muted">New approvals, disputes, reports and transport requests show up here.</p>
+              </div>
+            </Card>
+          )}
+
+          {waiting.length && clear.length ? (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-sm text-ink-muted">Nothing waiting in</span>
+              {clear.map((q) => (
+                <Link key={q.key} href={q.href} className="rounded-full bg-ink-line px-3 py-1 text-[13px] text-ink transition-colors hover:bg-surface hover:text-text">
+                  {q.label}
+                </Link>
+              ))}
             </div>
-            {isLoading || !data ? (
-              <Skeleton className="mt-3 h-8 w-16" />
-            ) : (
-              <p className={`mt-2 font-display text-3xl ${data.queues[q.key] ? "text-accent" : "text-text"}`}>{num(data.queues[q.key])}</p>
-            )}
-            <p className="mt-1 text-xs text-subtle">{q.hint}</p>
-          </Link>
-        ))}
-      </section>
+          ) : null}
+        </section>
+      )}
 
       {data ? (
-        <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Card>
             <CardHeader title="Users" subtitle={`${num(data.users.new_last_7_days)} joined in the last 7 days`} />
             <CardBody>
-              <dl className="grid grid-cols-3 gap-3">
+              <dl className="grid grid-cols-3 gap-2">
                 <Stat label="Total" value={data.users.total} />
                 <Stat label="Active" value={data.users.active} />
                 <Stat label="Deactivated" value={data.users.deactivated} />
               </dl>
-              <Breakdown title="Sellers" counts={data.users.sellers as Record<string, number>} />
-              <Breakdown title="Craftsmen" counts={data.users.craftsmen as Record<string, number>} />
+              <Breakdown title="Sellers" counts={data.users.sellers as Record<string, number>} href="/approvals?kind=seller&status=" />
+              <Breakdown title="Craftsmen" counts={data.users.craftsmen as Record<string, number>} href="/approvals?kind=craftsman&status=" />
             </CardBody>
           </Card>
           <Card>
-            <CardHeader title="Orders" />
+            <CardHeader title="Orders" subtitle="Material and product orders by status" />
             <CardBody>
-              <Breakdown counts={data.orders_by_status as Record<string, number>} href="/orders?status=" />
+              <Breakdown counts={data.orders_by_status as Record<string, number>} href="/orders?status=" empty="No orders yet." />
             </CardBody>
           </Card>
           <Card>
             <CardHeader
               title="Commission work"
-              action={
-                <Link href="/requests?visibility=open&status=open" className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent hover:underline">
-                  {data.public_jobs_open ?? 0} public job{data.public_jobs_open === 1 ? "" : "s"} on the board
+              subtitle={
+                <Link href="/requests?visibility=open&status=open" className="text-primary hover:underline">
+                  {num(data.public_jobs_open ?? 0)} public job{data.public_jobs_open === 1 ? "" : "s"} on the board
                 </Link>
               }
             />
@@ -88,8 +135,8 @@ export default function DashboardPage() {
             </CardBody>
           </Card>
           <Card className="lg:col-span-3">
-            <CardHeader title="Catalogue" />
-            <CardBody className="grid gap-6 sm:grid-cols-2">
+            <CardHeader title="Catalogue" subtitle="What sellers and craftsmen have listed" />
+            <CardBody className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
               <Breakdown title="Material listings" counts={data.listings_by_status as Record<string, number>} href="/listings?status=" />
               <Breakdown title="Products" counts={data.products_by_status as Record<string, number>} href="/products?status=" />
             </CardBody>
@@ -102,37 +149,49 @@ export default function DashboardPage() {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div>
-      <dt className="text-xs text-subtle">{label}</dt>
-      <dd className="font-display text-2xl text-text">{num(value)}</dd>
+    <div className="rounded-[var(--radius-panel)] bg-surface-2 px-3 py-2.5">
+      <dt className="text-[13px] text-subtle">{label}</dt>
+      <dd className="font-display text-2xl tabular-nums">{num(value)}</dd>
     </div>
   );
 }
 
-/** Counts by status as proportional bars; each row links to the filtered list. */
-function Breakdown({ title, counts, href }: { title?: string; counts: Record<string, number>; href?: string }) {
-  const entries = Object.entries(counts ?? {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+/** Counts by status as bars in the status colour; each row links to the filtered list. */
+function Breakdown({ title, counts, href, empty = "Nothing yet." }: { title?: string; counts: Record<string, number>; href?: string; empty?: string }) {
+  const entries = Object.entries(counts ?? {})
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1]);
   const max = Math.max(1, ...entries.map(([, n]) => n));
   return (
-    <div className="mt-4 first:mt-0">
-      {title ? <p className="mb-2 text-xs font-semibold tracking-wide text-subtle uppercase">{title}</p> : null}
+    <div className="mt-6 first:mt-0">
+      {title ? <p className="mb-2.5 text-sm font-medium text-muted">{title}</p> : null}
       {entries.length === 0 ? (
-        <p className="text-sm text-muted">Nothing yet.</p>
+        <p className="text-sm text-subtle">{empty}</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="space-y-1">
           {entries.map(([status, n]) => {
             const row = (
               <>
                 <div className="flex items-center justify-between gap-2">
                   <StatusBadge status={status} />
-                  <span className="text-sm font-medium text-text tabular-nums">{num(n)}</span>
+                  <span className="text-sm font-medium tabular-nums">{num(n)}</span>
                 </div>
-                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2">
-                  <div className="h-full rounded-full bg-primary/70" style={{ width: `${(n / max) * 100}%` }} />
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-field">
+                  <div className={cn("h-full rounded-full", TONE_FILL[statusTone(status)])} style={{ width: `${(n / max) * 100}%` }} />
                 </div>
               </>
             );
-            return <li key={status}>{href ? <Link href={`${href}${status}`} className="block rounded-md hover:opacity-80">{row}</Link> : row}</li>;
+            return (
+              <li key={status}>
+                {href ? (
+                  <Link href={`${href}${status}`} className="-mx-2 block rounded-[10px] px-2 py-1.5 transition-colors hover:bg-surface-2">
+                    {row}
+                  </Link>
+                ) : (
+                  <div className="py-1.5">{row}</div>
+                )}
+              </li>
+            );
           })}
         </ul>
       )}

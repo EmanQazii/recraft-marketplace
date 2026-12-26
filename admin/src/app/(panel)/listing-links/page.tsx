@@ -39,7 +39,7 @@ export default function ListingLinksPage() {
               </Button>
               {refresh.error ? <Notice tone="danger" title="Rebuild failed">{refresh.error.message}</Notice> : null}
               {result ? (
-                <div className="rounded-lg border border-border bg-surface-2 p-4">
+                <div className="rounded-[var(--radius-panel)] bg-surface-2 p-4">
                   <KeyValue columns={3} items={[["Published templates", result.templates], ["Links", result.links], ["Finished", dateTime(result.at)]]} />
                 </div>
               ) : null}

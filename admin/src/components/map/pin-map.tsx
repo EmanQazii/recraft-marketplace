@@ -20,7 +20,7 @@ export function googleMapsUrl(points: MapPoint[]): string {
 }
 
 const tool =
-  "inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface/95 px-2.5 py-1.5 text-xs font-medium text-text shadow-card backdrop-blur hover:bg-surface";
+  "inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-text shadow-pop hover:bg-surface-2";
 
 /**
  * OpenStreetMap with one or more pins (a profile's workshop, a pickup and drop-off).
@@ -34,7 +34,7 @@ export function PinMap({ points, line, className }: { points: (MapPoint | null |
 
   if (!valid.length) {
     return (
-      <div className={cn("grid h-56 place-items-center overflow-hidden rounded-xl border border-border bg-surface-2 text-sm text-muted", className)}>
+      <div className={cn("grid h-56 place-items-center overflow-hidden rounded-[var(--radius-panel)] bg-surface-2 text-sm text-muted", className)}>
         <span className="inline-flex items-center gap-1.5"><MapPin className="size-4" /> No location pin</span>
       </div>
     );
@@ -43,7 +43,7 @@ export function PinMap({ points, line, className }: { points: (MapPoint | null |
 
   return (
     <>
-      <div className={cn("relative isolate h-56 overflow-hidden rounded-xl border border-border", className)}>
+      <div className={cn("relative isolate h-56 overflow-hidden rounded-[var(--radius-panel)] bg-surface-2", className)}>
         <Inner points={valid} line={line} onTilesFailed={() => setTilesFailed(true)} />
         <div className="absolute top-2 right-2 z-[1000] flex gap-1.5">
           <button type="button" className={tool} onClick={() => setExpanded(true)} aria-label="Expand map">
@@ -54,7 +54,7 @@ export function PinMap({ points, line, className }: { points: (MapPoint | null |
           </a>
         </div>
         {tilesFailed ? (
-          <div className="absolute inset-x-2 bottom-2 z-[1000] flex items-center gap-2 rounded-lg bg-surface/95 px-3 py-2 text-xs text-muted shadow-card">
+          <div className="absolute inset-x-2 bottom-2 z-[1000] flex items-center gap-2 rounded-lg bg-surface px-3 py-2 text-xs text-muted shadow-pop">
             <WifiOff className="size-3.5 shrink-0 text-warning" />
             <span>The map tiles could not load on this network. <a href={google} target="_blank" rel="noopener noreferrer" className="text-primary underline">Open in Google Maps</a></span>
           </div>
@@ -72,7 +72,7 @@ export function PinMap({ points, line, className }: { points: (MapPoint | null |
           </a>
         }
       >
-        <div className="h-[60vh] overflow-hidden rounded-xl border border-border">
+        <div className="h-[60vh] overflow-hidden rounded-[var(--radius-panel)]">
           <Inner points={valid} line={line} interactive onTilesFailed={() => setTilesFailed(true)} />
         </div>
       </Modal>

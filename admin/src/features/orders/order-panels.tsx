@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { Badge, StatusBadge } from "@/components/ui/badge";
-import { Card, CardBody, CardHeader, KeyValue } from "@/components/ui/card";
+import { Card, CardBody, CardHeader, KeyValue, Panel } from "@/components/ui/card";
 import { Timeline } from "@/components/ui/media";
 import type { Order } from "@/lib/api/types";
 import { dateTime, km, label, mm, num, rs } from "@/lib/format";
@@ -17,27 +17,30 @@ export function OrderItemsCard({ order, title = "Items" }: { order: Order; title
         subtitle={`${label(order.order_type)} order #${order.id}`}
         action={<StatusBadge status={order.status} />}
       />
-      <ul className="divide-y divide-border">
+      <ul className="mt-2 divide-y divide-border px-5 sm:px-6">
         {order.items.map((i) => (
-          <li key={i.id} className="flex items-start justify-between gap-3 px-5 py-3 text-sm">
+          <li key={i.id} className="flex items-start justify-between gap-3 py-3 text-sm">
             <div className="min-w-0">
               <p className="text-text">
                 {i.listing_id ? <Link href={`/listings/${i.listing_id}`} className="hover:underline">{i.title}</Link> : i.product_id ? <Link href={`/products/${i.product_id}`} className="hover:underline">{i.title}</Link> : i.title}
               </p>
-              <p className="text-xs text-muted">
+              <p className="mt-0.5 text-[13px] text-muted">
                 {i.quantity} × {rs(i.unit_price)}
                 {i.length_mm ? ` · ${mm(i.length_mm, i.width_mm, i.thickness_mm)}` : ""}
                 {i.grade ? ` · ${label(i.grade)}` : ""}
               </p>
             </div>
-            <span className="shrink-0 font-medium text-text">{rs(i.line_total)}</span>
+            <span className="shrink-0 font-medium text-text tabular-nums">{rs(i.line_total)}</span>
           </li>
         ))}
       </ul>
-      <div className="space-y-1 border-t border-border px-5 py-3 text-sm">
+      <div className="mx-3 mt-1 mb-3 space-y-1.5 rounded-[var(--radius-panel)] bg-surface-2 px-4 py-3 text-sm">
         <Row k="Items" v={rs(order.items_total)} />
         <Row k={`Delivery (${label(order.delivery_method)})`} v={rs(order.delivery_fee)} />
-        <Row k={<strong className="text-text">Total</strong>} v={<strong className="text-text">{rs(order.total)}</strong>} />
+        <div className="flex justify-between gap-3 border-t border-border pt-2 font-display text-base text-text">
+          <span>Total</span>
+          <span className="tabular-nums">{rs(order.total)}</span>
+        </div>
       </div>
     </Card>
   );
@@ -47,7 +50,7 @@ function Row({ k, v }: { k: React.ReactNode; v: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-3 text-muted">
       <span>{k}</span>
-      <span>{v}</span>
+      <span className="tabular-nums">{v}</span>
     </div>
   );
 }
@@ -56,26 +59,45 @@ function Row({ k, v }: { k: React.ReactNode; v: React.ReactNode }) {
 export function OrderFactsCard({ order, buyerName }: { order: Order; buyerName?: string }) {
   return (
     <Card>
-      <CardHeader title="Order" />
+      <CardHeader title="Order details" />
       <CardBody>
-        <KeyValue
-          items={[
-            ["Provider", <span key="p">{order.provider.name} <Badge tone="muted">{order.provider.kind}</Badge></span>],
-            ["Provider phone", order.contact?.phone ?? "—"],
-            ["Buyer", <Link key="b" href={`/users/${order.buyer_id}`} className="text-primary hover:underline">{buyerName ?? `User #${order.buyer_id}`}</Link>],
-            ["Delivery", label(order.delivery_method)],
-            ["Distance", km(order.distance_km)],
-            ["Weight", order.weight_kg != null ? `${num(order.weight_kg, 1)} kg` : "—"],
-            ["Vehicle", order.transport_class ? label(order.transport_class) : "—"],
-            ["Ship to", order.ship_to_address ?? "—"],
-            ["Linked job", order.job_id ? <Link key="j" href={`/jobs/${order.job_id}`} className="text-primary hover:underline">Job #{order.job_id}</Link> : "—"],
-            ["Placed", dateTime(order.created_at)],
-            ["Confirmed", dateTime(order.confirmed_at)],
-            ["Completed", dateTime(order.completed_at)],
-            ["Expires", dateTime(order.expires_at)],
-          ]}
-        />
-        {order.buyer_note ? <p className="mt-4 rounded-lg bg-surface-2 p-3 text-sm text-text">Buyer note: “{order.buyer_note}”</p> : null}
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <Panel title="People">
+            <KeyValue
+              columns={1}
+              items={[
+                ["Provider", <span key="p">{order.provider.name} <Badge tone="muted">{order.provider.kind}</Badge></span>],
+                ["Provider phone", order.contact?.phone ?? "—"],
+                ["Buyer", <Link key="b" href={`/users/${order.buyer_id}`} className="text-primary hover:underline">{buyerName ?? `User #${order.buyer_id}`}</Link>],
+                ["Linked job", order.job_id ? <Link key="j" href={`/jobs/${order.job_id}`} className="text-primary hover:underline">Job #{order.job_id}</Link> : "—"],
+              ]}
+            />
+          </Panel>
+          <Panel title="Delivery">
+            <KeyValue
+              columns={1}
+              items={[
+                ["Method", label(order.delivery_method)],
+                ["Ship to", order.ship_to_address ?? "—"],
+                ["Distance", order.distance_km != null ? km(order.distance_km) : "—"],
+                ["Weight", order.weight_kg != null ? `${num(order.weight_kg, 1)} kg` : "—"],
+                ["Vehicle", order.transport_class ? label(order.transport_class) : "—"],
+              ]}
+            />
+          </Panel>
+          <Panel title="Dates">
+            <KeyValue
+              columns={1}
+              items={[
+                ["Placed", dateTime(order.created_at)],
+                ["Confirmed", dateTime(order.confirmed_at)],
+                ["Completed", dateTime(order.completed_at)],
+                ["Expires", order.completed_at ? "—" : dateTime(order.expires_at)],
+              ]}
+            />
+          </Panel>
+        </div>
+        {order.buyer_note ? <p className="mt-3 rounded-[var(--radius-panel)] border-l-4 border-info-fill bg-surface-2 px-4 py-3 text-sm text-text"><span className="text-muted">Buyer note: </span>“{order.buyer_note}”</p> : null}
         {order.cancel_reason ? <p className="mt-3 text-sm text-danger">Cancelled: {order.cancel_reason}</p> : null}
       </CardBody>
     </Card>
@@ -95,7 +117,7 @@ export function StatusHistoryCard({ history, title = "Status history" }: { histo
               <>
                 {h.from_status ? `${label(h.from_status)} → ` : ""}
                 <strong className="font-medium">{label(h.to_status)}</strong>
-                <span className="text-muted"> · by {h.actor_type}</span>
+                <span className="font-normal text-muted"> by {h.actor_type}</span>
               </>
             ),
             body: h.note ? `“${h.note}”` : undefined,

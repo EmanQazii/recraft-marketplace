@@ -45,7 +45,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
             <Card>
               <CardHeader title="Material orders to the workshop" subtitle="Leg 1: bought on ReCraft and delivered to the craftsman" />
               {j.orders.length ? (
-                <ul className="divide-y divide-border">
+                <ul className="mt-1 divide-y divide-border pb-2">
                   {j.orders.map((o) => (
                     <li key={o.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                       <Link href={`/orders/${o.id}`} className="min-w-0 truncate text-text hover:underline">

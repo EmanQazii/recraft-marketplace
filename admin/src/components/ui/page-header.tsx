@@ -15,16 +15,16 @@ export function PageHeader({
   meta?: React.ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
+    <div className="mb-6 flex flex-col gap-4 sm:mb-8 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
         {back ? (
-          <Link href={back.href} className="mb-2 inline-flex items-center gap-1 text-sm text-muted hover:text-primary">
+          <Link href={back.href} className="-ml-1 mb-3 inline-flex items-center gap-1 rounded-full py-1 pr-3 pl-1 text-sm text-ink-muted transition-colors hover:bg-ink-line hover:text-ink">
             <ChevronLeft className="size-4" /> {back.label}
           </Link>
         ) : null}
-        <h1 className="font-display text-2xl leading-tight text-text sm:text-3xl">{title}</h1>
-        {description ? <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p> : null}
-        {meta ? <div className="mt-2 flex flex-wrap items-center gap-2">{meta}</div> : null}
+        <h1 className="font-display text-[26px] leading-tight text-ink sm:text-[34px]">{title}</h1>
+        {description ? <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-muted">{description}</p> : null}
+        {meta ? <div className="mt-3 flex flex-wrap items-center gap-2 text-ink-muted">{meta}</div> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>

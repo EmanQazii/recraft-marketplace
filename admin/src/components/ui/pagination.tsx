@@ -16,13 +16,13 @@ export function Pagination({
   onChange: (offset: number) => void;
 }) {
   if (total <= limit && offset === 0) {
-    return <p className="px-4 py-3 text-xs text-muted">{total === 1 ? "1 result" : `${total} results`}</p>;
+    return <p className="px-5 py-3.5 text-[13px] text-subtle sm:px-6">{total === 1 ? "1 result" : `${total} results`}</p>;
   }
   const from = total === 0 ? 0 : offset + 1;
   const to = Math.min(offset + limit, total);
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3">
-      <p className="text-xs text-muted">
+    <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-3 sm:px-6">
+      <p className="text-[13px] text-subtle tabular-nums">
         {from}–{to} of {total}
       </p>
       <div className="flex gap-2">

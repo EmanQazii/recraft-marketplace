@@ -39,7 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <div className="absolute inset-0 bg-overlay" onClick={() => setDrawer(false)} />
           <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] shadow-pop">
-            <button onClick={() => setDrawer(false)} className="absolute top-4 right-3 z-10 rounded-md p-1 text-sidebar-text hover:bg-white/10" aria-label="Close navigation">
+            <button onClick={() => setDrawer(false)} className="absolute top-4 right-3 z-10 rounded-lg p-1.5 text-sidebar-text hover:bg-sidebar-active" aria-label="Close navigation">
               <X className="size-5" />
             </button>
             <Sidebar overview={overview.data} onNavigate={() => setDrawer(false)} />
@@ -47,16 +47,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       ) : null}
 
-      <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-bg/90 px-4 backdrop-blur sm:px-6">
-        <button onClick={() => setDrawer(true)} className="-ml-1 rounded-md p-1.5 text-text hover:bg-surface-2 md:hidden" aria-label="Open navigation">
+      <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-ink-line bg-bg/85 px-4 backdrop-blur-md sm:px-6">
+        <button onClick={() => setDrawer(true)} className="-ml-1 rounded-lg p-1.5 text-ink hover:bg-ink-line md:hidden" aria-label="Open navigation">
           <Menu className="size-5" />
         </button>
-        <p className="min-w-0 flex-1 truncate text-sm font-medium text-muted">{titleFor(pathname)}</p>
+        <p className="min-w-0 flex-1 truncate text-sm font-medium text-ink-muted">{titleFor(pathname)}</p>
         <ThemeToggle />
         <AdminMenu user={me.data} />
       </header>
 
-      <main className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 sm:py-7">{children}</main>
+      <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-8 sm:py-9">{children}</main>
     </div>
   );
 }
@@ -85,17 +85,17 @@ function AdminMenu({ user }: { user?: User }) {
   const initials = (user?.full_name ?? "A").split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 rounded-full p-0.5 pr-2 hover:bg-surface-2" aria-haspopup="menu" aria-expanded={open}>
-        <span className="grid size-8 place-items-center rounded-full bg-primary text-xs font-semibold text-on-primary">{initials}</span>
-        <span className="hidden max-w-40 truncate text-sm text-text lg:inline">{user?.full_name ?? "Admin"}</span>
+      <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 rounded-full p-0.5 pr-2 hover:bg-ink-line" aria-haspopup="menu" aria-expanded={open}>
+        <span className="grid size-8 place-items-center rounded-full bg-surface text-xs font-semibold text-primary">{initials}</span>
+        <span className="hidden max-w-40 truncate text-sm text-ink lg:inline">{user?.full_name ?? "Admin"}</span>
       </button>
       {open ? (
-        <div role="menu" className="absolute right-0 mt-2 w-64 rounded-xl border border-border bg-surface p-1 shadow-pop">
-          <div className="border-b border-border px-3 py-2.5">
+        <div role="menu" className="absolute right-0 mt-2 w-64 rounded-[var(--radius-panel)] bg-surface p-1.5 text-text shadow-pop">
+          <div className="px-3 pt-2 pb-3">
             <p className="truncate text-sm font-medium text-text">{user?.full_name}</p>
             <p className="truncate text-xs text-muted">{user?.email}</p>
           </div>
-          <button role="menuitem" onClick={logout} disabled={busy} className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-danger hover:bg-danger-soft">
+          <button role="menuitem" onClick={logout} disabled={busy} className="flex w-full items-center gap-2 rounded-lg bg-surface-2 px-3 py-2.5 text-sm text-danger hover:bg-surface-3">
             <LogOut className="size-4" /> {busy ? "Signing out…" : "Sign out"}
           </button>
         </div>

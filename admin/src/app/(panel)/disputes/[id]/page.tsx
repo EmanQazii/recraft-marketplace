@@ -8,7 +8,7 @@ import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, KeyValue } from "@/components/ui/card";
 import { DetailGrid, DetailLoading, Notice } from "@/components/ui/detail";
-import { Checkbox, Field, Textarea } from "@/components/ui/field";
+import { Checkbox, Field, OptionCard, Textarea } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { JobRecordsCard, JobSummaryCard } from "@/features/jobs/job-panels";
 import { OrderFactsCard, OrderItemsCard, StatusHistoryCard } from "@/features/orders/order-panels";
@@ -50,7 +50,7 @@ export default function DisputeDetailPage({ params }: { params: Promise<{ id: st
             <Card>
               <CardHeader title="The complaint" />
               <CardBody>
-                <blockquote className="border-l-4 border-warning pl-4 text-sm whitespace-pre-line text-text">{d.reason}</blockquote>
+                <blockquote className="rounded-[var(--radius-panel)] border-l-4 border-warning-fill bg-surface-2 px-4 py-3.5 text-[15px] leading-relaxed whitespace-pre-line text-text">{d.reason}</blockquote>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <Party title="Raised by" p={d.raised_by} />
                   <Party title="Other party" p={d.other_party} />
@@ -81,7 +81,7 @@ export default function DisputeDetailPage({ params }: { params: Promise<{ id: st
 
 function Party({ title, p }: { title: string; p: DisputeDetail["raised_by"] }) {
   return (
-    <div className="rounded-lg border border-border p-3 text-sm">
+    <div className="rounded-[var(--radius-panel)] bg-surface-2 p-3.5 text-sm">
       <p className="text-xs text-subtle">{title}</p>
       <p className="mt-0.5 font-medium text-text">
         <Link href={`/users/${p.user_id}`} className="hover:underline">{p.name}</Link> <Badge tone="muted">{p.role}</Badge>
@@ -104,7 +104,7 @@ function Decision({ d }: { d: DisputeDetail }) {
             ["Decided", dateTime(d.resolved_at)],
           ]}
         />
-        {d.resolution_note ? <p className="mt-4 rounded-lg bg-surface-2 p-3 text-sm text-text">“{d.resolution_note}”</p> : null}
+        {d.resolution_note ? <p className="mt-4 rounded-[var(--radius-panel)] bg-surface-2 p-3.5 text-sm text-text">“{d.resolution_note}”</p> : null}
       </CardBody>
     </Card>
   );
@@ -135,28 +135,37 @@ function ResolveForm({ id, isOrder }: { id: number; isOrder: boolean }) {
   }
 
   return (
-    <Card className="lg:sticky lg:top-20">
+    <Card>
       <CardHeader title="Resolve" subtitle="No money moves through ReCraft; your decision sets the record and the status." />
       <CardBody className="space-y-4">
         <fieldset className="space-y-2">
-          <legend className="mb-1 text-sm font-medium text-text">Outcome</legend>
+          <legend className="mb-2 text-sm font-medium text-text">Outcome</legend>
           {OUTCOMES.map((o) => (
-            <label key={o.value} className={`flex cursor-pointer gap-3 rounded-lg border p-3 text-sm transition-colors ${outcome === o.value ? "border-primary bg-primary-soft" : "border-border hover:bg-surface-2"}`}>
-              <input type="radio" name="outcome" value={o.value} checked={outcome === o.value} onChange={() => { setOutcome(o.value); setConfirming(false); }} className="mt-0.5 accent-[var(--c-primary)]" />
-              <span>
-                <span className="block font-medium text-text">{o.title}</span>
-                <span className="text-muted">{o.body(isOrder)}</span>
-              </span>
-            </label>
+            <OptionCard
+              key={o.value}
+              name="outcome"
+              value={o.value}
+              checked={outcome === o.value}
+              onChange={() => {
+                setOutcome(o.value);
+                setConfirming(false);
+              }}
+              title={o.title}
+              description={o.body(isOrder)}
+            />
           ))}
         </fieldset>
-        {isOrder && outcome === "cancelled" ? <Checkbox label="Put the items back on sale" checked={restore} onChange={(e) => setRestore(e.target.checked)} /> : null}
-        <Field label="Note to both parties" htmlFor="dn" hint={`${trimmed.length}/1000 · at least 3 characters. Logged and shown to both sides.`}>
+        {isOrder && outcome === "cancelled" ? (
+          <div className="rounded-[var(--radius-panel)] bg-surface-2 px-4 py-3">
+            <Checkbox label="Put the items back on sale" hint="The listings become active again with their stock." checked={restore} onChange={(e) => setRestore(e.target.checked)} />
+          </div>
+        ) : null}
+        <Field label="Note to both parties" htmlFor="dn" hint={`Shown to both sides and kept in the log. At least 3 characters (${trimmed.length}/1000).`}>
           <Textarea id="dn" value={note} onChange={(e) => setNote(e.target.value)} rows={5} maxLength={1000} />
         </Field>
         {error ? <Notice tone="danger">{error}</Notice> : null}
         {confirming ? (
-          <div className="space-y-2 rounded-lg border border-warning bg-surface-2 p-3 text-sm">
+          <div className="space-y-2 rounded-[var(--radius-panel)] bg-warning-deep p-3.5 text-sm">
             <p className="text-text">Resolve as <strong>{label(outcome)}</strong>? This cannot be undone.</p>
             <div className="flex gap-2">
               <Button variant="primary" size="sm" loading={resolve.isPending} onClick={submit}>Yes, resolve</Button>

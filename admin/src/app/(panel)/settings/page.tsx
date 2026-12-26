@@ -1,11 +1,12 @@
 "use client";
 
-import { Save, Undo2 } from "lucide-react";
+import { ChevronDown, Save, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Checkbox, Input, Textarea } from "@/components/ui/field";
+import { cn } from "@/lib/cn";
+import { Input, Switch, Textarea } from "@/components/ui/field";
 import { SearchBox } from "@/components/ui/filters";
 import { PageHeader } from "@/components/ui/page-header";
 import { ErrorState, Skeleton } from "@/components/ui/states";
@@ -46,26 +47,42 @@ export default function SettingsPage() {
     <>
       <PageHeader title="Platform settings" description="Limits and timings the platform uses. Changes apply at once and are written to the activity log." actions={<SearchBox value={filter} onChange={setFilter} placeholder="Find a setting" />} />
       {q.error ? (
-        <ErrorState error={q.error} onRetry={() => q.refetch()} />
+        <Card>
+          <ErrorState error={q.error} onRetry={() => q.refetch()} />
+        </Card>
       ) : !q.data ? (
-        <Skeleton className="h-96" />
+        <Skeleton className="h-96 bg-surface" />
       ) : (
-        <div className="space-y-5">
-          {groups.map(([group, settings]) => (
-            <Card key={group}>
-              <h2 className="border-b border-border px-5 py-3 text-sm font-semibold text-text">{group}</h2>
-              <ul className="divide-y divide-border">
-                {settings.map((s) => (
-                  <SettingRow key={s.key} setting={s} />
-                ))}
-              </ul>
+        <div className="space-y-3">
+          {groups.map(([group, settings], i) => (
+            <Card key={group} className="overflow-hidden">
+              <details open={filter ? true : i === 0} className="group/g">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 hover:bg-surface-2/60 sm:px-6 [&::-webkit-details-marker]:hidden">
+                  <h2 className="font-display text-base text-text">{group}</h2>
+                  <span className="flex items-center gap-3 text-[13px] text-subtle">
+                    {settings.length} setting{settings.length === 1 ? "" : "s"}
+                    <ChevronDown className="size-4 transition-transform group-open/g:rotate-180" aria-hidden />
+                  </span>
+                </summary>
+                <ul className="divide-y divide-border border-t border-border">
+                  {settings.map((s) => (
+                    <SettingRow key={s.key} setting={s} />
+                  ))}
+                </ul>
+              </details>
             </Card>
           ))}
-          {!groups.length ? <p className="text-sm text-muted">No settings match.</p> : null}
+          {!groups.length ? <p className="text-sm text-ink-muted">No settings match “{filter}”.</p> : null}
         </div>
       )}
     </>
   );
+}
+
+/** "order_expiry_hours" -> "Order expiry hours". */
+function sentence(key: string) {
+  const s = key.replace(/_/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 function SettingRow({ setting }: { setting: Setting }) {
@@ -106,21 +123,27 @@ function SettingRow({ setting }: { setting: Setting }) {
   }
 
   return (
-    <li className="grid gap-3 px-5 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:gap-6">
+    <li className={cn("grid gap-3 px-5 py-4 transition-colors sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)] lg:gap-8", dirty && "bg-primary-soft")}>
       <div className="min-w-0">
-        <p className="font-mono text-sm font-medium break-all text-text">{setting.key}</p>
-        {setting.description ? <p className="mt-0.5 text-sm text-muted">{setting.description}</p> : null}
-        <p className="mt-1 text-xs text-subtle" title={dateTime(setting.updated_at)}>Changed {ago(setting.updated_at)}</p>
+        <p className="flex items-center gap-2 text-sm font-medium text-text">
+          {dirty ? <span className="size-2 shrink-0 rounded-full bg-primary" aria-label="Not saved" /> : null}
+          {sentence(setting.key)}
+        </p>
+        {setting.description ? <p className="mt-1 max-w-prose text-sm text-muted">{setting.description}</p> : null}
+        <p className="mt-1.5 text-xs text-subtle">
+          <code className="break-all">{setting.key}</code>
+          <span title={dateTime(setting.updated_at)}>, changed {ago(setting.updated_at)}</span>
+        </p>
       </div>
       <div className="space-y-2">
         {kind === "bool" ? (
-          <Checkbox label={draft === "true" ? "On" : "Off"} checked={draft === "true"} onChange={(e) => setDraft(String(e.target.checked))} />
+          <Switch label={draft === "true" ? "On" : "Off"} checked={draft === "true"} onChange={(v) => setDraft(String(v))} />
         ) : kind === "json" ? (
           <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} className="min-h-32 font-mono text-xs" spellCheck={false} invalid={!!error} />
         ) : (
           <Input value={draft} inputMode={kind === "number" ? "decimal" : undefined} onChange={(e) => setDraft(e.target.value)} invalid={!!error} />
         )}
-        {error ? <p className="text-xs text-danger">{error}</p> : null}
+        {error ? <p className="text-[13px] text-danger" role="alert">{error}</p> : null}
         {dirty ? (
           <div className="flex gap-2">
             <Button size="sm" variant="primary" icon={<Save className="size-4" />} loading={save.isPending} onClick={submit}>

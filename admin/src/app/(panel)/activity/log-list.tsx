@@ -15,7 +15,7 @@ export function LogList({ logs, loading }: { logs?: AdminLog[]; loading?: boolea
   if (loading && !logs) return <div className="space-y-2 p-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div>;
   if (!logs?.length) return <p className="px-5 py-6 text-sm text-muted">No admin actions recorded.</p>;
   return (
-    <ul className="divide-y divide-border">
+    <ul className="mt-1 divide-y divide-border pb-2">
       {logs.map((l) => {
         const href = entityHref(l.entity_type, l.entity_id);
         const target = `${label(l.entity_type)}${l.entity_id ? ` #${l.entity_id}` : ""}`;
