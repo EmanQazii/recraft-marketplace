@@ -12569,6 +12569,241 @@
           }
         }
       }
+    },
+    "/api/v1/admin/analytics": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Reports",
+        "operationId": "list_reports_api_v1_admin_analytics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AnalyticsReportInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Reports Api V1 Admin Analytics Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/analytics/{key}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get Report",
+        "description": "Measures against the previous period of the same length, charts by day (up to 62 days)\nor month, and breakdown tables. 422 PERIOD_INVALID for an end before the start or more than\nthree years.",
+        "operationId": "get_report_api_v1_admin_analytics__key__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "overview",
+                "income",
+                "orders",
+                "jobs",
+                "transport",
+                "disputes",
+                "users",
+                "trust",
+                "marketplace"
+              ],
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end",
+              "title": "Start"
+            },
+            "description": "First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, inclusive. Default: today",
+              "title": "End"
+            },
+            "description": "Last day, inclusive. Default: today"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/analytics/{key}/export": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Export Report",
+        "description": "The same report as a download: CSV with raw numbers for spreadsheets, or an A4 PDF.",
+        "operationId": "export_report_api_v1_admin_analytics__key__export_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "overview",
+                "income",
+                "orders",
+                "jobs",
+                "transport",
+                "disputes",
+                "users",
+                "trust",
+                "marketplace"
+              ],
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "csv",
+                "pdf"
+              ],
+              "type": "string",
+              "default": "csv",
+              "title": "Format"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end",
+              "title": "Start"
+            },
+            "description": "First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, inclusive. Default: today",
+              "title": "End"
+            },
+            "description": "Last day, inclusive. Default: today"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {},
+              "application/pdf": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -13975,6 +14210,403 @@
           "craftsman_status"
         ],
         "title": "AdminUserOut"
+      },
+      "AnalyticsColumn": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "text",
+              "count",
+              "rs",
+              "percent",
+              "hours",
+              "rating",
+              "kg",
+              "date"
+            ],
+            "title": "Unit",
+            "default": "text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "AnalyticsColumn"
+      },
+      "AnalyticsLine": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "AnalyticsLine"
+      },
+      "AnalyticsMetric": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous",
+            "description": "Same measure for the previous period; null when it has no data or the measure is right now"
+          },
+          "compared": {
+            "type": "boolean",
+            "title": "Compared",
+            "description": "False for a right-now count with no previous period",
+            "default": true
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "count",
+              "rs",
+              "percent",
+              "hours",
+              "rating",
+              "kg"
+            ],
+            "title": "Unit"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "value",
+          "unit"
+        ],
+        "title": "AnalyticsMetric"
+      },
+      "AnalyticsPeriod": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start",
+            "description": "First day, Pakistan time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End",
+            "description": "Last day, inclusive"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "previous_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Previous Start"
+          },
+          "previous_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Previous End"
+          },
+          "interval": {
+            "type": "string",
+            "enum": [
+              "day",
+              "month"
+            ],
+            "title": "Interval",
+            "description": "Chart bucket: days up to 62 days, months after"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "days",
+          "previous_start",
+          "previous_end",
+          "interval"
+        ],
+        "title": "AnalyticsPeriod"
+      },
+      "AnalyticsPoint": {
+        "properties": {
+          "bucket": {
+            "type": "string",
+            "format": "date",
+            "title": "Bucket"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Values"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bucket",
+          "values"
+        ],
+        "title": "AnalyticsPoint"
+      },
+      "AnalyticsReportInfo": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "overview",
+              "income",
+              "orders",
+              "jobs",
+              "transport",
+              "disputes",
+              "users",
+              "trust",
+              "marketplace"
+            ],
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "description"
+        ],
+        "title": "AnalyticsReportInfo"
+      },
+      "AnalyticsReportOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "overview",
+              "income",
+              "orders",
+              "jobs",
+              "transport",
+              "disputes",
+              "users",
+              "trust",
+              "marketplace"
+            ],
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "period": {
+            "$ref": "#/components/schemas/AnalyticsPeriod"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsMetric"
+            },
+            "type": "array",
+            "title": "Metrics"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsSeries"
+            },
+            "type": "array",
+            "title": "Series"
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsTable"
+            },
+            "type": "array",
+            "title": "Tables"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes",
+            "description": "How the numbers are counted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "description",
+          "period",
+          "generated_at",
+          "metrics",
+          "series",
+          "tables"
+        ],
+        "title": "AnalyticsReportOut"
+      },
+      "AnalyticsSeries": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "count",
+              "rs",
+              "percent",
+              "hours",
+              "rating",
+              "kg"
+            ],
+            "title": "Unit"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsLine"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "unit",
+          "lines",
+          "points"
+        ],
+        "title": "AnalyticsSeries"
+      },
+      "AnalyticsTable": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsColumn"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "columns",
+          "rows"
+        ],
+        "title": "AnalyticsTable"
       },
       "ApprovalItemOut": {
         "properties": {

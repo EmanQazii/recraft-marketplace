@@ -58,9 +58,13 @@ async function forward(req: NextRequest, path: string[]): Promise<NextResponse> 
     return NextResponse.json(errorBody("BACKEND_UNREACHABLE", "The ReCraft server is not answering."), { status: 502 });
   }
 
+  const disposition = upstream.headers.get("content-disposition"); // downloads keep their file name
   const res = new NextResponse(upstream.status === 204 ? null : upstream.body, {
     status: upstream.status,
-    headers: { "content-type": upstream.headers.get("content-type") ?? "application/json" },
+    headers: {
+      "content-type": upstream.headers.get("content-type") ?? "application/json",
+      ...(disposition ? { "content-disposition": disposition } : {}),
+    },
   });
   if (rotated) setSession(res, rotated);
   return res;

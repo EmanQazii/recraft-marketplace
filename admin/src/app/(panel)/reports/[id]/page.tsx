@@ -34,7 +34,7 @@ export default function ReportDetailPage({ params }: { params: Promise<{ id: str
   return (
     <>
       <PageHeader
-        back={{ href: "/reports", label: "Reports" }}
+        back={{ href: "/reports", label: "User reports" }}
         title={`Report on ${label(r.target_type).toLowerCase()} #${r.target_id}`}
         meta={<><StatusBadge status={r.status} /><Badge tone="waiting">{label(r.reason)}</Badge></>}
         actions={

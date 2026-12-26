@@ -52,6 +52,9 @@ class Order(TimestampMixin, Base):
         ),
         Index("ix_orders_status_expires", "status", "expires_at", postgresql_where=text("expires_at IS NOT NULL")),
         Index("ix_orders_buyer_status", "buyer_id", "status"),
+        CheckConstraint("commission_percent >= 0 AND commission_percent <= 100", name="commission_percent_range"),
+        Index("ix_orders_created_at", "created_at"),
+        Index("ix_orders_completed_at", "completed_at"),
     )
 
     id: Mapped[int] = pk()
@@ -82,6 +85,8 @@ class Order(TimestampMixin, Base):
     # Money (integer rupees)
     items_total: Mapped[int] = mapped_column(Integer, nullable=False)
     total: Mapped[int] = mapped_column(Integer, nullable=False)
+    # ReCraft's commission on items_total, at the rate in force when the order was placed (reports).
+    commission_percent: Mapped[float] = mapped_column(Numeric(5, 2), server_default="0", nullable=False)
     # Timeline
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # next automatic expiry
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

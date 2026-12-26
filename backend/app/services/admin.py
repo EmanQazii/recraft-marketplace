@@ -212,7 +212,12 @@ def _check_value(current: Any, new: Any) -> None:
 
 
 # Settings with structure beyond their JSON type get a deeper check.
-SETTING_VALIDATORS = {"transport_classes": delivery.validate_transport_classes}
+def _percent(value: Any) -> None:
+    if value > 100:
+        raise AppError("SETTING_VALUE_INVALID", details={"expected": "a percent from 0 to 100", "got": value})
+
+
+SETTING_VALIDATORS = {"transport_classes": delivery.validate_transport_classes, "commission_percent": _percent}
 
 
 def get_setting_row(db: Session, key: str) -> SystemSetting:

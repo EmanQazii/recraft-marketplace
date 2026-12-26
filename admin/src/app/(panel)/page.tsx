@@ -19,7 +19,7 @@ const QUEUES: { key: keyof Overview["queues"]; label: string; href: string; hint
   { key: "products", label: "Products", href: "/products", hint: "Submitted for review" },
   { key: "portfolio_items", label: "Portfolio items", href: "/portfolio", hint: "Photos of past work" },
   { key: "disputes", label: "Open disputes", href: "/disputes", hint: "Orders and jobs" },
-  { key: "reports", label: "Open reports", href: "/reports", hint: "Flagged by users" },
+  { key: "reports", label: "User reports", href: "/reports", hint: "Flagged by users" },
   { key: "transport", label: "Transport to arrange", href: "/transport", hint: "Platform-arranged deliveries" },
 ];
 

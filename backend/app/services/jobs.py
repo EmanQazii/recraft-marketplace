@@ -77,6 +77,7 @@ from app.services import plans as plans_svc
 from app.services import requests as requests_svc
 from app.services.capabilities import load_profile
 from app.services.planner import compute_plan, savings_visible
+from app.services.settings import get_setting
 
 LIVE = requests_svc.LIVE
 
@@ -173,7 +174,8 @@ def accept(db: Session, user: User, quote_id: int, body: AcceptIn) -> AcceptOut:
         new_run = plans_svc.store_run(db, req.customer_id, template, outcome, dest, run.budget) if outcome else None
         job = Job(request_id=req.id, quote_id=quote.id, customer_id=req.customer_id, craftsman_id=craftsman.id,
                   plan_run_id=new_run.id if new_run else None, status="accepted", agreed_total=quote.total,
-                  leg2_method=quote.leg2_method, offcut_relist_consent=quote.offcut_relist_consent)
+                  leg2_method=quote.leg2_method, offcut_relist_consent=quote.offcut_relist_consent,
+                  commission_percent=get_setting(db, "commission_percent"))
         db.add(job)
         db.flush()
         db.add(JobStatusHistory(job_id=job.id, from_status=None, to_status="accepted", actor_type="customer",

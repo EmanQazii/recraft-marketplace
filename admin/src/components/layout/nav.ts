@@ -1,6 +1,7 @@
 import {
   Activity,
   BadgeCheck,
+  BarChart3,
   Boxes,
   Briefcase,
   ClipboardList,
@@ -33,7 +34,13 @@ export type NavItem = {
 export type NavGroup = { label: string; items: NavItem[] };
 
 export const NAV: NavGroup[] = [
-  { label: "Overview", items: [{ href: "/", label: "Dashboard", icon: LayoutDashboard }] },
+  {
+    label: "Overview",
+    items: [
+      { href: "/", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/analytics", label: "Analytics", icon: BarChart3 },
+    ],
+  },
   {
     label: "Approvals",
     items: [
@@ -66,7 +73,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: "/users", label: "Users", icon: Users },
       { href: "/reviews", label: "Reviews", icon: Star },
-      { href: "/reports", label: "Reports", icon: Flag, count: (o) => o.queues.reports },
+      { href: "/reports", label: "User reports", icon: Flag, count: (o) => o.queues.reports },
       { href: "/conversations", label: "Conversations", icon: MessagesSquare },
     ],
   },

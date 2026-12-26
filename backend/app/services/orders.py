@@ -184,7 +184,8 @@ def new_order(db: Session, buyer_id: int, group: OrderGroup, *, order_type: str,
         status="placed", delivery_method=method, ship_to_location=to_point(ship_to),
         ship_to_address=ship_to_address, weight_kg=round(weight, 2) if weight is not None else None,
         items_total=items_total, total=items_total + delivery["delivery_fee"],
-        expires_at=_now() + timedelta(hours=hours), buyer_note=buyer_note, **delivery,
+        expires_at=_now() + timedelta(hours=hours), buyer_note=buyer_note,
+        commission_percent=get_setting(db, "commission_percent"), **delivery,
     )
     db.add(order)
     db.flush()

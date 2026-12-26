@@ -17,6 +17,7 @@ import { ALWAYS, api, useAction, useApi } from "@/lib/hooks/use-api";
 
 /** Settings grouped by key prefix, so related limits sit together. */
 const GROUPS: [string, RegExp][] = [
+  ["ReCraft income", /^commission_/],
   ["Orders", /^(order_|max_open_orders|fee_revision|noshow)/],
   ["Requests, quotes and public jobs", /^(request_|quote_|max_open_requests|open_job)/],
   ["Jobs", /^job_/],

@@ -36,7 +36,7 @@ export default function ReportsPage() {
   const list = usePage<AdminReport>("/admin/reports", { status: values.status, target_type: values.target_type || null, target_id: values.target_id || null }, offset);
   return (
     <>
-      <PageHeader title="Reports" description="Things users flagged. Look at the item, act on it from its own page if needed, then mark the report actioned or dismissed." />
+      <PageHeader title="User reports" description="Things users flagged. Look at the item, act on it from its own page if needed, then mark the report actioned or dismissed." />
       <ListCard
         filters={
           <FilterBar>

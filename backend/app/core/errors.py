@@ -131,6 +131,8 @@ _CODES = [
     # System settings
     ErrorCode("SETTING_NOT_FOUND", 404, "No system setting with this key exists."),
     ErrorCode("SETTING_VALUE_INVALID", 422, "The new value must keep the current type and cannot be negative."),
+    # Admin analytics
+    ErrorCode("PERIOD_INVALID", 422, "Choose a period whose end is on or after its start, at most three years long."),
 ]
 
 ERROR_CODES: dict[str, ErrorCode] = {c.code: c for c in _CODES}

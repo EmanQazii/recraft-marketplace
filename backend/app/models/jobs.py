@@ -183,6 +183,8 @@ class Job(TimestampMixin, Base):
             "agreed_total >= 0 AND advance_amount >= 0 AND advance_amount <= agreed_total", name="amounts"
         ),
         Index("ix_jobs_status", "status"),
+        CheckConstraint("commission_percent >= 0 AND commission_percent <= 100", name="commission_percent_range"),
+        Index("ix_jobs_completed_at", "completed_at"),
     )
 
     id: Mapped[int] = pk()
@@ -197,6 +199,8 @@ class Job(TimestampMixin, Base):
     plan_run_id: Mapped[int | None] = mapped_column(ForeignKey("plan_runs.id", ondelete="SET NULL"))  # recomputed
     status: Mapped[str] = mapped_column(String(20), server_default="accepted", nullable=False)
     agreed_total: Mapped[int] = mapped_column(Integer, nullable=False)
+    # ReCraft's commission on the quote's labour fee, at the rate in force when it was accepted (reports).
+    commission_percent: Mapped[float] = mapped_column(Numeric(5, 2), server_default="0", nullable=False)
     advance_amount: Mapped[int] = mapped_column(Integer, server_default="0", nullable=False)
     advance_received: Mapped[bool] = mapped_column(Boolean, server_default="false", nullable=False)
     final_received: Mapped[bool] = mapped_column(Boolean, server_default="false", nullable=False)
