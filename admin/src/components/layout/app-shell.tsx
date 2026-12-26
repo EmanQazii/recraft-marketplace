@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { setUnauthenticatedHandler } from "@/lib/api/client";
 import type { Overview, User } from "@/lib/api/types";
 import { useApi } from "@/lib/hooks/use-api";
+import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { titleFor } from "./nav";
 import { Sidebar } from "./sidebar";
 import { ThemeToggle } from "./theme-toggle";
@@ -17,6 +18,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const client = useQueryClient();
   const [drawer, setDrawer] = useState(false);
+  const hydrated = useHydrated();
   const me = useApi<User>("/me");
   const overview = useApi<Overview>("/admin/overview", undefined, { refetchInterval: 60_000 });
 
@@ -56,7 +58,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <AdminMenu user={me.data} />
       </header>
 
-      <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-8 sm:py-9">{children}</main>
+      <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-8 sm:py-9">
+        {/* Pages render after hydration; see useHydrated. The server sends this placeholder. */}
+        {hydrated ? children : <div className="h-9 w-64 animate-pulse rounded-[var(--radius-panel)] bg-ink-line" aria-hidden />}
+      </main>
     </div>
   );
 }
