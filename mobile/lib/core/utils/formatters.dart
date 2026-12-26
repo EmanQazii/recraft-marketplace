@@ -112,10 +112,15 @@ abstract final class Formats {
     };
   }
 
-  /// Whole calendar days between [when] and [now], in local time.
+  /// Whole calendar days between [when] and [now], in local time. The local dates are
+  /// compared as UTC midnights, so a 23- or 25-hour day (a clock change) still counts as one.
   static int daysAgo(DateTime when, {DateTime? now}) {
     final a = when.toLocal();
     final b = (now ?? DateTime.now()).toLocal();
-    return DateTime(b.year, b.month, b.day).difference(DateTime(a.year, a.month, a.day)).inDays;
+    return DateTime.utc(
+      b.year,
+      b.month,
+      b.day,
+    ).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
   }
 }

@@ -1,9 +1,26 @@
 /// Notifications, saved items and chat as the API returns them.
 library;
 
-/// [minutesAgo] before now, so feeds group it under "Today" (or "Yesterday" past a day).
+/// [minutesAgo] before now, as the API sends it (UTC ISO 8601).
 String ago(int minutesAgo) =>
     DateTime.now().toUtc().subtract(Duration(minutes: minutesAgo)).toIso8601String();
+
+/// A moment earlier today in local time, whatever the time of day the tests run: five
+/// minutes ago, or half-way back to midnight in the first ten minutes of the day.
+String earlierToday() {
+  final now = DateTime.now();
+  final sinceMidnight = now.difference(DateTime(now.year, now.month, now.day));
+  final back = sinceMidnight < const Duration(minutes: 10)
+      ? sinceMidnight ~/ 2
+      : const Duration(minutes: 5);
+  return now.subtract(back).toUtc().toIso8601String();
+}
+
+/// Noon yesterday in local time: always the "Yesterday" group, even just after midnight.
+String yesterdayNoon() {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day - 1, 12).toUtc().toIso8601String();
+}
 
 Map<String, Object?> notification(
   int id, {
@@ -13,7 +30,7 @@ Map<String, Object?> notification(
   String? body,
   Map<String, Object?> payload = const {},
   bool read = false,
-  int minutesAgo = 5,
+  String? createdAt,
 }) => {
   'id': id,
   'type': type,
@@ -22,7 +39,7 @@ Map<String, Object?> notification(
   'body': body,
   'payload': payload,
   'read_at': read ? ago(1) : null,
-  'created_at': ago(minutesAgo),
+  'created_at': createdAt ?? earlierToday(),
 };
 
 final notifications = [
@@ -40,7 +57,7 @@ final notifications = [
     title: 'Listing not approved: Hardwood Boards',
     body: 'Add a clear photo of the full item.',
     payload: {'listing_id': 12},
-    minutesAgo: 60 * 30,
+    createdAt: yesterdayNoon(),
   ),
 ];
 
