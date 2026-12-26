@@ -415,14 +415,15 @@ class SimilarStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: height,
+      // Room above for the stacked boards of material cards and below for shadows.
+      height: height + 12,
       child: OverflowBox(
         maxWidth: MediaQuery.sizeOf(context).width,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageGutter, 8, AppSpacing.pageGutter, 4),
           itemCount: children.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 10),
+          separatorBuilder: (_, _) => const SizedBox(width: 12),
           itemBuilder: (context, i) => SizedBox(width: width, child: children[i]),
         ),
       ),

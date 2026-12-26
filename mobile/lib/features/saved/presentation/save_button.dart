@@ -12,7 +12,13 @@ import '../application/saved_controller.dart';
 
 /// The heart on cards and detail pages. Saving fills it terracotta with a little bounce.
 class SaveButton extends ConsumerStatefulWidget {
-  const SaveButton({super.key, required this.type, required this.id, this.size = 32});
+  const SaveButton({
+    super.key,
+    required this.type,
+    required this.id,
+    this.size = 32,
+    this.background,
+  });
 
   /// `listing`, `product` or `craftsman`.
   final String type;
@@ -20,6 +26,9 @@ class SaveButton extends ConsumerStatefulWidget {
 
   /// 32 on cards, 44 on detail pages.
   final double size;
+
+  /// Fill behind the heart; cream by default, translucent white over photos.
+  final Color? background;
 
   @override
   ConsumerState<SaveButton> createState() => _SaveButtonState();
@@ -64,7 +73,7 @@ class _SaveButtonState extends ConsumerState<SaveButton> with SingleTickerProvid
       label: saved ? 'Remove from saved' : 'Save',
       excludeSemantics: true,
       child: Material(
-        color: palette.field,
+        color: widget.background ?? palette.field,
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),

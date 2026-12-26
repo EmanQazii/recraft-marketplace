@@ -8,7 +8,8 @@ import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/widgets/inputs/search_field.dart';
 import '../../../core/widgets/layout/section_header.dart';
-import '../../../core/widgets/selection/segmented_tabs.dart';
+import '../../../core/widgets/surfaces/marketplace_tags.dart';
+import '../../../core/widgets/surfaces/textures.dart';
 import '../../shell/presentation/widgets/brand_header_row.dart';
 import '../application/explore_providers.dart';
 import '../application/explore_tab_provider.dart';
@@ -152,11 +153,11 @@ class _Header extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
           Entrance(
             delay: AppMotion.stagger * 2,
-            child: SegmentedTabs(
-              labels: [for (final k in ExploreKind.values) k.label],
+            child: MarketplaceTags(
+              tags: [for (final k in ExploreKind.values) marketplaceTag(context, k)],
               selected: kind.index,
               onChanged: (i) =>
                   ref.read(exploreKindProvider.notifier).select(ExploreKind.values[i]),
@@ -184,22 +185,86 @@ class _TabSections extends StatelessWidget {
       ),
       child: SectionHeader(title: title, trailing: trailing),
     );
-    return Column(
+    final palette = context.palette;
+    final tag = marketplaceTag(context, kind);
+    // Each marketplace's "recent" rail sits on a band of its own texture: wood grain for
+    // materials, cane for products; craftsmen cards carry their own pegboard strip.
+    final band = switch (kind) {
+      ExploreKind.materials => (palette.timberTint, SurfaceTexture.grain, palette.timber),
+      ExploreKind.products => (palette.accentTint, SurfaceTexture.cane, palette.accent),
+      ExploreKind.craftsmen => null,
+    };
+    final recent = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        heading(ExploreStrings.categoriesTitle(kind)),
-        CategoryStrip(kind: kind),
-        const SizedBox(height: AppSpacing.md),
-        heading(
-          ExploreStrings.recentTitle(kind),
-          trailing: IdleMotion(
-            bob: 0,
-            swayDegrees: 4,
-            child: SvgPicture.asset(AppAssets.flourish, height: 34),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.pageGutter,
+            0,
+            AppSpacing.pageGutter,
+            AppSpacing.xxs,
+          ),
+          child: SectionHeader(
+            title: ExploreStrings.recentTitle(kind),
+            leading: IdleMotion(
+              bob: 0,
+              swayDegrees: 4,
+              child: SvgPicture.asset(tag.art, height: 26, width: 26),
+            ),
           ),
         ),
         ResultsCarousel(query: ExploreScreen.recentQuery(kind)),
       ],
     );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Materials browse by drawing; products and craftsmen by their own chips.
+        heading(ExploreStrings.categoriesTitle(kind)),
+        CategoryStrip(kind: kind),
+        const SizedBox(height: AppSpacing.lg),
+        if (band case (final color, final texture, final ink))
+          TexturedFill(
+            color: color,
+            texture: texture,
+            ink: ink,
+            strength: 0.8,
+            child: Padding(padding: const EdgeInsets.only(top: 18, bottom: 12), child: recent),
+          )
+        else
+          recent,
+      ],
+    );
   }
+}
+
+/// The tag of a marketplace in the switcher: its drawing, texture and colours.
+MarketplaceTag marketplaceTag(BuildContext context, ExploreKind kind) {
+  final palette = context.palette;
+  return switch (kind) {
+    ExploreKind.materials => MarketplaceTag(
+      label: kind.label,
+      art: AppAssets.tallOffcut,
+      texture: SurfaceTexture.grain,
+      color: palette.timber,
+      tint: palette.timberTint,
+      onTint: palette.onTimberTint,
+    ),
+    ExploreKind.products => MarketplaceTag(
+      label: kind.label,
+      art: AppAssets.furniture,
+      texture: SurfaceTexture.cane,
+      color: palette.accent,
+      tint: palette.accentTint,
+      onTint: palette.onAccentTint,
+    ),
+    ExploreKind.craftsmen => MarketplaceTag(
+      label: kind.label,
+      art: AppAssets.handPlane,
+      texture: SurfaceTexture.pegboard,
+      color: palette.primaryDeep,
+      tint: palette.selection,
+      onTint: palette.onSelection,
+    ),
+  };
 }

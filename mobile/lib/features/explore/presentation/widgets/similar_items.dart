@@ -22,13 +22,13 @@ class SimilarItems extends ConsumerWidget {
         if (idOf(item) != excludeId) item,
     ].take(8).toList();
     if (items.isEmpty) return const SizedBox.shrink();
-    final materials = query.kind == ExploreKind.materials;
+    final size = carouselCardSize(query.kind);
     return DetailSection(
       title: ExploreStrings.moreLikeThis,
       divider: false,
       child: SimilarStrip(
-        height: materials ? 126 : 238,
-        width: materials ? 315 : 168,
+        height: size.height,
+        width: size.width,
         children: [for (final item in items) resultCard(context, item, carousel: true)],
       ),
     );

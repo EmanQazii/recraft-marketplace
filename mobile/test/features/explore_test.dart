@@ -88,6 +88,9 @@ void main() {
   testWidgets('explore and a detail page fit a small phone', (tester) async {
     await _openExplore(tester, size: const Size(320, 568));
     expect(tester.takeException(), isNull);
+    // On a small phone the first listing starts below the fold.
+    await tester.ensureVisible(find.text('Fir Wood Offcuts').first);
+    await tester.pump();
     await tapOn(tester, find.text('Fir Wood Offcuts').hitTestable().first);
     expect(tester.takeException(), isNull);
   });

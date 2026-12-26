@@ -15,7 +15,7 @@ import '../../explore_strings.dart';
 import 'async_parts.dart';
 import 'craftsman_card.dart';
 import 'explore_navigation.dart';
-import 'listing_tile.dart';
+import 'material_card.dart';
 import 'product_card.dart';
 
 /// Results for a query whatever its kind: watch them, load more, reload.
@@ -71,25 +71,43 @@ class LoadMoreListener extends StatelessWidget {
   }
 }
 
-/// The card for any result.
-Widget resultCard(BuildContext context, Object item, {bool carousel = false}) => switch (item) {
-  final Listing l => ListingTile(
+/// The card for any result: each marketplace has its own card. [featured] gives products
+/// the wide card of the Explore products band.
+Widget resultCard(
+  BuildContext context,
+  Object item, {
+  bool carousel = false,
+  bool featured = false,
+}) => switch (item) {
+  final Listing l => MaterialCard(
     listing: l,
-    carousel: carousel,
+    compact: carousel,
     onTap: () => context.openListing(l.id),
   ),
   final Product p => ProductCard(
     product: p,
     hero: !carousel,
+    featured: featured,
     onTap: () => context.openProduct(p.id),
   ),
   final Craftsman c => CraftsmanCard(
     craftsman: c,
     hero: !carousel,
+    rail: carousel,
     onTap: () => context.openCraftsman(c.id),
   ),
   _ => const SizedBox.shrink(),
 };
+
+/// Size of a carousel card of each marketplace.
+({double width, double height}) carouselCardSize(ExploreKind kind) => switch (kind) {
+  ExploreKind.materials => (width: 176, height: 226),
+  ExploreKind.products => (width: 168, height: 272),
+  ExploreKind.craftsmen => (width: 140, height: 182),
+};
+
+/// Height of a product in the two-column grid: the photo takes what the text leaves.
+const productTileHeight = 272.0;
 
 /// A horizontal row of the first results of [query] (Explore home sections).
 class ResultsCarousel extends ConsumerWidget {
@@ -97,36 +115,27 @@ class ResultsCarousel extends ConsumerWidget {
 
   final SearchQuery query;
 
-  ({double width, double height}) get _size => switch (query.kind) {
-    ExploreKind.materials => (width: 315, height: 126),
-    ExploreKind.products => (width: 168, height: 238),
-    ExploreKind.craftsmen => (width: 236, height: 196),
-  };
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final size = _size;
+    // The products band shows the wide featured card.
+    final featured = query.kind == ExploreKind.products;
+    final size = featured ? (width: 280.0, height: 292.0) : carouselCardSize(query.kind);
     return switch (ref.results(query)) {
       AsyncData(:final value) when value.items.isEmpty => const SizedBox.shrink(),
       AsyncData(:final value) => SizedBox(
-        height: size.height,
+        height: size.height + 12,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
+          // Room above for the stacked boards and below for the card shadows.
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageGutter, 8, AppSpacing.pageGutter, 4),
           itemCount: value.items.length.clamp(0, 10),
           separatorBuilder: (_, _) => const SizedBox(width: 12),
           itemBuilder: (context, i) => Entrance(
             delay: AppMotion.staggered(i),
             offset: const Offset(32, 0),
-            // Craftsman cards keep their natural height; the others fill the row.
-            child: Align(
-              alignment: Alignment.topCenter,
-              heightFactor: 1,
-              child: SizedBox(
-                width: size.width,
-                height: query.kind == ExploreKind.craftsmen ? null : size.height,
-                child: resultCard(context, value.items[i], carousel: true),
-              ),
+            child: SizedBox(
+              width: size.width,
+              child: resultCard(context, value.items[i], carousel: true, featured: featured),
             ),
           ),
         ),
@@ -193,9 +202,9 @@ class ResultsSliver extends ConsumerWidget {
       return SliverGrid.builder(
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
-          mainAxisSpacing: 12,
+          mainAxisSpacing: 20,
           crossAxisSpacing: 12,
-          mainAxisExtent: 238,
+          mainAxisExtent: productTileHeight,
         ),
         itemCount: items.length,
         itemBuilder: (context, i) => animated(i, resultCard(context, items[i])),
@@ -213,18 +222,18 @@ class ResultsSliver extends ConsumerWidget {
       return SliverGrid.builder(
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
-          mainAxisSpacing: 12,
+          mainAxisSpacing: 20,
           crossAxisSpacing: 12,
-          mainAxisExtent: 238,
+          mainAxisExtent: productTileHeight,
         ),
         itemCount: 4,
-        itemBuilder: (_, _) => const Skeleton(height: 238, radius: 16),
+        itemBuilder: (_, _) => const Skeleton(height: productTileHeight, radius: 16),
       );
     }
     return SliverList.separated(
       itemCount: 4,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (_, _) => const Skeleton(height: 130, radius: 16),
+      itemBuilder: (_, _) => const Skeleton(height: 150, radius: AppRadii.card),
     );
   }
 }

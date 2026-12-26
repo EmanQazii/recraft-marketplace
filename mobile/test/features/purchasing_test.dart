@@ -16,6 +16,9 @@ Future<TestApp> _open(WidgetTester tester) async {
 
 /// From Explore: open [title], add it to the items and open Selected Items.
 Future<void> _addAndOpenItems(WidgetTester tester, String title) async {
+  // On a small phone the listing can start below the fold.
+  await tester.ensureVisible(find.text(title).first);
+  await tester.pump();
   await tapOn(tester, find.text(title).hitTestable().first);
   await tapText(tester, ExploreStrings.addToItems);
   expect(find.text(PurchasingStrings.added(title)), findsOneWidget);

@@ -7,6 +7,7 @@ import '../../../../core/widgets/selection/choice_pill.dart';
 import '../../domain/common.dart';
 import '../../domain/search_query.dart';
 import '../../explore_strings.dart';
+import 'marketplace_tone.dart';
 
 /// Figma "ReCraft · Filters" as a tall sheet: the filters that the kind's search endpoint
 /// supports, as chips, with Reset and Show Results. Completes with the new query, or null
@@ -46,7 +47,10 @@ class _FilterSheetState extends State<_FilterSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: type.label.copyWith(fontSize: 15, color: palette.textStrong)),
+          Text(
+            title,
+            style: type.label.copyWith(fontWeight: FontWeight.w700, color: palette.textStrong),
+          ),
           const SizedBox(height: AppSpacing.xs),
           Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: chips),
         ],
@@ -54,13 +58,14 @@ class _FilterSheetState extends State<_FilterSheet> {
     );
 
     Widget toggle(String label, bool on, SearchQuery Function(bool) change) =>
-        ChoicePill(label: label, selected: on, onTap: () => _set(change(!on)));
+        ChoicePill(label: label, selected: on, tone: kind.chipTone, onTap: () => _set(change(!on)));
 
     final sections = [
       if (kind != ExploreKind.craftsmen)
         section(ExploreStrings.price, [
           for (final band in PriceBand.values)
             ChoicePill(
+              tone: kind.chipTone,
               label: band.label,
               selected: _query.price == band,
               onTap: () => _set(_query.copyWith(price: band)),
@@ -69,12 +74,14 @@ class _FilterSheetState extends State<_FilterSheet> {
       if (kind == ExploreKind.materials)
         section(ExploreStrings.condition, [
           ChoicePill(
+            tone: kind.chipTone,
             label: ExploreStrings.all,
             selected: _query.grades.isEmpty,
             onTap: () => _set(_query.copyWith(grades: const {})),
           ),
           for (final grade in Grade.values)
             ChoicePill(
+              tone: kind.chipTone,
               label: grade.label,
               selected: _query.grades.contains(grade),
               onTap: () {
@@ -88,6 +95,7 @@ class _FilterSheetState extends State<_FilterSheet> {
         section(ExploreStrings.rating, [
           for (final min in const [null, 3.0, 4.0, 4.5])
             ChoicePill(
+              tone: kind.chipTone,
               label: min == null ? ExploreStrings.anyRating : ExploreStrings.ratingAtLeast(min),
               selected: _query.minRating == min,
               onTap: () => _set(_query.copyWith(minRating: () => min)),
@@ -138,7 +146,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 Expanded(
                   child: Text(
                     ExploreStrings.filters,
-                    style: type.headline.copyWith(color: palette.textStrong, fontSize: 24),
+                    style: type.headline.copyWith(color: palette.textStrong),
                   ),
                 ),
                 TextButton(

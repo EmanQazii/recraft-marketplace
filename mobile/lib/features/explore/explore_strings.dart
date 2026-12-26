@@ -66,6 +66,19 @@ abstract final class ExploreStrings {
   static String pieces(int n) => Formats.count(n, 'piece');
   static String available(int n) => '${pieces(n)} available';
   static const soldOut = 'Sold out';
+  static String inStock(int n) => '$n in stock';
+  static String lastFew(int n) => 'Last $n';
+  static const perUnit = '/ piece';
+  static const lengthShort = 'Length';
+  static const widthShort = 'Width';
+  static const thickShort = 'Thick';
+  static const reclaimedShort = 'Reclaimed';
+  static String madeBy(String name, String? city) =>
+      city == null ? 'Made by $name' : 'Made by $name in $city';
+  static String skillYears(String skill, int? years) =>
+      years == null ? skill : '$skill, ${Formats.count(years, 'year')}';
+  static String reviewCount(int n) => '(${Formats.count(n, 'review')})';
+  static const delivers = 'Delivers';
   static const locationNotListed = 'Location not listed';
   static const viewProfile = 'View profile';
   static const materialDetails = 'Material Details';

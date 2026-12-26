@@ -68,11 +68,7 @@ import '../support/test_app.dart';
 
 Future<TestApp> _openOrder(WidgetTester tester) async {
   useScreen(tester, phone);
-  final app = await TestApp.create(
-    signedIn: true,
-    stored: onboarded('findMaterials'),
-    api: _api(),
-  );
+  final app = await TestApp.create(signedIn: true, stored: onboarded('findMaterials'), api: _api());
   await launch(tester, app);
   await tapText(tester, ShellStrings.activity);
   await tapText(tester, NotificationsStrings.myPurchaseRequests);

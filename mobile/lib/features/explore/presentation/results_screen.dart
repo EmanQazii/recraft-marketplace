@@ -16,6 +16,7 @@ import '../domain/search_query.dart';
 import '../explore_strings.dart';
 import 'widgets/explore_navigation.dart';
 import 'widgets/filter_sheet.dart';
+import 'widgets/marketplace_tone.dart';
 import 'widgets/results.dart';
 import 'widgets/sort_sheet.dart';
 
@@ -197,6 +198,7 @@ class _TypeChips extends ConsumerWidget {
             delay: AppMotion.staggered(i),
             offset: const Offset(16, 0),
             child: ChoicePill(
+              tone: ExploreKind.materials.chipTone,
               label: type?.name ?? ExploreStrings.all,
               selected: query.typeId == type?.id,
               onTap: () => onChanged(query.copyWith(typeId: () => type?.id)),
@@ -227,13 +229,15 @@ class _ToolbarButton extends StatelessWidget {
     final foreground = highlighted ? palette.onPrimary : palette.textStrong;
     return PressScale(
       child: Material(
-        color: highlighted ? palette.primary : palette.field,
-        shape: StadiumBorder(side: BorderSide(color: highlighted ? palette.primary : palette.line)),
+        color: highlighted ? palette.primaryDeep : palette.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shadowColor: const Color(0x33302F26),
+        elevation: highlighted ? 0 : 1,
         child: InkWell(
-          customBorder: const StadiumBorder(),
+          borderRadius: BorderRadius.circular(10),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
