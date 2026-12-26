@@ -1,15 +1,21 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:recraft/core/network/api_client.dart';
 import 'package:recraft/core/widgets/selection/segmented_tabs.dart';
 import 'package:recraft/features/account/account_strings.dart';
 import 'package:recraft/features/account/domain/capabilities.dart';
+import 'package:recraft/features/insights/data/insights_repository.dart';
+import 'package:recraft/features/insights/domain/insights.dart';
+import 'package:recraft/features/insights/insights_strings.dart';
 import 'package:recraft/features/seller/presentation/widgets/listing_cards.dart';
 import 'package:recraft/features/seller/seller_strings.dart';
 import 'package:recraft/features/shell/shell_strings.dart';
 
 import '../support/explore_fixtures.dart';
 import '../support/fake_picker.dart';
+import '../support/insights_fixtures.dart';
 import '../support/seller_fixtures.dart';
 import '../support/test_app.dart';
 
@@ -31,6 +37,8 @@ import '../support/test_app.dart';
     ('GET', '/me/capabilities') => (200, sellerCapabilities),
     ('GET', '/me/stats') => (200, sellerStats),
     ('GET', '/sellers/me') => (200, sellerProfile),
+    ('GET', '/sellers/me/insights') => (200, insightsReport('seller')),
+    ('GET', '/sellers/me/insights/statement') => (200, 'statement'),
     ('GET', '/sellers/me/listings') => (
       200,
       page([
@@ -66,12 +74,17 @@ import '../support/test_app.dart';
   };
 }
 
-Future<TestApp> _openWorkspace(WidgetTester tester, {Size size = phone}) async {
+Future<TestApp> _openWorkspace(
+  WidgetTester tester, {
+  Size size = phone,
+  List<Override> overrides = const [],
+}) async {
   useScreen(tester, size);
   final app = await TestApp.create(
     signedIn: true,
     stored: onboarded('findMaterials'),
     api: sellerApi,
+    overrides: overrides,
   );
   await launch(tester, app);
   await tapText(tester, ShellStrings.studio);
@@ -240,6 +253,55 @@ void main() {
     await play(tester);
     await tapText(tester, SellerStrings.viewAllRequests);
     await tapOn(tester, find.text(SellerStrings.viewRequest).first);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('insights: earnings, statement, period choice and statement download', (
+    tester,
+  ) async {
+    final shared = <DownloadedFile>[];
+    final app = await _openWorkspace(
+      tester,
+      overrides: [shareFileProvider.overrideWithValue((file) async => shared.add(file))],
+    );
+    await tapText(tester, InsightsStrings.open);
+    expect(find.text(InsightsStrings.title), findsOneWidget);
+    expect(find.text('PKR 1,800'), findsWidgets);
+    expect(find.text('PKR 200'), findsOneWidget);
+    expect(find.text(InsightsStrings.up('50%')), findsOneWidget);
+    expect(find.text(InsightsStrings.rightNow), findsOneWidget);
+    final calls = app.backend.requests.where((r) => r.path == '/sellers/me/insights');
+    expect(calls.last.queryParameters['start'], isNotNull);
+    await tapText(tester, InsightsStrings.ranges[1]);
+    final now = DateTime.now();
+    expect(
+      app.backend.requests
+          .where((r) => r.path == '/sellers/me/insights')
+          .last
+          .queryParameters['start'],
+      isoDay(DateTime(now.year, now.month - 1)),
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('Fir Wood Offcuts'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Order #601, 2 Jun 2026'), findsOneWidget);
+    expect(find.text('Teak Planks'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text(InsightsStrings.downloadStatement),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tapOn(tester, find.text(InsightsStrings.downloadStatement));
+    await tapText(tester, InsightsStrings.pdf);
+    final download = app.backend.requests.lastWhere(
+      (r) => r.path == '/sellers/me/insights/statement',
+    );
+    expect(download.queryParameters['format'], 'pdf');
+    expect(shared, hasLength(1));
     expect(tester.takeException(), isNull);
   });
 }

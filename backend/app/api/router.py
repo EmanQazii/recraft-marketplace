@@ -6,6 +6,7 @@ from app.api.routes import (
     chat,
     craftsmen,
     delivery,
+    insights,
     jobs,
     listings,
     me,
@@ -30,6 +31,8 @@ api_router.include_router(me.router)
 api_router.include_router(profiles.sellers)
 api_router.include_router(profiles.craftsmen)
 api_router.include_router(craftsmen.me)  # before /craftsmen/{craftsman_id}
+api_router.include_router(insights.craftsmen)
+api_router.include_router(insights.sellers)
 api_router.include_router(products.mine)
 api_router.include_router(craftsmen.public)
 api_router.include_router(reference.router)

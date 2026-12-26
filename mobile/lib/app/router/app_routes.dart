@@ -66,6 +66,7 @@ abstract final class AppRoutes {
   static const sellerRequests = '/seller/requests';
   static const sellerRequestPattern = '/seller/requests/:id';
   static String sellerRequest(int id) => '/seller/requests/$id';
+  static const sellerInsights = '/seller/insights';
 
   // Craftsman Workspace (Studio). "/workshop" keeps it apart from public "/craftsmen/:id".
   static const workshop = '/workshop';
@@ -83,6 +84,7 @@ abstract final class AppRoutes {
   static const newProduct = '/workshop/products/new';
   static const editProductPattern = '/workshop/products/:id/edit';
   static String editProduct(int id) => '/workshop/products/$id/edit';
+  static const workshopInsights = '/workshop/insights';
 
   // Provider application (Studio).
   static const apply = '/apply';

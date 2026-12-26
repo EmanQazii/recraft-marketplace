@@ -1124,6 +1124,338 @@
         ]
       }
     },
+    "/api/v1/craftsmen/me/insights": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Craftsman Insights",
+        "description": "Requests, quotes won, jobs and product orders, earnings, commission owed and ratings\nagainst the previous period, with completed sales as a statement table.",
+        "operationId": "craftsman_insights_api_v1_craftsmen_me_insights_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end",
+              "title": "Start"
+            },
+            "description": "First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, inclusive. Default: today",
+              "title": "End"
+            },
+            "description": "Last day, inclusive. Default: today"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/craftsmen/me/insights/statement": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Craftsman Statement",
+        "operationId": "craftsman_statement_api_v1_craftsmen_me_insights_statement_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "csv",
+                "pdf"
+              ],
+              "type": "string",
+              "description": "pdf for reading, csv for a spreadsheet",
+              "default": "pdf",
+              "title": "Format"
+            },
+            "description": "pdf for reading, csv for a spreadsheet"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end",
+              "title": "Start"
+            },
+            "description": "First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, inclusive. Default: today",
+              "title": "End"
+            },
+            "description": "Last day, inclusive. Default: today"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {},
+              "application/pdf": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sellers/me/insights": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Seller Insights",
+        "description": "Orders, earnings, commission owed, ratings and listing views against the previous period,\nwith the completed orders as a statement table. 422 PERIOD_INVALID for a bad period.",
+        "operationId": "seller_insights_api_v1_sellers_me_insights_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end",
+              "title": "Start"
+            },
+            "description": "First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, inclusive. Default: today",
+              "title": "End"
+            },
+            "description": "Last day, inclusive. Default: today"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sellers/me/insights/statement": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Seller Statement",
+        "operationId": "seller_statement_api_v1_sellers_me_insights_statement_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "csv",
+                "pdf"
+              ],
+              "type": "string",
+              "description": "pdf for reading, csv for a spreadsheet",
+              "default": "pdf",
+              "title": "Format"
+            },
+            "description": "pdf for reading, csv for a spreadsheet"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end",
+              "title": "Start"
+            },
+            "description": "First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, inclusive. Default: today",
+              "title": "End"
+            },
+            "description": "Last day, inclusive. Default: today"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {},
+              "application/pdf": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/craftsmen/me/products": {
       "get": {
         "tags": [
@@ -14442,17 +14774,28 @@
       "AnalyticsReportOut": {
         "properties": {
           "key": {
-            "type": "string",
-            "enum": [
-              "overview",
-              "income",
-              "orders",
-              "jobs",
-              "transport",
-              "disputes",
-              "users",
-              "trust",
-              "marketplace"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "overview",
+                  "income",
+                  "orders",
+                  "jobs",
+                  "transport",
+                  "disputes",
+                  "users",
+                  "trust",
+                  "marketplace"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "seller",
+                  "craftsman"
+                ]
+              }
             ],
             "title": "Key"
           },

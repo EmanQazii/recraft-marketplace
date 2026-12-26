@@ -405,6 +405,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/craftsmen/me/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Craftsman Insights
+         * @description Requests, quotes won, jobs and product orders, earnings, commission owed and ratings
+         *     against the previous period, with completed sales as a statement table.
+         */
+        get: operations["craftsman_insights_api_v1_craftsmen_me_insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/craftsmen/me/insights/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Craftsman Statement */
+        get: operations["craftsman_statement_api_v1_craftsmen_me_insights_statement_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sellers/me/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Seller Insights
+         * @description Orders, earnings, commission owed, ratings and listing views against the previous period,
+         *     with the completed orders as a statement table. 422 PERIOD_INVALID for a bad period.
+         */
+        get: operations["seller_insights_api_v1_sellers_me_insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sellers/me/insights/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Seller Statement */
+        get: operations["seller_statement_api_v1_sellers_me_insights_statement_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/craftsmen/me/products": {
         parameters: {
             query?: never;
@@ -4190,11 +4266,8 @@ export interface components {
         };
         /** AnalyticsReportOut */
         AnalyticsReportOut: {
-            /**
-             * Key
-             * @enum {string}
-             */
-            key: "overview" | "income" | "orders" | "jobs" | "transport" | "disputes" | "users" | "trust" | "marketplace";
+            /** Key */
+            key: ("overview" | "income" | "orders" | "jobs" | "transport" | "disputes" | "users" | "trust" | "marketplace") | ("seller" | "craftsman");
             /** Title */
             title: string;
             /** Description */
@@ -10264,6 +10337,148 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RatesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    craftsman_insights_api_v1_craftsmen_me_insights_get: {
+        parameters: {
+            query?: {
+                /** @description First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end */
+                start?: string | null;
+                /** @description Last day, inclusive. Default: today */
+                end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    craftsman_statement_api_v1_craftsmen_me_insights_statement_get: {
+        parameters: {
+            query?: {
+                /** @description pdf for reading, csv for a spreadsheet */
+                format?: "csv" | "pdf";
+                /** @description First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end */
+                start?: string | null;
+                /** @description Last day, inclusive. Default: today */
+                end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seller_insights_api_v1_sellers_me_insights_get: {
+        parameters: {
+            query?: {
+                /** @description First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end */
+                start?: string | null;
+                /** @description Last day, inclusive. Default: today */
+                end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seller_statement_api_v1_sellers_me_insights_statement_get: {
+        parameters: {
+            query?: {
+                /** @description pdf for reading, csv for a spreadsheet */
+                format?: "csv" | "pdf";
+                /** @description First day (YYYY-MM-DD, Pakistan time). Default: 29 days before end */
+                start?: string | null;
+                /** @description Last day, inclusive. Default: today */
+                end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                    "application/pdf": unknown;
                 };
             };
             /** @description Validation Error */

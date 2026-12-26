@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 Unit = Literal["count", "rs", "percent", "hours", "rating", "kg"]
 ColumnUnit = Literal["text", "count", "rs", "percent", "hours", "rating", "kg", "date"]
 ReportKey = Literal["overview", "income", "orders", "jobs", "transport", "disputes", "users", "trust", "marketplace"]
+InsightsKey = Literal["seller", "craftsman"]  # a provider's own insights, same shape as a report
 
 
 class AnalyticsPeriod(BaseModel):
@@ -65,7 +66,7 @@ class AnalyticsTable(BaseModel):
 
 
 class AnalyticsReportOut(BaseModel):
-    key: ReportKey
+    key: ReportKey | InsightsKey
     title: str
     description: str
     period: AnalyticsPeriod

@@ -1,15 +1,21 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:recraft/core/network/api_client.dart';
 import 'package:recraft/features/account/account_strings.dart';
 import 'package:recraft/features/account/domain/capabilities.dart';
 import 'package:recraft/features/account/presentation/studio_screen.dart';
+import 'package:recraft/features/insights/data/insights_repository.dart';
+import 'package:recraft/features/insights/domain/insights.dart';
+import 'package:recraft/features/insights/insights_strings.dart';
 import 'package:recraft/features/seller/seller_strings.dart';
 import 'package:recraft/features/shell/shell_strings.dart';
 import 'package:recraft/features/workshop/presentation/workshop_screen.dart';
 import 'package:recraft/features/workshop/workshop_strings.dart';
 
 import '../support/explore_fixtures.dart';
+import '../support/insights_fixtures.dart';
 import '../support/test_app.dart';
 import '../support/workshop_fixtures.dart';
 
@@ -17,6 +23,8 @@ import '../support/workshop_fixtures.dart';
   final body = r.data is Map ? r.data as Map : const {};
   return switch ((r.method, r.path)) {
     ('GET', '/me/capabilities') => (200, craftsmanCapabilities),
+    ('GET', '/craftsmen/me/insights') => (200, insightsReport('craftsman')),
+    ('GET', '/craftsmen/me/insights/statement') => (200, 'statement'),
     ('GET', '/me/stats') => (
       200,
       {
@@ -56,12 +64,17 @@ import '../support/workshop_fixtures.dart';
   };
 }
 
-Future<TestApp> _openWorkshop(WidgetTester tester, {Size size = phone}) async {
+Future<TestApp> _openWorkshop(
+  WidgetTester tester, {
+  Size size = phone,
+  List<Override> overrides = const [],
+}) async {
   useScreen(tester, size);
   final app = await TestApp.create(
     signedIn: true,
     stored: onboarded('findMaterials'),
     api: workshopApi,
+    overrides: overrides,
   );
   await launch(tester, app);
   await tapText(tester, ShellStrings.studio);
@@ -267,6 +280,60 @@ void main() {
     await tester.pageBack();
     await play(tester);
     await tapText(tester, WorkshopStrings.myProducts);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('insights: earnings, statement, period choice and statement download', (
+    tester,
+  ) async {
+    final shared = <DownloadedFile>[];
+    final app = await _openWorkshop(
+      tester,
+      overrides: [shareFileProvider.overrideWithValue((file) async => shared.add(file))],
+    );
+    await tapText(tester, InsightsStrings.open);
+    expect(find.text(InsightsStrings.title), findsOneWidget);
+    expect(find.text('PKR 1,800'), findsWidgets);
+    expect(find.text('PKR 200'), findsOneWidget);
+    expect(find.text(InsightsStrings.up('50%')), findsOneWidget);
+    expect(find.text(InsightsStrings.rightNow), findsOneWidget);
+    final calls = app.backend.requests.where((r) => r.path == '/craftsmen/me/insights');
+    expect(calls.last.queryParameters['start'], isNotNull);
+    await tapText(tester, InsightsStrings.ranges[1]);
+    final now = DateTime.now();
+    expect(
+      app.backend.requests
+          .where((r) => r.path == '/craftsmen/me/insights')
+          .last
+          .queryParameters['start'],
+      isoDay(DateTime(now.year, now.month - 1)),
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('Reclaimed Wood Bench'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Job #88, 2 Jun 2026'), findsOneWidget);
+    expect(find.text('Teak Planks'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(InsightsStrings.collect(4500)),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+
+    await tester.scrollUntilVisible(
+      find.text(InsightsStrings.downloadStatement),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tapOn(tester, find.text(InsightsStrings.downloadStatement));
+    await tapText(tester, InsightsStrings.pdf);
+    final download = app.backend.requests.lastWhere(
+      (r) => r.path == '/craftsmen/me/insights/statement',
+    );
+    expect(download.queryParameters['format'], 'pdf');
+    expect(shared, hasLength(1));
     expect(tester.takeException(), isNull);
   });
 }

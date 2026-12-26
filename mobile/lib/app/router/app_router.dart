@@ -20,6 +20,8 @@ import '../../features/explore/presentation/listing_detail_screen.dart';
 import '../../features/explore/presentation/product_detail_screen.dart';
 import '../../features/explore/presentation/results_screen.dart';
 import '../../features/explore/presentation/widgets/explore_navigation.dart';
+import '../../features/insights/domain/insights.dart';
+import '../../features/insights/presentation/insights_screen.dart';
 import '../../features/notifications/presentation/activity_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/data/onboarding_store.dart';
@@ -275,6 +277,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.sellerRequestPattern,
         pageBuilder: (context, state) =>
             PageTransitions.step(state, SellerRequestDetailScreen(id: _id(state))),
+      ),
+      GoRoute(
+        path: AppRoutes.sellerInsights,
+        pageBuilder: (context, state) =>
+            PageTransitions.step(state, const InsightsScreen(role: InsightsRole.seller)),
+      ),
+      GoRoute(
+        path: AppRoutes.workshopInsights,
+        pageBuilder: (context, state) =>
+            PageTransitions.step(state, const InsightsScreen(role: InsightsRole.craftsman)),
       ),
       GoRoute(
         path: AppRoutes.workshop,

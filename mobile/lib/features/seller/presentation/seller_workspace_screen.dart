@@ -17,6 +17,7 @@ import '../../../core/widgets/layout/page_section_heading.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
 import '../../account/application/capabilities_provider.dart';
 import '../../explore/explore_strings.dart';
+import '../../insights/insights_strings.dart';
 import '../../purchasing/domain/order.dart';
 import '../application/seller_providers.dart';
 import '../domain/seller_listing.dart';
@@ -98,6 +99,12 @@ class SellerWorkspaceScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+      const SizedBox(height: 10),
+      PillAction(
+        icon: Icons.insights_outlined,
+        label: InsightsStrings.open,
+        onTap: () => context.push(AppRoutes.sellerInsights),
       ),
       PageSectionHeading(
         SellerStrings.myListings,

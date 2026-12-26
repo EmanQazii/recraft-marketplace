@@ -28,8 +28,12 @@ MUTED = (98, 104, 86)
 LINE_COLOURS = [(46, 56, 40), (226, 169, 59), (121, 169, 204)]
 
 
+INSIGHTS = ("seller", "craftsman")
+
+
 def filename(report: AnalyticsReportOut, ext: str) -> str:
-    return f"recraft-{report.key}-{report.period.start.isoformat()}-to-{report.period.end.isoformat()}.{ext}"
+    kind = f"{report.key}-statement" if report.key in INSIGHTS else report.key
+    return f"recraft-{kind}-{report.period.start.isoformat()}-to-{report.period.end.isoformat()}.{ext}"
 
 
 # ---------- formatting ----------
@@ -162,7 +166,8 @@ class _Pdf(FPDF):
         self.set_font("Roboto", "", 8)
         self.set_text_color(*MUTED)
         at = self.report.generated_at.astimezone(PKT)
-        self.cell(0, 5, f"ReCraft admin report, made {_date(at.date())} at {at.strftime('%H:%M')} Pakistan time")
+        source = "statement" if self.report.key in INSIGHTS else "admin report"
+        self.cell(0, 5, f"ReCraft {source}, made {_date(at.date())} at {at.strftime('%H:%M')} Pakistan time")
         self.set_x(self.l_margin)
         self.cell(0, 5, f"Page {self.page_no()} of {{nb}}", align="R")
 

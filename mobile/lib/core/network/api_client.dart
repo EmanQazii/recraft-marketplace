@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import 'api_exception.dart';
@@ -60,6 +62,26 @@ class ApiClient {
   /// For endpoints that answer 204 No Content.
   Future<void> delete(String path) => _send(() => _dio.delete<Object?>(path), (_) {});
 
+  /// A file download (CSV or PDF): the bytes, with the file name from Content-Disposition.
+  Future<DownloadedFile> download(String path, {Map<String, dynamic>? query}) async {
+    try {
+      final response = await _dio.get<List<int>>(
+        path,
+        queryParameters: query,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final disposition = response.headers.value('content-disposition') ?? '';
+      final name = RegExp(r'filename="?([^";]+)"?').firstMatch(disposition)?.group(1);
+      return DownloadedFile(
+        bytes: Uint8List.fromList(response.data ?? const []),
+        name: name ?? path.split('/').last,
+        mimeType: response.headers.value(Headers.contentTypeHeader) ?? 'application/octet-stream',
+      );
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
+  }
+
   Options _options(bool authenticated) =>
       Options(extra: {AuthInterceptor.skipAuth: !authenticated});
 
@@ -71,4 +93,13 @@ class ApiClient {
       throw ApiException.fromDio(error);
     }
   }
+}
+
+/// A file the backend sent as a download.
+class DownloadedFile {
+  const DownloadedFile({required this.bytes, required this.name, required this.mimeType});
+
+  final Uint8List bytes;
+  final String name;
+  final String mimeType;
 }

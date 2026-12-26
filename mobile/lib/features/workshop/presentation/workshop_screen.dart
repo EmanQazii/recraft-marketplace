@@ -15,6 +15,7 @@ import '../../../core/widgets/feedback/skeleton.dart';
 import '../../../core/widgets/layout/page_section_heading.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
 import '../../account/application/capabilities_provider.dart';
+import '../../insights/insights_strings.dart';
 import '../application/workshop_providers.dart';
 import '../domain/job.dart';
 import '../domain/workshop_request.dart';
@@ -97,10 +98,24 @@ class WorkshopScreen extends ConsumerWidget {
         ],
       ),
       const SizedBox(height: 10),
-      PillAction(
-        icon: Icons.chair_outlined,
-        label: WorkshopStrings.myProducts,
-        onTap: () => context.push(AppRoutes.workshopProducts),
+      Row(
+        children: [
+          Expanded(
+            child: PillAction(
+              icon: Icons.chair_outlined,
+              label: WorkshopStrings.myProducts,
+              onTap: () => context.push(AppRoutes.workshopProducts),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: PillAction(
+              icon: Icons.insights_outlined,
+              label: InsightsStrings.open,
+              onTap: () => context.push(AppRoutes.workshopInsights),
+            ),
+          ),
+        ],
       ),
       PageSectionHeading(
         WorkshopStrings.newQuoteRequests,
