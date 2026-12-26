@@ -21,6 +21,7 @@ import '../application/orders_providers.dart';
 import '../domain/cart_item.dart';
 import '../domain/order.dart';
 import '../purchasing_strings.dart';
+import 'widgets/delivery_location_card.dart';
 import 'widgets/order_parts.dart';
 import 'widgets/receiving_option.dart';
 
@@ -28,6 +29,8 @@ import 'widgets/receiving_option.dart';
 /// * buyer details come from the account (orders carry no name or phone of their own);
 /// * receiving options and fees come from `/delivery/estimate` for every item; delivery is
 ///   offered when all items support it, with an address field;
+/// * the delivery location (phone position or a city) is saved to the account, so the fees
+///   can be worked out and the next request already has it;
 /// * each item is sent as its own order (`POST /orders`), as the backend has no cart.
 class PurchaseRequestScreen extends ConsumerStatefulWidget {
   const PurchaseRequestScreen({super.key});
@@ -146,6 +149,7 @@ class _PurchaseRequestScreenState extends ConsumerState<PurchaseRequestScreen> w
         ),
       ),
       const PurchasingHeading(PurchasingStrings.receiving),
+      const Padding(padding: EdgeInsets.only(bottom: 10), child: DeliveryLocationCard()),
       option(DeliveryMethod.pickup, Icons.place_outlined, PurchasingStrings.pickupBody),
       option(
         DeliveryMethod.sellerDelivery,

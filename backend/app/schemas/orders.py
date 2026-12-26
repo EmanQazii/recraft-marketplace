@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from app.core.geo import Pin
 from app.models.enums import DELIVERY_METHODS, GRADES, ORDER_STATUS, ORDER_TYPES
+from app.schemas.images import ImageOut
 
 OrderStatus = Literal[ORDER_STATUS]  # type: ignore[valid-type]
 OrderType = Literal[ORDER_TYPES]  # type: ignore[valid-type]
@@ -88,6 +89,7 @@ class OrderItemOut(BaseModel):
     width_mm: int | None
     thickness_mm: int | None
     grade: Grade | None
+    photo: ImageOut | None = Field(default=None, description="The listing's or product's cover photo, if it has one")
 
 
 class HistoryOut(BaseModel):

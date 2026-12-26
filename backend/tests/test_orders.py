@@ -218,6 +218,8 @@ def test_listing_order_checks(client, db, admin, sellers):
     assert o["transport"] == {"status": "pending", "final_fee": None, "transporter_name": None,
                               "transporter_phone": None}
     assert o["ship_to_address"] == "House 4, Gulgasht" and o["items"][0]["quantity"] == 2
+    photo = o["items"][0]["photo"]  # the listing's cover, so order lists can show it
+    assert photo["is_primary"] and photo["thumb_url"] and photo["url"]
     assert db.scalar(select(TransportArrangement.status).where(TransportArrangement.order_id == o["id"])) == "pending"
     assert stock(db, Listing, listing["id"]) == (1, "active")
 
@@ -242,7 +244,7 @@ def test_product_order_has_the_craftsman_as_provider(client, db, admin):
     o = r.json()["orders"][0]
     assert o["order_type"] == "product" and o["provider"]["kind"] == "craftsman"
     assert o["provider"]["id"] == craftsman.craftsman_id and o["weight_kg"] == 4.0 and o["total"] == 3000
-    assert o["items"][0]["product_id"] == pid
+    assert o["items"][0]["product_id"] == pid and o["items"][0]["photo"]["width"] == 800
     assert stock(db, Product, pid) == (0, "sold_out")
     crafting = client.get(ORDERS, headers=craftsman.headers, params={"role": "crafting"}).json()
     assert [x["id"] for x in crafting["items"]] == [o["id"]]

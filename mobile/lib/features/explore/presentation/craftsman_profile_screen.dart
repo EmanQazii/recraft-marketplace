@@ -9,6 +9,7 @@ import '../../../core/widgets/cards/surface_card.dart';
 import '../../../core/widgets/feedback/coming_soon.dart';
 import '../../../core/widgets/feedback/status_badge.dart';
 import '../../../core/widgets/media/net_image.dart';
+import '../../account/application/capabilities_provider.dart';
 import '../../chat/chat_strings.dart';
 import '../../saved/presentation/save_button.dart';
 import '../application/explore_providers.dart';
@@ -20,7 +21,8 @@ import 'widgets/location_line.dart';
 
 /// Figma "ReCraft · Craftsman Profile" (166:456) from `GET /craftsmen/{id}`. "Completed
 /// projects" becomes the review count, which the backend has; services with their starting
-/// prices are added. Contact and Request Quote arrive with Chat and Jobs.
+/// prices are added. Contact and Request Quote arrive with Chat and Jobs. A craftsman looking at
+/// their own profile sees it as customers do, without the contact, quote and save actions.
 class CraftsmanProfileScreen extends ConsumerWidget {
   const CraftsmanProfileScreen({super.key, required this.id});
 
@@ -28,8 +30,9 @@ class CraftsmanProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final ownId = ref.watch(capabilitiesProvider).value?.craftsman.profileId;
     return switch (ref.watch(craftsmanProvider(id))) {
-      AsyncData(:final value) => _Profile(craftsman: value),
+      AsyncData(:final value) => _Profile(craftsman: value, isOwn: ownId == id),
       AsyncError(:final error) => DetailPlaceholder(
         error: error,
         onRetry: () => ref.invalidate(craftsmanProvider(id)),
@@ -40,9 +43,12 @@ class CraftsmanProfileScreen extends ConsumerWidget {
 }
 
 class _Profile extends StatelessWidget {
-  const _Profile({required this.craftsman});
+  const _Profile({required this.craftsman, required this.isOwn});
 
   final Craftsman craftsman;
+
+  /// The signed-in craftsman's own profile.
+  final bool isOwn;
 
   @override
   Widget build(BuildContext context) {
@@ -71,16 +77,29 @@ class _Profile extends StatelessWidget {
     );
 
     return DetailScaffold(
-      actions: [SaveButton(type: ExploreKind.craftsmen.savedType, id: c.id, size: 44)],
-      bottomBar: DetailActionBar(
-        secondaryLabel: ExploreStrings.contactCraftsman,
-        onSecondary: () => ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text(ChatStrings.craftsmanChat))),
-        primaryLabel: ExploreStrings.requestQuote,
-        onPrimary: () => showComingSoon(context, ExploreStrings.quoteRequests),
-      ),
+      actions: [if (!isOwn) SaveButton(type: ExploreKind.craftsmen.savedType, id: c.id, size: 44)],
+      bottomBar: isOwn
+          ? null
+          : DetailActionBar(
+              secondaryLabel: ExploreStrings.contactCraftsman,
+              onSecondary: () => ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(const SnackBar(content: Text(ChatStrings.craftsmanChat))),
+              primaryLabel: ExploreStrings.requestQuote,
+              onPrimary: () => showComingSoon(context, ExploreStrings.quoteRequests),
+            ),
       children: [
+        if (isOwn)
+          const Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: StatusBadge(
+                label: ExploreStrings.yourProfile,
+                icon: Icons.visibility_outlined,
+              ),
+            ),
+          ),
         SizedBox(
           height: 200,
           child: Hero(

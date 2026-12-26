@@ -13,6 +13,7 @@ import '../../../core/widgets/feedback/empty_state.dart';
 import '../../../core/widgets/feedback/reason_sheet.dart';
 import '../../../core/widgets/feedback/skeleton.dart';
 import '../../../core/widgets/icons/app_icon.dart';
+import '../../../core/widgets/media/net_image.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
 import '../../chat/domain/conversation.dart';
 import '../../chat/presentation/open_chat.dart';
@@ -119,6 +120,8 @@ class _Details extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: Row(
               children: [
+                SizedBox(width: 72, height: 60, child: NetImage(url: item.thumbUrl, radius: 8)),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

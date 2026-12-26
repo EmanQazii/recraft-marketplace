@@ -35,7 +35,9 @@ void main() {
 
     await tapText(tester, PurchasingStrings.continueToRequest);
     expect(find.text('Amina Khan'), findsOneWidget);
-    expect(find.text('+ PKR 250 delivery'), findsOneWidget);
+    final fee = find.text('+ PKR 250 delivery');
+    await tester.scrollUntilVisible(fee, 150, scrollable: find.byType(Scrollable).first);
+    expect(fee, findsOneWidget);
     final reason = find.text('Platform transport is not offered for this item yet.');
     await tester.scrollUntilVisible(reason, 150, scrollable: find.byType(Scrollable).first);
     expect(reason, findsOneWidget);
@@ -57,6 +59,37 @@ void main() {
 
     expect(find.text(PurchasingStrings.submittedTitle), findsOneWidget);
     expect(find.text('RC-501'), findsOneWidget);
+  });
+
+  testWidgets('a delivery location chosen at checkout is saved and used for the fees', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    await _addAndOpenItems(tester, 'Fir Wood Offcuts');
+    await tapText(tester, PurchasingStrings.continueToRequest);
+    expect(find.text(PurchasingStrings.noLocationBody), findsOneWidget);
+
+    await tapText(tester, PurchasingStrings.chooseCity);
+    await tester.enterText(find.byType(EditableText).last, 'Lahore');
+    await play(tester);
+    await tapOn(tester, find.text('Lahore').last);
+
+    final saved = app.backend.requests.lastWhere((r) => r.method == 'PUT').data as Map;
+    expect(saved['location'], {'lat': 31.5204, 'lng': 74.3587});
+    expect(saved['styles'], ['rustic'], reason: 'the other preferences are sent back unchanged');
+    final estimate = app.backend.requests.lastWhere((r) => r.path == '/delivery/estimate');
+    expect(estimate.queryParameters['lat'], 31.5204);
+    expect(find.text('Lahore'), findsOneWidget);
+    expect(find.text(PurchasingStrings.cityCentreNote), findsOneWidget);
+
+    await tapText(tester, 'Seller delivery');
+    await fill(tester, PurchasingStrings.address, 'House 4, Model Town');
+    await tapOn(tester, _button(PurchasingStrings.submit));
+    final sent = app.backend.requests.lastWhere((r) => r.path == '/orders').data as Map;
+    expect(sent['ship_to'], {
+      'address': 'House 4, Model Town',
+      'location': {'lat': 31.5204, 'lng': 74.3587},
+    });
   });
 
   testWidgets('items that fail stay selected and say why', (tester) async {

@@ -155,6 +155,18 @@ const deliveryEstimate = {
   'note': 'Estimates only.',
 };
 
+/// `GET /me/preferences` for a buyer who has not saved a location yet.
+const buyerPreferences = {
+  'spaces': <String>[],
+  'styles': ['rustic'],
+  'colours': <String>[],
+  'categories': <String>[],
+  'budget_min': null,
+  'budget_max': null,
+  'skill_level': null,
+  'location': null,
+};
+
 Map<String, Object?> order(
   int id, {
   String status = 'placed',

@@ -34,6 +34,7 @@ from app.engine.search import Seller, estimate_delivery
 from app.models import (
     CraftsmanProfile,
     Dispute,
+    Image,
     Job,
     Listing,
     MaterialType,
@@ -53,12 +54,14 @@ from app.schemas.common import PageParams, paginate
 from app.schemas.orders import (
     DELIVERY_STATUS,
     PHONE_HIDDEN_NOTE,
+    OrderItemOut,
     OrderOut,
     PlacementOut,
     PlaceOrderIn,
 )
 from app.schemas.plans import DestinationIn, plan_result
 from app.services import delivery as delivery_svc
+from app.services import images as image_svc
 from app.services import listings as listing_svc
 from app.services import notifications, order_flow
 from app.services import products as product_svc
@@ -436,7 +439,7 @@ def order_out(db: Session, viewer: User, order: Order) -> OrderOut:
         items_total=order.items_total, total=order.total, expires_at=order.expires_at,
         confirmed_at=order.confirmed_at, completed_at=order.completed_at, closed_at=order.closed_at,
         cancel_reason=order.cancel_reason, buyer_note=order.buyer_note, created_at=order.created_at,
-        updated_at=order.updated_at, items=list(items), history=list(history),
+        updated_at=order.updated_at, items=_items_with_photos(db, list(items)), history=list(history),
         contact=dict(name=other_name, phone=other.phone if visible else None, phone_visible=visible,
                      note=None if visible else PHONE_HIDDEN_NOTE),
         actions=order_flow.available_actions(db, viewer, order),
@@ -444,6 +447,27 @@ def order_out(db: Session, viewer: User, order: Order) -> OrderOut:
         dispute_until=order_flow.dispute_until(db, order) if order.status == "completed" else None,
         dispute=dispute_brief(db, order),
     )
+
+
+def _items_with_photos(db: Session, items: list[OrderItem]) -> list[OrderItemOut]:
+    """Each line with its listing's or product's cover photo (the primary one, else the first)."""
+    listing_ids = [i.listing_id for i in items if i.listing_id is not None]
+    product_ids = [i.product_id for i in items if i.product_id is not None]
+    covers: dict[tuple[str, int], Image] = {}
+    if listing_ids or product_ids:
+        stmt = (select(Image).where(or_(Image.listing_id.in_(listing_ids), Image.product_id.in_(product_ids)))
+                .order_by(Image.is_primary.desc(), Image.sort_order, Image.id))
+        for im in db.scalars(stmt):
+            key = ("listing", im.listing_id) if im.listing_id is not None else ("product", im.product_id)
+            covers.setdefault(key, im)
+    out = []
+    for item in items:
+        key = ("listing", item.listing_id) if item.listing_id is not None else ("product", item.product_id)
+        cover = covers.get(key)
+        line = OrderItemOut.model_validate(item)
+        line.photo = image_svc.to_out(cover) if cover is not None else None
+        out.append(line)
+    return out
 
 
 def _transport_out(db: Session, order: Order, visible: bool) -> dict[str, Any] | None:

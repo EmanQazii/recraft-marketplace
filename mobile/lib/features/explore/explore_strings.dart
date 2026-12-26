@@ -97,6 +97,7 @@ abstract final class ExploreStrings {
   static const requestProduct = 'Request Product';
   static const contactCraftsman = 'Contact Craftsman';
   static const requestQuote = 'Request Quote';
+  static const yourProfile = 'Your public profile, as customers see it';
   static const chat = 'Chat';
   static const purchaseRequests = 'Purchase requests';
   static const quoteRequests = 'Quote requests';

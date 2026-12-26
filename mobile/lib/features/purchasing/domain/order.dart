@@ -56,6 +56,8 @@ class OrderItem {
     required this.lineTotal,
     this.listingId,
     this.productId,
+    this.photoUrl,
+    this.thumbUrl,
   });
 
   factory OrderItem.fromJson(Json json) => OrderItem(
@@ -65,6 +67,8 @@ class OrderItem {
     lineTotal: json['line_total'] as int,
     listingId: json['listing_id'] as int?,
     productId: json['product_id'] as int?,
+    photoUrl: (json['photo'] as Json?)?['url'] as String?,
+    thumbUrl: (json['photo'] as Json?)?['thumb_url'] as String?,
   );
 
   final String title;
@@ -73,6 +77,10 @@ class OrderItem {
   final int lineTotal;
   final int? listingId;
   final int? productId;
+
+  /// The listing's or product's cover photo, if it has one.
+  final String? photoUrl;
+  final String? thumbUrl;
 }
 
 @immutable

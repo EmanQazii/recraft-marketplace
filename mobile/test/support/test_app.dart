@@ -90,6 +90,8 @@ Map<String, Object?> authBody() => {
       {'listing': <int>[], 'template': <int>[], 'product': <int>[], 'craftsman': <int>[]},
     ),
     ('GET', '/delivery/estimate') => (200, deliveryEstimate),
+    ('GET', '/me/preferences') => (200, buyerPreferences),
+    ('PUT', '/me/preferences') => (200, body),
     ('POST', '/orders') =>
       body['listing_id'] == 2
           ? (409, apiError('OPEN_ORDER_EXISTS', 'You already have an open order for this item.'))

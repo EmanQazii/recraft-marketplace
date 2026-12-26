@@ -32,6 +32,19 @@ abstract final class PurchasingStrings {
   static String deliveryFee(int fee) => '+ ${Formats.money(fee)} delivery';
   static const unavailable = 'Unavailable for this selection';
   static const checking = 'Checking delivery options…';
+  static const deliveryLocation = 'Delivery location';
+  static const noLocationBody =
+      'Add where the items should go to see seller delivery and ReCraft transport fees.';
+  static const useMyLocation = 'Use My Location';
+  static const chooseCity = 'Choose City';
+  static const locating = 'Finding you…';
+  static const currentLocation = 'Your current location';
+  static String near(String city) => 'Near $city';
+  static const cityCentreNote =
+      'Fees use the city centre. Use your location for a closer estimate.';
+  static const searchCity = 'Search cities';
+  static const noCity = 'No city by that name.';
+  static const locationNotSaved = 'Your location could not be saved. Try again.';
   static const address = 'Delivery address';
   static const addressHint = 'House, street, area and a landmark';
   static const addressRequired = 'Enter where the items should be delivered.';

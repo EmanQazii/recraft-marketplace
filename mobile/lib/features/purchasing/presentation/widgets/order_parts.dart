@@ -5,6 +5,7 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens/app_dimens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/cards/surface_card.dart';
+import '../../../../core/widgets/media/net_image.dart';
 import '../../domain/order.dart';
 import '../../purchasing_strings.dart';
 
@@ -191,37 +192,50 @@ class OrderListCard extends StatelessWidget {
         onTap: onTap,
         child: SurfaceCard(
           radius: 16,
-          child: Column(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '$first$more',
+              SizedBox(
+                width: 64,
+                height: 64,
+                child: NetImage(url: order.items.firstOrNull?.thumbUrl, radius: 10),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '$first$more',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: type.cardTitle.copyWith(fontSize: 17, color: palette.textStrong),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        OrderStatusPill(status: order.status),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${order.reference} · ${order.providerName} · ${Formats.date(order.createdAt)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: type.cardTitle.copyWith(fontSize: 17, color: palette.textStrong),
+                      style: type.micro.copyWith(color: palette.textSubtle),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  OrderStatusPill(status: order.status),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${order.reference} · ${order.providerName} · ${Formats.date(order.createdAt)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: type.micro.copyWith(color: palette.textSubtle),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                Formats.money(order.total),
-                style: type.label.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: palette.primary,
+                    const SizedBox(height: 6),
+                    Text(
+                      Formats.money(order.total),
+                      style: type.label.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: palette.primary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
