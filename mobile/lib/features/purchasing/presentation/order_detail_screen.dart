@@ -9,6 +9,7 @@ import '../../../core/theme/tokens/app_dimens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/cards/surface_card.dart';
+import '../../../core/widgets/feedback/confirm_sheet.dart';
 import '../../../core/widgets/feedback/empty_state.dart';
 import '../../../core/widgets/feedback/reason_sheet.dart';
 import '../../../core/widgets/feedback/skeleton.dart';
@@ -18,6 +19,8 @@ import '../../../core/widgets/navigation/app_bars.dart';
 import '../../chat/domain/conversation.dart';
 import '../../chat/presentation/open_chat.dart';
 import '../../explore/explore_strings.dart';
+import '../../reviews/application/reviews_providers.dart';
+import '../../reviews/presentation/widgets/rate_prompt_card.dart';
 import '../application/orders_providers.dart';
 import '../data/orders_repository.dart';
 import '../domain/order.dart';
@@ -25,8 +28,9 @@ import '../purchasing_strings.dart';
 import 'widgets/order_parts.dart';
 
 /// Figma "ReCraft · Purchase Request Details" (171:1605) from `GET /orders/{id}`, with a
-/// timeline of the order's history and the buyer's actions the backend allows now
-/// (cancel, accept or decline a revised fee). Pull to refresh.
+/// timeline of the order's history and the buyer's actions the backend allows now (cancel,
+/// accept or decline a revised fee, mark received, report a problem to the admin as a
+/// dispute). A completed order asks for a review of the seller or maker. Pull to refresh.
 class OrderDetailScreen extends ConsumerWidget {
   const OrderDetailScreen({super.key, required this.id});
 
@@ -35,6 +39,11 @@ class OrderDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final order = ref.watch(orderProvider(id));
+    // The seller may have completed it since the review list was loaded.
+    ref.listen(orderProvider(id), (before, now) {
+      final done = now.value?.status == OrderStatus.completed;
+      if (done && before?.value?.status != OrderStatus.completed) ref.invalidate(toReviewProvider);
+    });
     return Scaffold(
       appBar: const AppHeaderBar(title: PurchasingStrings.requestDetails),
       body: switch (order) {
@@ -104,6 +113,17 @@ class _Details extends StatelessWidget {
               ),
           ],
         ),
+      ),
+      Consumer(
+        builder: (context, ref, _) {
+          final prompt = ref.watch(orderToReviewProvider(o.id));
+          return prompt == null
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: RatePromptCard(subject: prompt),
+                );
+        },
       ),
       const SizedBox(height: AppSpacing.md),
       _Pairs(
@@ -277,9 +297,14 @@ class _ActionsState extends ConsumerState<_Actions> {
       ref
         ..invalidate(orderProvider(widget.order.id))
         ..invalidate(myOrdersProvider);
-      if (action != 'accept-fee') {
-        messenger.showSnackBar(const SnackBar(content: Text(PurchasingStrings.cancelled)));
-      }
+      if (action == 'received') ref.invalidate(toReviewProvider);
+      final done = switch (action) {
+        'accept-fee' => PurchasingStrings.feeAccepted,
+        'received' => PurchasingStrings.receivedDone,
+        'dispute' => PurchasingStrings.disputeSent,
+        _ => PurchasingStrings.cancelled,
+      };
+      messenger.showSnackBar(SnackBar(content: Text(done)));
     } on ApiException catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(error.message)));
     } finally {
@@ -300,6 +325,30 @@ class _ActionsState extends ConsumerState<_Actions> {
     if (reason != null) await _run('cancel', reason: reason.isEmpty ? null : reason);
   }
 
+  Future<void> _received() async {
+    final yes = await showConfirmSheet(
+      context,
+      title: PurchasingStrings.receivedTitle,
+      message: PurchasingStrings.receivedBody,
+      confirmLabel: PurchasingStrings.receivedConfirm,
+      cancelLabel: PurchasingStrings.notYet,
+    );
+    if (yes) await _run('received');
+  }
+
+  Future<void> _dispute() async {
+    final reason = await showReasonSheet(
+      context,
+      title: PurchasingStrings.disputeTitle,
+      message: PurchasingStrings.disputeBody,
+      confirmLabel: PurchasingStrings.disputeSend,
+      cancelLabel: PurchasingStrings.keepWaiting,
+      hint: PurchasingStrings.disputeHint,
+      reasonRequired: true,
+    );
+    if (reason != null && reason.isNotEmpty) await _run('dispute', reason: reason);
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -316,11 +365,45 @@ class _ActionsState extends ConsumerState<_Actions> {
           label: PurchasingStrings.declineFee,
           onPressed: _busy ? null : () => _run('decline-fee'),
         ),
+      ] else if (o.can('received')) ...[
+        AppButton.primary(label: PurchasingStrings.received, loading: _busy, onPressed: _received),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          children: [
+            Expanded(
+              child: AppButton.secondary(
+                label: PurchasingStrings.contactSeller,
+                onPressed: () => openChat(context, ref, ChatContext.order, o.id),
+              ),
+            ),
+            if (o.can('dispute')) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: AppButton.secondary(
+                  label: PurchasingStrings.notReceived,
+                  onPressed: _busy ? null : _dispute,
+                ),
+              ),
+            ],
+          ],
+        ),
+        if (o.can('cancel'))
+          TextButton(
+            onPressed: _busy ? null : _cancel,
+            child: const Text(PurchasingStrings.cancelRequest),
+          ),
       ] else ...[
         AppButton.primary(
           label: PurchasingStrings.contactSeller,
           onPressed: () => openChat(context, ref, ChatContext.order, o.id),
         ),
+        if (o.can('dispute')) ...[
+          const SizedBox(height: AppSpacing.xs),
+          AppButton.secondary(
+            label: PurchasingStrings.reportProblem,
+            onPressed: _busy ? null : _dispute,
+          ),
+        ],
         if (o.can('cancel')) ...[
           const SizedBox(height: AppSpacing.xs),
           AppButton.secondary(

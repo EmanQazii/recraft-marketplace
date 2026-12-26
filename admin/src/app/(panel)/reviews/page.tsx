@@ -21,7 +21,8 @@ const columns: Column<AdminReview>[] = [
       <span className="flex flex-col">
         <span className="line-clamp-2 font-normal text-text">{r.comment || <em className="text-muted">No comment</em>}</span>
         <span className="text-xs font-normal text-muted">
-          {r.reviewer_name} · {r.product_title ?? (r.job_id ? `Job #${r.job_id}` : r.order_id ? `Order #${r.order_id}` : "")}
+          {r.reviewer_name} · {r.seller_id ? "Seller" : "Craftsman"} ·{" "}
+          {r.product_title ?? r.item_title ?? (r.job_id ? `Job #${r.job_id}` : r.order_id ? `Order #${r.order_id}` : "")}
         </span>
       </span>
     ),
@@ -32,15 +33,20 @@ const columns: Column<AdminReview>[] = [
 ];
 
 export default function ReviewsPage() {
-  const { values, offset, set } = useUrlState({ hidden: "", max_rating: "", craftsman_id: "" });
+  const { values, offset, set } = useUrlState({ hidden: "", max_rating: "", craftsman_id: "", seller_id: "" });
   const list = usePage<AdminReview>(
     "/admin/reviews",
-    { hidden: values.hidden || null, max_rating: values.max_rating || null, craftsman_id: values.craftsman_id || null },
+    {
+      hidden: values.hidden || null,
+      max_rating: values.max_rating || null,
+      craftsman_id: values.craftsman_id || null,
+      seller_id: values.seller_id || null,
+    },
     offset,
   );
   return (
     <>
-      <PageHeader title="Reviews" description="Ratings buyers and customers leave for craftsmen. Hide a review that breaks the rules; it leaves the public list and the average." />
+      <PageHeader title="Reviews" description="Ratings buyers leave for craftsmen (jobs and products) and sellers (materials). Hide a review that breaks the rules; it leaves the public list and the average." />
       <ListCard
         filters={
           <FilterBar>

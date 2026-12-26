@@ -96,6 +96,8 @@ class SellerCard(SellerBrief):
     delivery_fee_per_km: int | None
     active_listings: int
     member_since: datetime
+    rating_avg: float | None = Field(default=None, description="From reviews of completed material orders")
+    rating_count: int = 0
 
 
 class ListingDetail(BaseModel):

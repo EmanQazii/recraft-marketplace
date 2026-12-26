@@ -1481,6 +1481,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{order_id}/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Received
+         * @description Buyer: ready or out_for_delivery -> completed: you have the items. The provider can
+         *     still complete it themselves; if the items never came, dispute the order instead.
+         */
+        post: operations["received_api_v1_orders__order_id__received_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{order_id}/cancel": {
         parameters: {
             query?: never;
@@ -2087,9 +2108,9 @@ export interface paths {
         put?: never;
         /**
          * Create Review
-         * @description The customer of a completed job, or the buyer of a completed product order (T29).
-         *     REVIEW_NOT_ALLOWED before completion, REVIEW_EXISTS for a second one, SELF_DEALING for
-         *     one's own work.
+         * @description The customer of a completed job, or the buyer of a completed order (T29). Jobs and product
+         *     orders review the craftsman, material orders the seller. REVIEW_NOT_ALLOWED before
+         *     completion, REVIEW_EXISTS for a second one, SELF_DEALING for one's own work.
          */
         post: operations["create_review_api_v1_reviews_post"];
         delete?: never;
@@ -2107,7 +2128,7 @@ export interface paths {
         };
         /**
          * To Write
-         * @description The review prompt: completed jobs and product orders with no review yet.
+         * @description The review prompt: completed jobs and orders with no review yet.
          */
         get: operations["to_write_api_v1_reviews_to_write_get"];
         put?: never;
@@ -2129,7 +2150,8 @@ export interface paths {
         put?: never;
         /**
          * Reply
-         * @description The reviewed craftsman replies once (REPLY_EXISTS after that).
+         * @description The reviewed craftsman or seller replies once (NOT_OWNER for anyone else, REPLY_EXISTS
+         *     after that). A suspended provider can still reply.
          */
         post: operations["reply_api_v1_reviews__review_id__reply_post"];
         delete?: never;
@@ -2150,6 +2172,26 @@ export interface paths {
          * @description Visible reviews of an approved craftsman, newest first, with the profile's average.
          */
         get: operations["craftsman_reviews_api_v1_craftsmen__craftsman_id__reviews_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sellers/{seller_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Seller Reviews
+         * @description Visible reviews of an approved seller from completed material orders, with the average.
+         */
+        get: operations["seller_reviews_api_v1_sellers__seller_id__reviews_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3823,8 +3865,21 @@ export interface components {
              * @description First name only, as shown publicly
              */
             reviewer_name: string;
-            /** Craftsman Id */
-            craftsman_id: number;
+            /**
+             * Craftsman Id
+             * @description Set for job and product-order reviews
+             */
+            craftsman_id: number | null;
+            /**
+             * Seller Id
+             * @description Set for material-order reviews
+             */
+            seller_id: number | null;
+            /**
+             * Item Title
+             * @description Seller reviews: the first item of the order
+             */
+            item_title?: string | null;
             /** Job Id */
             job_id: number | null;
             /** Order Id */
@@ -5857,6 +5912,8 @@ export interface components {
             thickness_mm: number | null;
             /** Grade */
             grade: ("A" | "B" | "C") | null;
+            /** @description The listing's or product's cover photo, if it has one */
+            photo?: components["schemas"]["ImageOut"] | null;
         };
         /** OrderOut */
         OrderOut: {
@@ -8005,7 +8062,8 @@ export interface components {
         };
         /**
          * ReviewIn
-         * @description Exactly one of job_id or order_id. A product order only; material orders are not reviewed.
+         * @description Exactly one of job_id or order_id. A job or product order reviews the craftsman; a material
+         *     order reviews the seller.
          */
         ReviewIn: {
             /** Job Id */
@@ -8030,8 +8088,21 @@ export interface components {
              * @description First name only, as shown publicly
              */
             reviewer_name: string;
-            /** Craftsman Id */
-            craftsman_id: number;
+            /**
+             * Craftsman Id
+             * @description Set for job and product-order reviews
+             */
+            craftsman_id: number | null;
+            /**
+             * Seller Id
+             * @description Set for material-order reviews
+             */
+            seller_id: number | null;
+            /**
+             * Item Title
+             * @description Seller reviews: the first item of the order
+             */
+            item_title?: string | null;
             /** Job Id */
             job_id: number | null;
             /** Order Id */
@@ -8271,6 +8342,16 @@ export interface components {
              * Format: date-time
              */
             member_since: string;
+            /**
+             * Rating Avg
+             * @description From reviews of completed material orders
+             */
+            rating_avg?: number | null;
+            /**
+             * Rating Count
+             * @default 0
+             */
+            rating_count: number;
         };
         /** SellerProfileIn */
         SellerProfileIn: {
@@ -8623,7 +8704,7 @@ export interface components {
         };
         /**
          * ToReviewOut
-         * @description A completed job or product order the user can still review (the review prompt).
+         * @description A completed job or order the user can still review (the review prompt).
          */
         ToReviewOut: {
             /**
@@ -8636,9 +8717,17 @@ export interface components {
             /** Order Id */
             order_id: number | null;
             /** Craftsman Id */
-            craftsman_id: number;
-            /** Craftsman Name */
-            craftsman_name: string;
+            craftsman_id: number | null;
+            /**
+             * Seller Id
+             * @description Material orders: the seller to review
+             */
+            seller_id: number | null;
+            /**
+             * Provider Name
+             * @description The craftsman's or seller's name
+             */
+            provider_name: string;
             /** Title */
             title: string;
             /** Completed At */
@@ -11852,6 +11941,37 @@ export interface operations {
             };
         };
     };
+    received_api_v1_orders__order_id__received_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     cancel_api_v1_orders__order_id__cancel_post: {
         parameters: {
             query?: never;
@@ -12874,6 +12994,40 @@ export interface operations {
             header?: never;
             path: {
                 craftsman_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seller_reviews_api_v1_sellers__seller_id__reviews_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                seller_id: number;
             };
             cookie?: never;
         };
@@ -14773,6 +14927,7 @@ export interface operations {
                 /** @description true for hidden only, false for visible */
                 hidden?: boolean | null;
                 craftsman_id?: number | null;
+                seller_id?: number | null;
                 max_rating?: number | null;
                 limit?: number;
                 offset?: number;

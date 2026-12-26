@@ -74,10 +74,14 @@ export default function ReviewDetailPage({ params }: { params: Promise<{ id: str
                 columns={1}
                 items={[
                   ["Reviewer", <Link key="u" href={`/users/${r.reviewer_id}`} className="text-primary hover:underline">{r.reviewer_name}</Link>],
-                  ["Craftsman", <Link key="c" href={`/approvals/craftsman/${r.craftsman_id}`} className="text-primary hover:underline">Craftsman #{r.craftsman_id}</Link>],
-                  ["For", r.product_id ? <Link key="p" href={`/products/${r.product_id}`} className="text-primary hover:underline">{r.product_title ?? `Product #${r.product_id}`}</Link> : r.job_id ? <Link key="j" href={`/jobs/${r.job_id}`} className="text-primary hover:underline">Job #{r.job_id}</Link> : "—"],
+                  r.seller_id
+                    ? ["Seller", <Link key="s" href={`/approvals/seller/${r.seller_id}`} className="text-primary hover:underline">Seller #{r.seller_id}</Link>]
+                    : ["Craftsman", <Link key="c" href={`/approvals/craftsman/${r.craftsman_id}`} className="text-primary hover:underline">Craftsman #{r.craftsman_id}</Link>],
+                  ["For", r.product_id ? <Link key="p" href={`/products/${r.product_id}`} className="text-primary hover:underline">{r.product_title ?? `Product #${r.product_id}`}</Link> : r.job_id ? <Link key="j" href={`/jobs/${r.job_id}`} className="text-primary hover:underline">Job #{r.job_id}</Link> : r.item_title ?? "—"],
                   ["Order", r.order_id ? <Link key="o" href={`/orders/${r.order_id}`} className="text-primary hover:underline">Order #{r.order_id}</Link> : "—"],
-                  ["Other reviews", <Link key="a" href={`/reviews?craftsman_id=${r.craftsman_id}`} className="text-primary hover:underline">This craftsman</Link>],
+                  r.seller_id
+                    ? ["Other reviews", <Link key="a" href={`/reviews?seller_id=${r.seller_id}`} className="text-primary hover:underline">This seller</Link>]
+                    : ["Other reviews", <Link key="a" href={`/reviews?craftsman_id=${r.craftsman_id}`} className="text-primary hover:underline">This craftsman</Link>],
                 ]}
               />
             </CardBody>

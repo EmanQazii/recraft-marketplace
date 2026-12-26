@@ -9,6 +9,9 @@ import '../../chat/domain/conversation.dart';
 import '../../chat/presentation/open_chat.dart';
 import '../../purchasing/domain/cart_item.dart';
 import '../../purchasing/presentation/add_to_items.dart';
+import '../../reviews/application/reviews_providers.dart';
+import '../../reviews/presentation/widgets/review_list.dart';
+import '../../reviews/reviews_strings.dart';
 import '../../saved/presentation/save_button.dart';
 import '../application/explore_providers.dart';
 import '../domain/product.dart';
@@ -164,6 +167,13 @@ class _ProductDetail extends ConsumerWidget {
               ),
             ),
           ),
+        DetailSection(
+          title: ReviewsStrings.reviews,
+          child: ReviewList(
+            reviews: ref.watch(productReviewsProvider(p.id)),
+            revieweeName: p.maker.name,
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
         SimilarItems(
           query: SearchQuery(kind: ExploreKind.products, category: p.category.slug),

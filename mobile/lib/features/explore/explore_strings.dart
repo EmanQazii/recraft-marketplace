@@ -72,6 +72,7 @@ abstract final class ExploreStrings {
   static const productDetails = 'Product Details';
   static const description = 'Description';
   static const seller = 'Seller';
+  static const sellerReviews = 'Seller reviews';
   static const maker = 'Maker';
   static const moreLikeThis = 'More Like This';
   static const dimensions = 'Dimensions';

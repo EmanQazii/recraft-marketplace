@@ -47,7 +47,8 @@ abstract final class ApplyStrings {
   static const useMyLocation = 'Use My Current Location';
   static const locating = 'Finding you…';
   static const pinFromDevice = 'Pin set from your current location';
-  static String pinFromCity(String city) => 'Pin set at the centre of $city. Use your current location for an exact pin.';
+  static String pinFromCity(String city) =>
+      'Pin set at the centre of $city. Use your current location for an exact pin.';
   static const pinSaved = 'Pin saved on your profile';
   static const pinRequired = 'Choose your city or use your current location to continue.';
   static const cityCentreNote =

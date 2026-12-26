@@ -60,20 +60,24 @@ class Dispute(TimestampMixin, Base):
 
 
 class Review(TimestampMixin, Base):
-    """One review per completed job or product order (C9, DB10). Craftsman reply is a column."""
+    """One review per completed job or order (C9, DB10), about one craftsman (jobs, product
+    orders) or one seller (material orders). The reviewee's reply is a column."""
 
     __tablename__ = "reviews"
     __table_args__ = (
         exactly_one("job_id", "order_id", name="exactly_one_subject"),
+        exactly_one("craftsman_id", "seller_id", name="exactly_one_reviewee"),
         CheckConstraint("rating BETWEEN 1 AND 5", name="rating_range"),
-        CheckConstraint("order_id IS NULL OR product_id IS NOT NULL", name="order_review_has_product"),
+        CheckConstraint("order_id IS NULL OR product_id IS NOT NULL OR seller_id IS NOT NULL",
+                        name="order_review_has_product"),
     )
 
     id: Mapped[int] = pk()
     reviewer_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), index=True, nullable=False)
-    craftsman_id: Mapped[int] = mapped_column(
-        ForeignKey("craftsman_profiles.id", ondelete="RESTRICT"), index=True, nullable=False
+    craftsman_id: Mapped[int | None] = mapped_column(
+        ForeignKey("craftsman_profiles.id", ondelete="RESTRICT"), index=True
     )
+    seller_id: Mapped[int | None] = mapped_column(ForeignKey("seller_profiles.id", ondelete="RESTRICT"), index=True)
     job_id: Mapped[int | None] = mapped_column(ForeignKey("jobs.id", ondelete="RESTRICT"), unique=True)
     order_id: Mapped[int | None] = mapped_column(ForeignKey("orders.id", ondelete="RESTRICT"), unique=True)
     product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id", ondelete="RESTRICT"), index=True)

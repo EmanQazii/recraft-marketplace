@@ -273,17 +273,19 @@ def item_moderated(db: Session, item_type: str, item_id: int, title: str, owner_
 
 def _review_payload(review) -> dict[str, Any]:
     return {"review_id": review.id, "job_id": review.job_id, "order_id": review.order_id,
-            "product_id": review.product_id}
+            "product_id": review.product_id, "craftsman_id": review.craftsman_id, "seller_id": review.seller_id}
 
 
-def review_received(db: Session, review, craftsman_user_id: int) -> None:
+def review_received(db: Session, review, reviewee_user_id: int) -> None:
+    """To the craftsman (crafting chip) or the seller (selling chip) who was reviewed."""
     stars = "star" if review.rating == 1 else "stars"
-    notify(db, craftsman_user_id, "review.received", CRAFTING, f"New review: {review.rating} {stars}",
+    chip = SELLING if review.seller_id is not None else CRAFTING
+    notify(db, reviewee_user_id, "review.received", chip, f"New review: {review.rating} {stars}",
            review.comment, _review_payload(review))
 
 
-def review_replied(db: Session, review, craftsman_name: str) -> None:
-    notify(db, review.reviewer_id, "review.replied", BUYING, f"{craftsman_name} replied to your review",
+def review_replied(db: Session, review, reviewee_name: str) -> None:
+    notify(db, review.reviewer_id, "review.replied", BUYING, f"{reviewee_name} replied to your review",
            review.reply, _review_payload(review))
 
 

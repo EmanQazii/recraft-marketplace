@@ -41,6 +41,7 @@ import '../../features/purchasing/presentation/order_detail_screen.dart';
 import '../../features/purchasing/presentation/purchase_request_screen.dart';
 import '../../features/purchasing/presentation/request_submitted_screen.dart';
 import '../../features/purchasing/presentation/selected_items_screen.dart';
+import '../../features/reviews/presentation/to_review_screen.dart';
 import '../../features/saved/presentation/saved_items_screen.dart';
 import '../../features/seller/presentation/listing_form_screen.dart';
 import '../../features/seller/presentation/my_listings_screen.dart';
@@ -195,6 +196,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.orders,
         pageBuilder: (context, state) => PageTransitions.rise(state, const MyOrdersScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.toReview,
+        pageBuilder: (context, state) => PageTransitions.rise(state, const ToReviewScreen()),
       ),
       GoRoute(
         path: AppRoutes.orderPattern,

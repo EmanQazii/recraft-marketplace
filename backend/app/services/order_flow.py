@@ -86,10 +86,10 @@ TRANSITIONS: dict[tuple[str, str], Move] = {
     ("confirmed", "out_for_delivery"): _m(PROVIDER),  # delivery
     ("confirmed", "cancelled"): _m(BUYER, PROVIDER, restores=True),
     ("confirmed", "expired"): _m(SYSTEM, restores=True),
-    ("ready", "completed"): _m(PROVIDER),  # cash received
+    ("ready", "completed"): _m(PROVIDER, BUYER),  # cash received, or the buyer has the items
     ("ready", "expired"): _m(SYSTEM, restores=True),  # not collected
     ("ready", "cancelled"): _m(BUYER, PROVIDER, restores=True),
-    ("out_for_delivery", "completed"): _m(PROVIDER),
+    ("out_for_delivery", "completed"): _m(PROVIDER, BUYER),
     ("out_for_delivery", "cancelled"): _m(PROVIDER, restores=True),  # delivery failed
     # Disputes (C32, task 5.10).
     ("ready", "disputed"): _m(BUYER, PROVIDER),
@@ -126,6 +126,7 @@ BUYER_ACTIONS: dict[str, tuple[tuple[str, ...], str]] = {
     "accept_fee": (("fee_revised",), "confirmed"),
     "decline_fee": (("fee_revised",), "cancelled"),
     "cancel": (("placed", "confirmed", "ready"), "cancelled"),
+    "received": (("ready", "out_for_delivery"), "completed"),  # the buyer has the items
 }
 # A suspended provider can still finish or cancel open work, but not take on more (C24).
 SUSPENDED_BLOCKED = ("confirm", "revise_fee")

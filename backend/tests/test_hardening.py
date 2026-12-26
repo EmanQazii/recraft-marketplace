@@ -21,7 +21,7 @@ PUBLIC = {
     ("GET", "/craftsmen"), ("GET", "/craftsmen/{craftsman_id}"), ("GET", "/craftsmen/{craftsman_id}/reviews"),
     ("GET", "/listings"), ("GET", "/listings/{listing_id}"), ("GET", "/listings/{listing_id}/projects"),
     ("GET", "/products"), ("GET", "/products/categories"), ("GET", "/products/{product_id}"),
-    ("GET", "/products/{product_id}/reviews"),
+    ("GET", "/products/{product_id}/reviews"), ("GET", "/sellers/{seller_id}/reviews"),
     ("GET", "/projects"), ("GET", "/projects/{slug}"), ("POST", "/plans/preview"),
     ("GET", "/delivery/estimate"), ("GET", "/material-types"), ("GET", "/template-categories"),
     ("POST", "/units/convert"), ("POST", "/units/parse"),

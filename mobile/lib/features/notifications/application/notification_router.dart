@@ -56,7 +56,8 @@ class NotificationRouter {
         final product = n.idOf('product_id');
         if (product != null) return AppRoutes.product(product);
         final order = n.idOf('order_id');
-        return order == null ? null : AppRoutes.order(order);
+        if (order == null) return null;
+        return buying ? AppRoutes.order(order) : AppRoutes.sellerRequest(order);
       default:
         return null;
     }

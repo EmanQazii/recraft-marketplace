@@ -11,6 +11,9 @@ import '../../../core/widgets/feedback/status_badge.dart';
 import '../../../core/widgets/media/net_image.dart';
 import '../../account/application/capabilities_provider.dart';
 import '../../chat/chat_strings.dart';
+import '../../reviews/application/reviews_providers.dart';
+import '../../reviews/presentation/widgets/review_list.dart';
+import '../../reviews/reviews_strings.dart';
 import '../../saved/presentation/save_button.dart';
 import '../application/explore_providers.dart';
 import '../domain/craftsman.dart';
@@ -205,6 +208,15 @@ class _Profile extends StatelessWidget {
               ],
             ),
           ),
+        DetailSection(
+          title: ReviewsStrings.reviews,
+          child: Consumer(
+            builder: (context, ref, _) => ReviewList(
+              reviews: ref.watch(craftsmanReviewsProvider(c.id)),
+              revieweeName: c.name,
+            ),
+          ),
+        ),
         if (c.portfolio.isNotEmpty)
           DetailSection(
             title: ExploreStrings.portfolio,

@@ -4,7 +4,7 @@ used in ranking, and admin hiding (C41)."""
 
 from sqlalchemy import select
 
-from app.models import AdminLog, CraftsmanProfile, Notification, Product
+from app.models import AdminLog, CraftsmanProfile, Notification, Product, SellerProfile
 from tests.actors import make_actor, skill_category
 from tests.helpers import API
 from tests.listing_helpers import image_bytes
@@ -101,11 +101,44 @@ def test_t29_product_order_review_and_product_average(client, db, admin):  # noq
     assert rating(db, CraftsmanProfile, craftsman.craftsman_id) == (3.0, 1)
 
 
-def test_t29_material_orders_are_not_reviewed(client, db, placed):  # noqa: F811
-    seller, buyer, _, o = placed()
-    complete_order(client, seller, o["id"])
-    r = review(client, buyer, order_id=o["id"])
-    assert code(r) == "REVIEW_NOT_ALLOWED" and r.json()["error"]["details"] == {"order_type": "material"}
+def test_material_orders_review_the_seller(client, db, admin, placed):  # noqa: F811
+    seller, buyer, listing, o = placed(quantity=2)
+    for step in ("confirm", "ready"):
+        ok(act(client, seller, o["id"], step))
+    assert code(review(client, buyer, order_id=o["id"])) == "REVIEW_NOT_ALLOWED"  # not completed yet
+    assert "received" in ok(client.get(f"{API}/orders/{o['id']}", headers=buyer.headers))["actions"]
+    assert ok(act(client, buyer, o["id"], "received"))["status"] == "completed"  # the buyer has the items
+
+    prompt = ok(client.get(f"{REVIEWS}/to-write", headers=buyer.headers))
+    assert [(p["kind"], p["order_id"], p["seller_id"], p["craftsman_id"]) for p in prompt] == [
+        ("order", o["id"], seller.seller_id, None)]
+    assert prompt[0]["provider_name"] == "Leftover Ply Co"
+    assert code(review(client, seller, order_id=o["id"])) == "SELF_DEALING"
+
+    r = ok(review(client, buyer, order_id=o["id"], rating=4, comment="Clean sheets, as described"), 201)
+    assert r["seller_id"] == seller.seller_id and r["craftsman_id"] is None and r["product_id"] is None
+    assert r["item_title"] == "Cheap test ply"
+    assert rating(db, SellerProfile, seller.seller_id) == (4.0, 1)
+    assert code(review(client, buyer, order_id=o["id"])) == "REVIEW_EXISTS"
+    assert ok(client.get(f"{REVIEWS}/to-write", headers=buyer.headers)) == []
+    note = db.scalars(select(Notification).where(Notification.user_id == seller.user_id,
+                                                 Notification.type == "review.received")).one()
+    assert note.chip == "selling" and note.payload["seller_id"] == seller.seller_id
+
+    public = ok(client.get(f"{API}/sellers/{seller.seller_id}/reviews"))
+    assert [x["id"] for x in public["items"]] == [r["id"]] and public["summary"] == {"rating_avg": 4.0,
+                                                                                    "rating_count": 1}
+    card = ok(client.get(f"{API}/listings/{listing['id']}"))["seller"]
+    assert (card["rating_avg"], card["rating_count"]) == (4.0, 1)
+
+    reply = f"{REVIEWS}/{r['id']}/reply"
+    assert code(client.post(reply, headers=buyer.headers, json={"reply": "Me too"})) == "NOT_OWNER"
+    assert ok(client.post(reply, headers=seller.headers, json={"reply": "Thank you"}))["reply"] == "Thank you"
+
+    ok(client.post(f"{API}/admin/reviews/{r['id']}/hide", headers=admin.headers, json={"reason": "Test"}))
+    assert rating(db, SellerProfile, seller.seller_id) == (None, 0)
+    assert [x["id"] for x in ok(client.get(f"{API}/admin/reviews", headers=admin.headers,
+                                           params={"seller_id": seller.seller_id}))["items"]] == [r["id"]]
 
 
 def test_review_body_is_validated(client, db):
@@ -149,7 +182,7 @@ def test_craftsman_replies_once_and_the_reviewer_is_told(client, db, craftsmen):
     other = make_actor(client, db, "craftsman")
     reply = f"{REVIEWS}/{rid}/reply"
     assert code(client.post(reply, headers=other.headers, json={"reply": "Thanks"})) == "NOT_OWNER"
-    assert code(client.post(reply, headers=customer.headers, json={"reply": "Thanks"})) == "CAPABILITY_REQUIRED"
+    assert code(client.post(reply, headers=customer.headers, json={"reply": "Thanks"})) == "NOT_OWNER"
     assert client.post(reply, headers=c.headers, json={"reply": "   "}).status_code == 422
     r = ok(client.post(reply, headers=c.headers, json={"reply": "Thank you, enjoy the shelf"}))
     assert r["reply"] == "Thank you, enjoy the shelf" and r["replied_at"]

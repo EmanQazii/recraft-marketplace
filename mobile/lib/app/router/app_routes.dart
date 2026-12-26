@@ -40,6 +40,7 @@ abstract final class AppRoutes {
   static const orders = '/orders';
   static const orderPattern = '/orders/:id';
   static String order(int id) => '/orders/$id';
+  static const toReview = '/reviews/to-write';
 
   // Plan: browsing project ideas, one project, the planning flow and quotes.
   static const projects = '/projects';
@@ -105,6 +106,7 @@ abstract final class AppRoutes {
       location == search ||
       location.startsWith(selectedItems) ||
       location.startsWith(orders) ||
+      location == toReview ||
       [projects, planning, '/quote-requests/'].any(location.startsWith) ||
       location == seller ||
       location == workshop ||

@@ -98,6 +98,25 @@ abstract final class PurchasingStrings {
   static const cancelReasonHint = 'Tell the seller why (required once confirmed)';
   static const keepRequest = 'Keep Request';
   static const cancelled = 'Request cancelled.';
+  static const received = "I've Received It";
+  static const receivedTitle = 'Did you get everything?';
+  static const receivedBody =
+      'This completes the request. If something is missing or not as described, report a '
+      'problem instead.';
+  static const receivedConfirm = 'Yes, I Have It';
+  static const notYet = 'Not Yet';
+  static const receivedDone = 'Marked as received.';
+  static const notReceived = "I Didn't Receive It";
+  static const reportProblem = 'Report a Problem';
+  static const disputeTitle = 'Tell ReCraft what went wrong';
+  static const disputeBody =
+      'An admin looks into it and contacts you and the seller. The request is on hold until '
+      'they decide.';
+  static const disputeHint = 'What happened? For example, the items never arrived.';
+  static const disputeSend = 'Send to ReCraft';
+  static const keepWaiting = 'Go Back';
+  static const disputeSent = 'Sent. An admin will look into it.';
+  static const feeAccepted = 'New fee accepted.';
   static String expires(DateTime at) => 'Expires ${Formats.dateTime(at)} if nobody acts.';
   static const noRequestsTitle = 'No purchase requests yet';
   static const noRequestsBody = 'Requests you send to sellers and makers appear here.';

@@ -296,7 +296,10 @@ class OpenJobCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       meta,
-                      style: type.note.copyWith(fontWeight: FontWeight.w600, color: palette.primary),
+                      style: type.note.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: palette.primary,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(

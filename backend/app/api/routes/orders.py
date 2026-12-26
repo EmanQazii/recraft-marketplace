@@ -135,6 +135,13 @@ def decline_fee(order_id: int, body: OrderActionIn | None = None, user: User = D
     return svc.order_out(db, user, flow.buyer_action(db, user, order_id, "decline_fee", reason=reason))
 
 
+@router.post("/{order_id}/received", response_model=OrderOut)
+def received(order_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Buyer: ready or out_for_delivery -> completed: you have the items. The provider can
+    still complete it themselves; if the items never came, dispute the order instead."""
+    return svc.order_out(db, user, flow.buyer_action(db, user, order_id, "received"))
+
+
 @router.post("/{order_id}/cancel", response_model=OrderOut)
 def cancel(order_id: int, body: OrderActionIn | None = None, user: User = Depends(get_current_user),
            db: Session = Depends(get_db)):

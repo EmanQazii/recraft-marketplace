@@ -37,13 +37,18 @@ abstract final class WorkshopStrings {
   static const noBoardJobsBody =
       'When a buyer near your workshop posts a job, it shows here and we notify you.';
   static String kmAway(double km) => '${km < 10 ? km.toStringAsFixed(1) : km.round()} km away';
-  static String quotesSoFar(int n) => n == 0 ? 'No quotes yet' : n == 1 ? '1 quote so far' : '$n quotes so far';
+  static String quotesSoFar(int n) => n == 0
+      ? 'No quotes yet'
+      : n == 1
+      ? '1 quote so far'
+      : '$n quotes so far';
   static String posted(DateTime when) {
     final ago = DateTime.now().difference(when);
     if (ago.inMinutes < 60) return 'Posted just now';
     if (ago.inHours < 24) return 'Posted ${ago.inHours} h ago';
     return 'Posted ${ago.inDays} ${ago.inDays == 1 ? 'day' : 'days'} ago';
   }
+
   static const matchesServices = 'Matches your services';
   static const publicJobNote =
       'A public job: any craftsman nearby can quote. Send yours, and the buyer compares the '

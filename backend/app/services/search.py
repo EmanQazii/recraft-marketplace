@@ -235,7 +235,9 @@ def detail(db: Session, user: User | None, listing_id: int, lat: float | None, l
         seller=dict(id=seller.id, business_name=seller.business_name, city=seller.city,
                     offers_delivery=seller.offers_delivery, delivery_radius_km=seller.delivery_radius_km,
                     delivery_base_fee=seller.delivery_base_fee, delivery_fee_per_km=seller.delivery_fee_per_km,
-                    active_listings=active, member_since=seller.created_at),
+                    active_listings=active, member_since=seller.created_at,
+                    rating_avg=float(seller.rating_avg) if seller.rating_avg is not None else None,
+                    rating_count=seller.rating_count),
         distance_km=km, origin=source, distance_note=DISTANCE_NOTE if source else None,
         within_delivery_radius=within, is_own=is_own, published_at=listing.published_at,
     )

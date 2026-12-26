@@ -11,6 +11,8 @@ import '../../chat/presentation/open_chat.dart';
 import '../../purchasing/application/cart_controller.dart';
 import '../../purchasing/domain/cart_item.dart';
 import '../../purchasing/presentation/add_to_items.dart';
+import '../../reviews/application/reviews_providers.dart';
+import '../../reviews/presentation/widgets/review_list.dart';
 import '../../saved/presentation/save_button.dart';
 import '../application/explore_providers.dart';
 import '../domain/material.dart';
@@ -147,6 +149,13 @@ class _ListingDetail extends ConsumerWidget {
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Text(l.distanceNote!, style: type.micro.copyWith(color: palette.textSubtle)),
           ),
+        DetailSection(
+          title: ExploreStrings.sellerReviews,
+          child: ReviewList(
+            reviews: ref.watch(sellerReviewsProvider(l.seller.id)),
+            revieweeName: l.seller.name,
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
         SimilarItems(
           query: SearchQuery(kind: ExploreKind.materials, typeId: l.typeId),

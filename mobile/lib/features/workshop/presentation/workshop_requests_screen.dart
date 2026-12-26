@@ -96,57 +96,59 @@ class _WorkshopRequestsScreenState extends ConsumerState<WorkshopRequestsScreen>
       AppSpacing.pageGutter,
       AppSpacing.lg,
     );
-    final Widget body = _board ? _boardBody(padding) : switch (requests) {
-      AsyncData(:final value) => () {
-        final shown = value.where(_filter.matches).toList();
-        if (shown.isEmpty) {
-          return ListView(
-            children: const [
-              SizedBox(height: AppSpacing.xxl),
-              EmptyState(
-                icon: Icons.inbox_outlined,
-                title: WorkshopStrings.noRequestsHere,
-                message: WorkshopStrings.noRequestsHereBody,
-              ),
-            ],
-          );
-        }
-        return ListView.separated(
-          padding: padding,
-          itemCount: shown.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 14),
-          itemBuilder: (context, i) => Entrance(
-            key: ValueKey(shown[i].id),
-            delay: AppMotion.staggered(i.clamp(0, 6)),
-            child: WorkshopRequestCard(
-              request: shown[i],
-              onTap: () => context.push(AppRoutes.workshopRequest(shown[i].id)),
+    final Widget body = _board
+        ? _boardBody(padding)
+        : switch (requests) {
+            AsyncData(:final value) => () {
+              final shown = value.where(_filter.matches).toList();
+              if (shown.isEmpty) {
+                return ListView(
+                  children: const [
+                    SizedBox(height: AppSpacing.xxl),
+                    EmptyState(
+                      icon: Icons.inbox_outlined,
+                      title: WorkshopStrings.noRequestsHere,
+                      message: WorkshopStrings.noRequestsHereBody,
+                    ),
+                  ],
+                );
+              }
+              return ListView.separated(
+                padding: padding,
+                itemCount: shown.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 14),
+                itemBuilder: (context, i) => Entrance(
+                  key: ValueKey(shown[i].id),
+                  delay: AppMotion.staggered(i.clamp(0, 6)),
+                  child: WorkshopRequestCard(
+                    request: shown[i],
+                    onTap: () => context.push(AppRoutes.workshopRequest(shown[i].id)),
+                  ),
+                ),
+              );
+            }(),
+            AsyncError(:final error) => ListView(
+              children: [
+                const SizedBox(height: AppSpacing.xxl),
+                EmptyState(
+                  icon: Icons.cloud_off_outlined,
+                  title: ExploreStrings.loadFailed,
+                  message: error is ApiException ? error.message : '',
+                  action: AppButton.secondary(
+                    label: ExploreStrings.retry,
+                    expand: false,
+                    onPressed: () => ref.invalidate(workshopRequestsProvider),
+                  ),
+                ),
+              ],
             ),
-          ),
-        );
-      }(),
-      AsyncError(:final error) => ListView(
-        children: [
-          const SizedBox(height: AppSpacing.xxl),
-          EmptyState(
-            icon: Icons.cloud_off_outlined,
-            title: ExploreStrings.loadFailed,
-            message: error is ApiException ? error.message : '',
-            action: AppButton.secondary(
-              label: ExploreStrings.retry,
-              expand: false,
-              onPressed: () => ref.invalidate(workshopRequestsProvider),
+            _ => ListView.separated(
+              padding: padding,
+              itemCount: 3,
+              separatorBuilder: (_, _) => const SizedBox(height: 14),
+              itemBuilder: (_, _) => const Skeleton(height: 170, radius: 16),
             ),
-          ),
-        ],
-      ),
-      _ => ListView.separated(
-        padding: padding,
-        itemCount: 3,
-        separatorBuilder: (_, _) => const SizedBox(height: 14),
-        itemBuilder: (_, _) => const Skeleton(height: 170, radius: 16),
-      ),
-    };
+          };
 
     return Scaffold(
       appBar: const AppHeaderBar(title: WorkshopStrings.requestsTitle),

@@ -14,7 +14,8 @@ def _clean(v: str | None) -> str | None:
 
 
 class ReviewIn(BaseModel):
-    """Exactly one of job_id or order_id. A product order only; material orders are not reviewed."""
+    """Exactly one of job_id or order_id. A job or product order reviews the craftsman; a material
+    order reviews the seller."""
 
     job_id: int | None = None
     order_id: int | None = None
@@ -47,7 +48,9 @@ class ReviewOut(BaseModel):
     rating: int
     comment: str | None
     reviewer_name: str = Field(description="First name only, as shown publicly")
-    craftsman_id: int
+    craftsman_id: int | None = Field(description="Set for job and product-order reviews")
+    seller_id: int | None = Field(description="Set for material-order reviews")
+    item_title: str | None = Field(default=None, description="Seller reviews: the first item of the order")
     job_id: int | None
     order_id: int | None
     product_id: int | None
@@ -76,12 +79,13 @@ class ReviewPage(BaseModel):
 
 
 class ToReviewOut(BaseModel):
-    """A completed job or product order the user can still review (the review prompt)."""
+    """A completed job or order the user can still review (the review prompt)."""
 
     kind: Literal["job", "order"]
     job_id: int | None
     order_id: int | None
-    craftsman_id: int
-    craftsman_name: str
+    craftsman_id: int | None
+    seller_id: int | None = Field(description="Material orders: the seller to review")
+    provider_name: str = Field(description="The craftsman's or seller's name")
     title: str
     completed_at: datetime | None

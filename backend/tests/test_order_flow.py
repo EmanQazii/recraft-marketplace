@@ -254,6 +254,27 @@ def test_delivery_flow_and_failed_delivery(client, db, placed):
     assert history(db, o["id"])[-1] == ("out_for_delivery", "cancelled", "provider")
 
 
+def test_buyer_marks_received_from_ready_or_on_the_road(client, db, placed):
+    """The buyer can close the order themselves once they have the items."""
+    seller, buyer, listing, o = placed()
+    assert code(act(client, buyer, o["id"], "received")) == "ILLEGAL_TRANSITION"  # not ready yet
+    act(client, seller, o["id"], "confirm")
+    assert "received" not in act(client, seller, o["id"], "ready").json()["actions"]  # buyer only
+    assert code(act(client, seller, o["id"], "received")) == "NOT_A_PARTY"
+    seen = client.get(f"{ORDERS}/{o['id']}", headers=buyer.headers).json()
+    assert seen["actions"] == ["cancel", "received", "dispute"]
+    out = act(client, buyer, o["id"], "received").json()
+    assert out["status"] == "completed" and out["completed_at"] and out["actions"] == ["dispute"]
+    assert history(db, o["id"])[-1] == ("ready", "completed", "buyer")
+    assert stock(db, Listing, listing["id"]) == (0, "sold_out")
+
+    seller, buyer, _, o = placed(method="seller_delivery")
+    act(client, seller, o["id"], "confirm")
+    act(client, seller, o["id"], "out-for-delivery")
+    assert act(client, buyer, o["id"], "received").json()["status"] == "completed"
+    assert code(act(client, seller, o["id"], "complete")) == "ILLEGAL_TRANSITION"  # already done
+
+
 def test_two_seller_group_orders_are_independent(client, db, admin, sellers, loaded_templates):
     """O2: rejecting one order leaves the other; the buyer may cancel it for free."""
     a, b = sellers(), sellers()

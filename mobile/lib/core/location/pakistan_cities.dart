@@ -166,9 +166,8 @@ const pakistanProvinces = <String, List<KnownCity>>{
 };
 
 /// Every city, alphabetical.
-final List<KnownCity> allCities = [
-  for (final cities in pakistanProvinces.values) ...cities,
-]..sort((a, b) => a.name.compareTo(b.name));
+final List<KnownCity> allCities = [for (final cities in pakistanProvinces.values) ...cities]
+  ..sort((a, b) => a.name.compareTo(b.name));
 
 /// The known city with this name (case and spacing ignored), or null.
 KnownCity? findCity(String name) {

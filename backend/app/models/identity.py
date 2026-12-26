@@ -89,9 +89,15 @@ class ProfileMixin(TimestampMixin):
 
 class SellerProfile(ProfileMixin, Base):
     __tablename__ = "seller_profiles"
-    __table_args__ = ProfileMixin.profile_constraints("seller_profiles")
+    __table_args__ = (
+        *ProfileMixin.profile_constraints("seller_profiles"),
+        CheckConstraint("rating_count >= 0", name="rating_count_positive"),
+    )
 
     business_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    # Denormalised from reviews of completed material orders; recomputed when a review changes.
+    rating_avg: Mapped[float | None] = mapped_column(Numeric(3, 2))
+    rating_count: Mapped[int] = mapped_column(Integer, server_default="0", nullable=False)
 
 
 class CraftsmanProfile(ProfileMixin, Base):

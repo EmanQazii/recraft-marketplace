@@ -5120,6 +5120,54 @@
         }
       }
     },
+    "/api/v1/orders/{order_id}/received": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Received",
+        "description": "Buyer: ready or out_for_delivery -> completed: you have the items. The provider can\nstill complete it themselves; if the items never came, dispute the order instead.",
+        "operationId": "received_api_v1_orders__order_id__received_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orders/{order_id}/cancel": {
       "post": {
         "tags": [
@@ -6872,7 +6920,7 @@
           "reviews"
         ],
         "summary": "Create Review",
-        "description": "The customer of a completed job, or the buyer of a completed product order (T29).\nREVIEW_NOT_ALLOWED before completion, REVIEW_EXISTS for a second one, SELF_DEALING for\none's own work.",
+        "description": "The customer of a completed job, or the buyer of a completed order (T29). Jobs and product\norders review the craftsman, material orders the seller. REVIEW_NOT_ALLOWED before\ncompletion, REVIEW_EXISTS for a second one, SELF_DEALING for one's own work.",
         "operationId": "create_review_api_v1_reviews_post",
         "requestBody": {
           "content": {
@@ -6919,7 +6967,7 @@
           "reviews"
         ],
         "summary": "To Write",
-        "description": "The review prompt: completed jobs and product orders with no review yet.",
+        "description": "The review prompt: completed jobs and orders with no review yet.",
         "operationId": "to_write_api_v1_reviews_to_write_get",
         "responses": {
           "200": {
@@ -6950,7 +6998,7 @@
           "reviews"
         ],
         "summary": "Reply",
-        "description": "The reviewed craftsman replies once (REPLY_EXISTS after that).",
+        "description": "The reviewed craftsman or seller replies once (NOT_OWNER for anyone else, REPLY_EXISTS\nafter that). A suspended provider can still reply.",
         "operationId": "reply_api_v1_reviews__review_id__reply_post",
         "security": [
           {
@@ -7018,6 +7066,72 @@
             "schema": {
               "type": "integer",
               "title": "Craftsman Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sellers/{seller_id}/reviews": {
+      "get": {
+        "tags": [
+          "reviews"
+        ],
+        "summary": "Seller Reviews",
+        "description": "Visible reviews of an approved seller from completed material orders, with the average.",
+        "operationId": "seller_reviews_api_v1_sellers__seller_id__reviews_get",
+        "parameters": [
+          {
+            "name": "seller_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Seller Id"
             }
           },
           {
@@ -10937,6 +11051,22 @@
             }
           },
           {
+            "name": "seller_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seller Id"
+            }
+          },
+          {
             "name": "max_rating",
             "in": "query",
             "required": false,
@@ -13351,8 +13481,40 @@
             "description": "First name only, as shown publicly"
           },
           "craftsman_id": {
-            "type": "integer",
-            "title": "Craftsman Id"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Craftsman Id",
+            "description": "Set for job and product-order reviews"
+          },
+          "seller_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seller Id",
+            "description": "Set for material-order reviews"
+          },
+          "item_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Title",
+            "description": "Seller reviews: the first item of the order"
           },
           "job_id": {
             "anyOf": [
@@ -13442,6 +13604,7 @@
           "comment",
           "reviewer_name",
           "craftsman_id",
+          "seller_id",
           "job_id",
           "order_id",
           "product_id",
@@ -19085,6 +19248,17 @@
               }
             ],
             "title": "Grade"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The listing's or product's cover photo, if it has one"
           }
         },
         "type": "object",
@@ -24895,7 +25069,7 @@
           "rating"
         ],
         "title": "ReviewIn",
-        "description": "Exactly one of job_id or order_id. A product order only; material orders are not reviewed."
+        "description": "Exactly one of job_id or order_id. A job or product order reviews the craftsman; a material\norder reviews the seller."
       },
       "ReviewOut": {
         "properties": {
@@ -24924,8 +25098,40 @@
             "description": "First name only, as shown publicly"
           },
           "craftsman_id": {
-            "type": "integer",
-            "title": "Craftsman Id"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Craftsman Id",
+            "description": "Set for job and product-order reviews"
+          },
+          "seller_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seller Id",
+            "description": "Set for material-order reviews"
+          },
+          "item_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Title",
+            "description": "Seller reviews: the first item of the order"
           },
           "job_id": {
             "anyOf": [
@@ -25007,6 +25213,7 @@
           "comment",
           "reviewer_name",
           "craftsman_id",
+          "seller_id",
           "job_id",
           "order_id",
           "product_id",
@@ -25560,6 +25767,23 @@
             "type": "string",
             "format": "date-time",
             "title": "Member Since"
+          },
+          "rating_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Avg",
+            "description": "From reviews of completed material orders"
+          },
+          "rating_count": {
+            "type": "integer",
+            "title": "Rating Count",
+            "default": 0
           }
         },
         "type": "object",
@@ -26609,12 +26833,32 @@
             "title": "Order Id"
           },
           "craftsman_id": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Craftsman Id"
           },
-          "craftsman_name": {
+          "seller_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seller Id",
+            "description": "Material orders: the seller to review"
+          },
+          "provider_name": {
             "type": "string",
-            "title": "Craftsman Name"
+            "title": "Provider Name",
+            "description": "The craftsman's or seller's name"
           },
           "title": {
             "type": "string",
@@ -26639,12 +26883,13 @@
           "job_id",
           "order_id",
           "craftsman_id",
-          "craftsman_name",
+          "seller_id",
+          "provider_name",
           "title",
           "completed_at"
         ],
         "title": "ToReviewOut",
-        "description": "A completed job or product order the user can still review (the review prompt)."
+        "description": "A completed job or order the user can still review (the review prompt)."
       },
       "TokenPair": {
         "properties": {

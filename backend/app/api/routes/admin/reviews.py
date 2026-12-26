@@ -16,10 +16,11 @@ router = APIRouter(prefix="/reviews")
 
 @router.get("", response_model=Page[AdminReviewOut])
 def review_list(hidden: bool | None = Query(default=None, description="true for hidden only, false for visible"),
-                craftsman_id: int | None = None, max_rating: int | None = Query(default=None, ge=1, le=5),
+                craftsman_id: int | None = None, seller_id: int | None = None,
+                max_rating: int | None = Query(default=None, ge=1, le=5),
                 page: PageParams = Depends(), db: Session = Depends(get_db)):
     """Newest first; hidden reviews are included unless hidden=false."""
-    items, total = svc.admin_list(db, page, hidden, craftsman_id, max_rating)
+    items, total = svc.admin_list(db, page, hidden, craftsman_id, max_rating, seller_id)
     return Page(items=items, total=total, limit=page.limit, offset=page.offset)
 
 

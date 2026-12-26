@@ -143,6 +143,17 @@ Map<String, Object?> authBody() => {
         'request': quoteRequest(77, status: 'accepted'),
       },
     ),
+    ('GET', '/reviews/to-write') => (200, <Object>[]),
+    ('GET', final path) when path.endsWith('/reviews') => (
+      200,
+      {
+        'items': <Object>[],
+        'total': 0,
+        'limit': 20,
+        'offset': 0,
+        'summary': {'rating_avg': null, 'rating_count': 0},
+      },
+    ),
     ('POST', final path) when path.startsWith('/saved/') => (201, null),
     ('DELETE', final path) when path.startsWith('/saved/') => (204, null),
     _ => (404, apiError('NOT_FOUND')),
