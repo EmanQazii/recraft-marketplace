@@ -105,6 +105,7 @@ abstract final class ExploreStrings {
   static const material = 'Material';
   static const reclaimed = 'Reclaimed material';
   static const reclaimedVerified = 'Reclaimed material · verified';
+  static const reclaimedVerifiedShort = 'Verified reclaimed';
   static const notListed = 'Not listed';
   static const yourListing = 'This is your listing';
   static const contactSeller = 'Contact Seller';

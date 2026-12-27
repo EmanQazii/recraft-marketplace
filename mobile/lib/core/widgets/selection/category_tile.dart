@@ -5,7 +5,7 @@ import '../../motion/motion.dart';
 import '../../theme/theme_context.dart';
 import '../../theme/tokens/app_dimens.dart';
 
-/// Figma "ReCraft / Category tile": an 80 px terracotta tile with hand-drawn art and a
+/// Figma "ReCraft / Category tile": a compact tile with hand-drawn art and a
 /// label. Selected tiles get an olive outline.
 class CategoryTile extends StatelessWidget {
   const CategoryTile({
@@ -39,7 +39,7 @@ class CategoryTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadii.field),
             onTap: onTap,
             child: SizedBox(
-              width: 76,
+              width: 70,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(2, 4, 2, 4),
                 child: Column(
@@ -47,16 +47,16 @@ class CategoryTile extends StatelessWidget {
                     AnimatedContainer(
                       duration: AppMotion.medium,
                       curve: AppMotion.emphasized,
-                      width: 56,
-                      height: 56,
-                      padding: const EdgeInsets.all(5),
+                      width: 48,
+                      height: 48,
+                      padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         color: selected ? palette.timberTint : Colors.transparent,
                         borderRadius: BorderRadius.circular(AppRadii.md),
                       ),
-                      child: SvgPicture.asset(art, width: 46, height: 46),
+                      child: SvgPicture.asset(art, width: 40, height: 40),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Text(
                       label,
                       textAlign: TextAlign.center,

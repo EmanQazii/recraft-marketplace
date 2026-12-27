@@ -75,12 +75,19 @@ class ProductCard extends StatelessWidget {
             left: featured ? 12 : 8,
             top: featured ? 12 : null,
             bottom: featured ? null : 8,
-            child: Tooltip(
-              message: ExploreStrings.reclaimedOnly,
-              child: _ReclaimedBadge(
-                label: featured && p.reclaimedVerified
-                    ? ExploreStrings.reclaimedVerified
-                    : ExploreStrings.reclaimedShort,
+            // On the featured card the badge keeps clear of the heart beside it.
+            right: featured ? 12 + 38 + 8 : null,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Tooltip(
+                message: ExploreStrings.reclaimedOnly,
+                child: _ReclaimedBadge(
+                  label: featured && p.reclaimedVerified
+                      ? ExploreStrings.reclaimedVerifiedShort
+                      : ExploreStrings.reclaimedShort,
+                ),
               ),
             ),
           ),
@@ -206,12 +213,16 @@ class _ReclaimedBadge extends StatelessWidget {
         children: [
           Icon(Icons.eco_rounded, size: 13, color: palette.sheet),
           const SizedBox(width: 4),
-          Text(
-            label,
-            style: context.type.micro.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: palette.sheet,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.type.micro.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: palette.sheet,
+              ),
             ),
           ),
         ],

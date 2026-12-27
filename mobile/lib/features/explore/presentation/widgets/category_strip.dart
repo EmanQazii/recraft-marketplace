@@ -75,12 +75,12 @@ class CategoryStrip extends ConsumerWidget {
 
     return switch (categories) {
       AsyncData(:final value) => SizedBox(
-        height: 108,
+        height: 92,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
           itemCount: value.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          separatorBuilder: (_, _) => const SizedBox(width: 10),
           itemBuilder: (context, i) {
             final (slug, name) = value[i];
             return Entrance(
@@ -107,7 +107,7 @@ class CategoryStrip extends ConsumerWidget {
           ExploreKind.craftsmen => skillsProvider,
         }),
       ),
-      _ => const SkeletonStrip(width: 80, height: 104),
+      _ => const SkeletonStrip(width: 70, height: 88),
     };
   }
 }

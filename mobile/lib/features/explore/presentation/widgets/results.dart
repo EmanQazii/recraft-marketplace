@@ -119,7 +119,7 @@ class ResultsCarousel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // The products band shows the wide featured card.
     final featured = query.kind == ExploreKind.products;
-    final size = featured ? (width: 280.0, height: 292.0) : carouselCardSize(query.kind);
+    final size = featured ? (width: 248.0, height: 258.0) : carouselCardSize(query.kind);
     return switch (ref.results(query)) {
       AsyncData(:final value) when value.items.isEmpty => const SizedBox.shrink(),
       AsyncData(:final value) => SizedBox(

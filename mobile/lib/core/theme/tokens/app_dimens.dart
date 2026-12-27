@@ -91,7 +91,7 @@ abstract final class AppSizes {
   static const tabBarHeight = 64.0;
 
   /// Bottom navigation, without the system gesture area.
-  static const navigationHeight = 64.0;
+  static const navigationHeight = 56.0;
 
   /// Widest a content column grows on tablets.
   static const maxContentWidth = 440.0;

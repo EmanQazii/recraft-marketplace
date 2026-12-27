@@ -48,10 +48,10 @@ class AppNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(26);
+    final radius = BorderRadius.circular(24);
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.only(bottom: 10),
+      minimum: const EdgeInsets.only(bottom: 8),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
         child: Center(
@@ -154,7 +154,7 @@ class _DestinationButton extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         splashColor: palette.sheet.withValues(alpha: 0.14),
         highlightColor: Colors.transparent,
         child: Column(
@@ -167,10 +167,10 @@ class _DestinationButton extends StatelessWidget {
               child: CountBadge(
                 count: destination.badge,
                 ring: palette.sheet,
-                child: AppIcon(destination.icon, size: 22, color: ink),
+                child: AppIcon(destination.icon, size: 20, color: ink),
               ),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 2),
             AnimatedDefaultTextStyle(
               duration: AppMotion.fast,
               style: context.type.navLabel.copyWith(
@@ -197,7 +197,7 @@ class _OakTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(22);
+    final radius = BorderRadius.circular(20);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
