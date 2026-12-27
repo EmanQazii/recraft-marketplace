@@ -6,10 +6,13 @@ import '../../theme/theme_context.dart';
 /// A small terracotta count on an icon (unread messages, notifications). Pops in when the
 /// count becomes non-zero and hides at zero; counts over 99 show "99+".
 class CountBadge extends StatelessWidget {
-  const CountBadge({super.key, required this.count, required this.child});
+  const CountBadge({super.key, required this.count, required this.child, this.ring});
 
   final int count;
   final Widget child;
+
+  /// Colour of the thin ring that separates the badge from what is behind it.
+  final Color? ring;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +35,7 @@ class CountBadge extends StatelessWidget {
               decoration: BoxDecoration(
                 color: palette.accent,
                 borderRadius: BorderRadius.circular(9),
-                border: Border.all(color: palette.chrome, width: 1.5),
+                border: Border.all(color: ring ?? palette.chrome, width: 1.5),
               ),
               alignment: Alignment.center,
               child: Text(
