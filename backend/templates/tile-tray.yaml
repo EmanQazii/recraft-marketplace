@@ -4,6 +4,8 @@ category: tile-crafts
 skill: medium
 hours: 4
 tags: [tray, tile, kitchen, gift]
+cover_image: templates/tile-tray.jpg
+cover_is_illustration: false
 description: >
   Six square tiles set in two rows of three on a plywood base, with a low wooden rim. The
   tile size sets the tray size.

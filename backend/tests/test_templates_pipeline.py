@@ -8,6 +8,7 @@ import pytest
 import yaml
 from sqlalchemy import select
 
+from app.core.storage import get_storage
 from app.models import Template, TemplateExtra, TemplatePart
 from app.services.template_loader import TemplateLoadError, build_reference, load_templates
 from app.services.template_spec import TEMPLATES_DIR, check_data, check_directory
@@ -144,6 +145,18 @@ def test_load_upserts_by_slug_and_keeps_admin_status(db, tmp_path):
     assert (t.title, t.status) == ("Probe shelf v2", "draft")
     assert db.scalars(select(TemplatePart.key).where(TemplatePart.template_id == t.id)).all() == ["board"]
     assert path.exists()
+
+
+def test_cover_is_a_media_key_or_a_full_url(db, tmp_path):
+    key_slug, url_slug = (f"probe-{uuid.uuid4().hex[:8]}" for _ in range(2))
+    _write(tmp_path, _spec(slug=key_slug, cover_image="templates/probe.jpg"))
+    _write(tmp_path, _spec(slug=url_slug, cover_image="https://example.com/probe.jpg"))
+    load_templates(db, tmp_path)
+    covers = dict(db.execute(select(Template.slug, Template.cover_image_url)
+                             .where(Template.slug.in_([key_slug, url_slug]))).all())
+    assert covers[key_slug] == get_storage().url("templates/probe.jpg")
+    assert covers[key_slug].startswith("http") and covers[key_slug].endswith("/templates/probe.jpg")
+    assert covers[url_slug] == "https://example.com/probe.jpg"
 
 
 def test_one_invalid_file_means_nothing_is_written(db, tmp_path):

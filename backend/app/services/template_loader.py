@@ -17,6 +17,7 @@ import yaml
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.core.storage import get_storage
 from app.models import (
     MaterialCategory,
     MaterialType,
@@ -86,6 +87,14 @@ def _read(paths: list[Path], ref: Reference) -> list[tuple[CheckResult, str]]:
     return out
 
 
+def cover_url(cover: str | None) -> str | None:
+    """A full URL is kept as written; anything else is a key in the media store, such as
+    templates/tile-tray.jpg, and becomes that store's public URL for this environment."""
+    if not cover or "://" in cover:
+        return cover
+    return get_storage().url(cover)
+
+
 def _apply(db: Session, t: Template, spec: TemplateSpec, ids: dict, source_hash: str) -> None:
     t.category_id = ids["categories"][spec.category]
     t.title = spec.name
@@ -94,7 +103,7 @@ def _apply(db: Session, t: Template, spec: TemplateSpec, ids: dict, source_hash:
     t.parameters = [p.model_dump() for p in spec.parameters]
     t.steps = list(spec.steps)
     t.tags = list(spec.tags)
-    t.cover_image_url = spec.cover_image
+    t.cover_image_url = cover_url(spec.cover_image)
     t.cover_is_illustration = spec.cover_is_illustration
     t.est_hours = spec.hours
     t.safety_note = " ".join(spec.safety_note.split())

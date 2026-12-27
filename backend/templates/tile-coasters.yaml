@@ -4,6 +4,8 @@ category: tile-crafts
 skill: easy
 hours: 1
 tags: [coaster, tile, gift, beginner]
+cover_image: templates/tile-coasters.jpg
+cover_is_illustration: false
 description: >
   Four square coasters cut from leftover tiles, with a cork base so they do not scratch the
   table.

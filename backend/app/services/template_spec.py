@@ -10,7 +10,7 @@ One YAML file per template in backend/templates/. Example:
     tags: [shelf, wall]
     description: ...
     safety_note: ...                  # optional; defaults to the "not yet reviewed" note (C20)
-    cover_image: https://...          # optional
+    cover_image: templates/x.jpg      # optional: a media key (served from /media) or a full URL
     cover_is_illustration: true       # AI or drawn illustration, labelled in the app
     parameters:
       - {key: W, label: Width, min: 400, default: 800, max: 1200, step: 50}
