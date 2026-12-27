@@ -95,6 +95,7 @@ abstract final class SellerStrings {
     _ => 'Visible wear; needs cleaning up before use',
   };
   static const sizeRequired = 'Required';
+  static const irregularSizeNote = 'For irregular pieces, enter the largest clean rectangle.';
   static const sizesNote = 'The length runs along the grain.';
   static const quantity = 'Quantity (pieces) *';
   static const quantityHint = 'e.g. 8';

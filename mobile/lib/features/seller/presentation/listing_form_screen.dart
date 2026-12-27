@@ -432,6 +432,10 @@ class _ListingFormState extends ConsumerState<_ListingForm> with FormSubmitter {
               ],
             ],
           ),
+          Text(
+            SellerStrings.irregularSizeNote,
+            style: type.micro.copyWith(color: palette.textSubtle),
+          ),
           Text(SellerStrings.sizesNote, style: type.micro.copyWith(color: palette.textSubtle)),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
