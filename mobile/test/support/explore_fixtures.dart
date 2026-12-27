@@ -76,7 +76,7 @@ Map<String, Object?> listingDetail(int id) => {
     'member_since': '2025-01-01T00:00:00Z',
   },
   'origin': 'buyer_pin',
-  'distance_note': 'Straight-line distance; the road distance is longer (O4).',
+  'distance_note': 'Straight-line distance; the road distance is longer.',
   'within_delivery_radius': true,
   'is_own': false,
 };

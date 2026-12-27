@@ -57,8 +57,11 @@ class PlankDiagram extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
+                    // Full width: the wood has no size of its own, and this column does not
+                    // stretch its children.
                     SizedBox(
                       height: 64,
+                      width: double.infinity,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(6),
@@ -97,7 +100,14 @@ class PlankDiagram extends StatelessWidget {
                       line(vertical: true),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Text(Formats.inches(widthMm), style: measure),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '${Formats.inches(widthMm)} in\nwide',
+                            textAlign: TextAlign.center,
+                            style: measure.copyWith(height: 1.15),
+                          ),
+                        ),
                       ),
                       line(vertical: true),
                     ],

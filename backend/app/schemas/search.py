@@ -12,7 +12,7 @@ from app.schemas.listings import Grade, MaterialTypeBrief
 SearchSort = Literal["best_match", "newest", "price_asc", "price_desc", "nearest"]
 OriginSource = Literal["query", "buyer_pin"]
 
-DISTANCE_NOTE = "Straight-line distance; the road distance is longer (O4)."
+DISTANCE_NOTE = "Straight-line distance; the road distance is longer."
 
 
 class SearchParams(BaseModel):
