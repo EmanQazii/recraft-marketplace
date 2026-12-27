@@ -18,6 +18,7 @@ import '../application/plan_providers.dart';
 import '../domain/plan_result.dart';
 import '../plan_strings.dart';
 import 'widgets/flow_guard.dart';
+import 'widgets/plan_location.dart';
 import 'widgets/plan_parts.dart';
 import 'widgets/project_cards.dart';
 
@@ -69,6 +70,11 @@ class _MaterialMatchingScreenState extends ConsumerState<MaterialMatchingScreen>
             params: flow.spec.params,
             quantity: flow.spec.quantity,
             coverUrl: flow.project.card.coverUrl,
+          ),
+          const SizedBox(height: 10),
+          PlanLocation(
+            body: PlanStrings.addLocationBody,
+            onSaved: ref.read(planFlowProvider.notifier).locationChanged,
           ),
           const SizedBox(height: AppSpacing.md),
           switch (preview) {

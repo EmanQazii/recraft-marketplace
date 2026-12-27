@@ -65,6 +65,21 @@ abstract final class ApplyStrings {
   static const provinceHint = 'Select province';
   static String cityCount(int n) => n == 1 ? '1 city' : '$n cities';
   static const address = 'Area or Address (optional)';
+
+  // Changing the point later, from Profile & Settings or a listing.
+  static String point(ProfileKind kind) => switch (kind) {
+    ProfileKind.seller => 'Pickup Location',
+    ProfileKind.craftsman => 'Workshop Location',
+  };
+  static String pointNote(ProfileKind kind) => switch (kind) {
+    ProfileKind.seller =>
+      'Where buyers collect from. Your listings move with it, so their distances and delivery '
+          'fees follow the new place.',
+    ProfileKind.craftsman =>
+      'Where you work. Your products and the public jobs near you follow the new place.',
+  };
+  static const savePoint = 'Save Location';
+  static const pointSaved = 'Location updated.';
   static const addressHint = 'e.g. Gulgasht Colony';
   static const delivery = 'Delivery';
   static const offersDelivery = 'I can deliver';

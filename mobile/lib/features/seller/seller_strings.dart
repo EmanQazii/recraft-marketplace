@@ -110,7 +110,9 @@ abstract final class SellerStrings {
   static const price = 'Price per piece (PKR) *';
   static const priceRequired = 'Enter a price.';
   static const pickupLocation = 'Pickup location';
-  static const pickupFromProfile = 'From your seller profile. Change it in Profile & Settings.';
+  static const pickupFromProfile = 'The same for all your listings.';
+  static const changePickup = 'Change';
+  static const addPickup = 'Add';
   static const noPickupLocation =
       'Your seller profile has no pickup location yet. Add one before submitting.';
   static const delivery = 'Delivery';
@@ -194,7 +196,7 @@ abstract final class SellerStrings {
   static const cancelBody = 'Tell the buyer why. The items go back into stock.';
   static const cancelHint = 'e.g. The delivery could not be made.';
   static String acted(String action) => switch (action) {
-    'confirm' => 'Request accepted. The buyer can now see your number.',
+    'confirm' => 'Request accepted. Arrange the handover in Chat.',
     'reject' => 'Request declined.',
     'revise-fee' => 'New fee sent to the buyer.',
     'ready' => 'Marked ready for pickup.',

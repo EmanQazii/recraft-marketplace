@@ -5,6 +5,7 @@ approved <-> suspended (admin). Activation never blocks normal buyer use."""
 from datetime import UTC, datetime
 
 from sqlalchemy import delete, exists, func, select
+from sqlalchemy import update as sql_update
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -13,7 +14,9 @@ from app.models import (
     CraftsmanProfile,
     CraftsmanSkill,
     Image,
+    Listing,
     PortfolioItem,
+    Product,
     SellerProfile,
     TemplateCategory,
     User,
@@ -87,6 +90,17 @@ def _apply(db: Session, kind: str, profile, body: SellerProfileIn | CraftsmanPro
         db.add_all(CraftsmanSkill(craftsman_id=profile.id, category_id=i) for i in ids)
 
 
+def _move_items(db: Session, kind: str, profile) -> None:
+    """Listings and products carry a copy of the owner's pin. When the pickup or workshop pin
+    moves they move with it, so distances and delivery fees stay right. Their status is kept."""
+    db.flush()  # the new pin is read back inside SQL
+    item, owner = (Listing, Listing.seller_id) if kind == "seller" else (Product, Product.craftsman_id)
+    model = MODELS[kind]
+    pin = select(model.location).where(model.id == profile.id).scalar_subquery()
+    db.execute(sql_update(item).where(owner == profile.id, item.location.is_distinct_from(pin)).values(location=pin)
+               .execution_options(synchronize_session=False))
+
+
 def get_own(db: Session, user: User, kind: str, *, for_update: bool = False):
     profile = load_profile(db, user.id, kind, for_update=for_update)
     if profile is None:
@@ -109,6 +123,8 @@ def update(db: Session, user: User, kind: str, body):
     if profile.status == "suspended":
         raise AppError("PROFILE_SUSPENDED")
     _apply(db, kind, profile, body)
+    if body.location is not None:
+        _move_items(db, kind, profile)
     db.commit()
     return profile
 

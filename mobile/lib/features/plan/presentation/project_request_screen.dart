@@ -18,6 +18,7 @@ import '../../../core/widgets/layout/bottom_action_area.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
 import '../../../core/widgets/selection/choice_pill.dart';
 import '../../explore/domain/craftsman.dart';
+import '../../purchasing/application/delivery_location.dart';
 import '../application/plan_flow.dart';
 import '../application/plan_providers.dart';
 import '../data/plan_repository.dart';
@@ -26,6 +27,7 @@ import '../domain/quote_request.dart';
 import '../plan_strings.dart';
 import 'widgets/customize_sheet.dart';
 import 'widgets/flow_guard.dart';
+import 'widgets/plan_location.dart';
 import 'widgets/plan_navigation.dart';
 import 'widgets/project_cards.dart';
 import 'widgets/reference_photos.dart';
@@ -45,6 +47,8 @@ class _ProjectRequestScreenState extends ConsumerState<ProjectRequestScreen> wit
   final _notes = TextEditingController();
   final _budget = TextEditingController();
   final _address = TextEditingController();
+  final _scroll = ScrollController();
+  final _locationKey = GlobalKey();
   MaterialMode _mode = MaterialMode.craftsmanSources;
   List<String> _photos = const [];
 
@@ -53,6 +57,7 @@ class _ProjectRequestScreenState extends ConsumerState<ProjectRequestScreen> wit
     _notes.dispose();
     _budget.dispose();
     _address.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -66,6 +71,28 @@ class _ProjectRequestScreenState extends ConsumerState<ProjectRequestScreen> wit
     if (choice != null) {
       ref.read(planFlowProvider.notifier).setSizes(choice.params, quantity: choice.quantity);
     }
+  }
+
+  /// A public job is offered around the buyer's location, so ask for it here rather than let
+  /// the server refuse the job.
+  Future<void> _submit() async {
+    final publicJob = ref.read(planFlowProvider)?.publicJob ?? false;
+    if (!publicJob || await ref.read(deliveryLocationProvider.future) != null) return _send();
+    if (!mounted) return;
+    setState(() {
+      formError = PlanStrings.jobLocationRequired;
+      failedAttempts++;
+    });
+    // The list builds lazily: go up first, so the card exists, then bring it into view.
+    await _scroll.animateTo(0, duration: AppMotion.medium, curve: AppMotion.emphasized);
+    final card = _locationKey.currentContext;
+    if (card == null || !card.mounted) return;
+    await Scrollable.ensureVisible(
+      card,
+      duration: AppMotion.medium,
+      curve: AppMotion.emphasized,
+      alignment: 0.5, // clear of the error banner, which opens over the bottom of the page
+    );
   }
 
   Future<void> _send() => submitForm(() async {
@@ -174,6 +201,12 @@ class _ProjectRequestScreenState extends ConsumerState<ProjectRequestScreen> wit
         ),
         _ChosenCraftsmen(craftsmen: flow.craftsmen),
       ],
+      const SizedBox(height: 10),
+      PlanLocation(
+        key: _locationKey,
+        body: flow.publicJob ? PlanStrings.addJobLocationBody : PlanStrings.addRequestLocationBody,
+        onSaved: () => setState(() => formError = null),
+      ),
       const PlanHeading(PlanStrings.materialAvailability),
       _Availability(plan: plan),
       const PlanHeading(PlanStrings.materials),
@@ -231,6 +264,7 @@ class _ProjectRequestScreenState extends ConsumerState<ProjectRequestScreen> wit
         key: formKey,
         autovalidateMode: autovalidate,
         child: ListView(
+          controller: _scroll,
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.pageGutter,
             AppSpacing.md,
@@ -250,7 +284,7 @@ class _ProjectRequestScreenState extends ConsumerState<ProjectRequestScreen> wit
           child: AppButton.primary(
             label: flow.publicJob ? PlanStrings.postJob : PlanStrings.sendRequest,
             loading: submitting,
-            onPressed: flow.canSend ? _send : null,
+            onPressed: flow.canSend ? _submit : null,
           ),
         ),
       ),

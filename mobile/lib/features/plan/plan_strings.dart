@@ -83,7 +83,18 @@ abstract final class PlanStrings {
   static const totalEstimateNote =
       'Listings, new materials and extras, with delivery estimated to '
       'your saved location.';
-  static const noDestinationNote = 'Set your location in Profile to include delivery estimates.';
+  static const noDestinationNote =
+      'Listings, new materials and extras. Delivery is not included until you add your '
+      'location above.';
+  static const addLocation = 'Add your location';
+  static const addLocationBody =
+      'Set where the materials should go, and delivery is added to the project total.';
+  static const addJobLocationBody =
+      'A public job goes to craftsmen near you, so it needs your location.';
+  static const addRequestLocationBody = 'Craftsmen use it to work out delivery to you.';
+  static const jobLocationRequired = 'Add your location to post the job.';
+  static const changeLocation = 'Change';
+  static String deliverTo(String place) => 'Delivery to: $place';
   static const continueToOptions = 'Continue to Creation Options';
   static const checking = 'Checking marketplace listings...';
   static const noListings = 'No marketplace listing fits these sizes yet.';

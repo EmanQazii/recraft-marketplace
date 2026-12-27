@@ -1,8 +1,9 @@
 from sqlalchemy import update
 
 from app.models import Image, PortfolioItem, SellerProfile
-from tests.actors import PIN, skill_category
+from tests.actors import PIN, make_actor, skill_category
 from tests.helpers import API, auth_header, register
+from tests.listing_helpers import active_listing, create_listing
 
 
 def _user(client):
@@ -109,3 +110,40 @@ def test_one_person_can_hold_both_profiles(client, db):
     caps = client.get(f"{API}/me/capabilities", headers=h).json()
     assert caps["seller"]["status"] == "draft" and caps["craftsman"]["status"] == "draft"
     assert caps["features"]["list_material"]["reason"].startswith("Finish your seller profile")
+
+
+LAHORE = {"lat": 31.5204, "lng": 74.3587}
+
+
+def test_moving_the_pickup_point_moves_the_listings(client, db):
+    seller, other, admin = (make_actor(client, db, r) for r in ("seller", "seller", "admin"))
+    live = active_listing(client, seller.headers, admin.headers, db)
+    draft = create_listing(client, seller.headers, db)
+    theirs = create_listing(client, other.headers, db)
+
+    def listing(actor, listing_id):
+        return client.get(f"{API}/sellers/me/listings/{listing_id}", headers=actor.headers).json()
+
+    # Saving the profile without moving leaves the listings untouched.
+    body = {"business_name": "Leftover Ply Co", "location": PIN, "city": "Multan"}
+    assert client.put(f"{API}/sellers/me", headers=seller.headers, json=body).status_code == 200
+    assert listing(seller, live["id"])["updated_at"] == live["updated_at"]
+
+    r = client.put(f"{API}/sellers/me", headers=seller.headers, json={**body, "location": LAHORE, "city": "Lahore"})
+    assert r.status_code == 200 and r.json()["status"] == "approved"
+    for listing_id, status in ((live["id"], "active"), (draft["id"], "draft")):
+        out = listing(seller, listing_id)
+        assert abs(out["location"]["lat"] - LAHORE["lat"]) < 1e-6 and out["status"] == status
+    assert abs(listing(other, theirs["id"])["location"]["lat"] - PIN["lat"]) < 1e-6
+
+
+def test_moving_the_workshop_moves_the_products(client, db):
+    craftsman = make_actor(client, db, "craftsman")
+    product = client.post(f"{API}/products", headers=craftsman.headers, json={
+        "category_id": skill_category(db, "shelves"), "title": "Floating shelf", "price": 4500, "quantity": 2,
+        "length_mm": 900, "width_mm": 220, "height_mm": 40}).json()
+    r = client.put(f"{API}/craftsmen/me", headers=craftsman.headers, json={
+        "display_name": "Ustad Workshop", "location": LAHORE, "skill_category_ids": [skill_category(db)]})
+    assert r.status_code == 200 and r.json()["status"] == "approved"
+    out = client.get(f"{API}/craftsmen/me/products/{product['id']}", headers=craftsman.headers).json()
+    assert abs(out["location"]["lat"] - LAHORE["lat"]) < 1e-6

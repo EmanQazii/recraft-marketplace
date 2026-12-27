@@ -16,8 +16,12 @@ import '../../../core/widgets/feedback/confirm_sheet.dart';
 import '../../../core/widgets/feedback/status_badge.dart';
 import '../../../core/widgets/lists/settings_group.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
+import '../../apply/apply_strings.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/data/auth_user.dart';
+import '../../purchasing/application/delivery_location.dart';
+import '../../purchasing/presentation/widgets/location_sheet.dart';
+import '../../purchasing/purchasing_strings.dart';
 import '../account_strings.dart';
 import '../application/capabilities_provider.dart';
 import '../domain/capabilities.dart';
@@ -27,8 +31,10 @@ import 'widgets/workspace_card.dart';
 /// supports today:
 /// * "Edit Profile" opens the account details read-only: there is no endpoint to change
 ///   name, email or phone;
-/// * "My Addresses" and "Privacy & Security" are left out (no backend support); "Buying
-///   Preferences" maps to `/me/preferences` and arrives with Explore;
+/// * "My Addresses" becomes "My Location", the one place the backend keeps for a buyer, and
+///   approved sellers and craftsmen change their pickup or workshop point here;
+/// * "Privacy & Security" is left out (no backend support); "Buying Preferences" maps to
+///   `/me/preferences` and arrives with Explore;
 /// * workspace rows show their application status from `/me/capabilities`.
 class ProfileSettingsScreen extends ConsumerWidget {
   const ProfileSettingsScreen({super.key});
@@ -38,6 +44,8 @@ class ProfileSettingsScreen extends ConsumerWidget {
     final user = ref.watch(sessionProvider).value;
     final caps = ref.watch(capabilitiesProvider).value;
     const soon = StatusBadge(label: AccountStrings.soon);
+
+    final location = ref.watch(deliveryLocationProvider);
 
     void comingSoon(String feature) => showComingSoon(context, feature);
     void info(String title, String body) =>
@@ -68,6 +76,13 @@ class ProfileSettingsScreen extends ConsumerWidget {
       SettingsGroup(
         title: AccountStrings.myAccount,
         rows: [
+          SettingsRow(
+            label: PurchasingStrings.myLocation,
+            trailing: location.isLoading
+                ? null
+                : _RowValue(location.value?.label ?? AccountStrings.notSet),
+            onTap: () => showLocationSheet(context),
+          ),
           SettingsRow(label: AccountStrings.savedItems, onTap: () => context.push(AppRoutes.saved)),
           SettingsRow(
             label: AccountStrings.buyingPreferences,
@@ -82,6 +97,12 @@ class ProfileSettingsScreen extends ConsumerWidget {
           rows: [
             workspaceRow(ProfileKind.seller),
             workspaceRow(ProfileKind.craftsman),
+            for (final kind in ProfileKind.values)
+              if (caps?.of(kind).status == ProfileStatus.approved)
+                SettingsRow(
+                  label: ApplyStrings.point(kind),
+                  onTap: () => context.push(AppRoutes.providerLocation(kind)),
+                ),
             if (caps?.hasApplication ?? false)
               SettingsRow(
                 label: AccountStrings.applicationStatus,
@@ -142,6 +163,24 @@ class ProfileSettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The current value of a setting, beside its row's chevron.
+class _RowValue extends StatelessWidget {
+  const _RowValue(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 170),
+    child: Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: context.type.bodySmall.copyWith(color: context.palette.textSubtle),
+    ),
+  );
 }
 
 class _ProfileHeader extends StatelessWidget {

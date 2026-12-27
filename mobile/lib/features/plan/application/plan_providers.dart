@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../explore/domain/common.dart';
 import '../../explore/domain/craftsman.dart';
+import '../../purchasing/application/delivery_location.dart';
 import '../data/plan_repository.dart';
 import '../domain/plan_result.dart';
 import '../domain/project.dart';
@@ -37,10 +38,16 @@ final projectProvider = FutureProvider.autoDispose.family<ProjectDetail, String>
   (ref, slug) => ref.watch(planRepositoryProvider).project(slug),
 );
 
-/// The live plan for a project at some sizes. Nothing is saved.
-final planPreviewProvider = FutureProvider.autoDispose.family<PlanResult, PlanSpec>(
-  (ref, spec) => ref.watch(planRepositoryProvider).preview(spec),
-);
+/// The live plan for a project at some sizes. Nothing is saved. The backend prices delivery
+/// to the buyer's saved location, so a new location plans it again.
+final planPreviewProvider = FutureProvider.autoDispose.family<PlanResult, PlanSpec>((
+  ref,
+  spec,
+) async {
+  final repository = ref.watch(planRepositoryProvider);
+  await ref.watch(deliveryLocationProvider.future);
+  return repository.preview(spec);
+});
 
 typedef CraftsmanSearch = ({String slug, String query});
 

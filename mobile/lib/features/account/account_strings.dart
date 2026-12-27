@@ -63,6 +63,7 @@ abstract final class AccountStrings {
   static const privacy = 'Privacy Policy';
   static const logOut = 'Log Out';
   static const soon = 'Soon';
+  static const notSet = 'Not set';
 
   static const name = 'Name';
   static const email = 'Email';

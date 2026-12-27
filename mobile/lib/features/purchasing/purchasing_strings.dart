@@ -44,6 +44,12 @@ abstract final class PurchasingStrings {
   static const searchCity = 'Search cities';
   static const noCity = 'No city by that name.';
   static const locationNotSaved = 'Your location could not be saved. Try again.';
+  static const myLocation = 'My Location';
+  static const myLocationBody =
+      'Used for distances in Explore, delivery fees and the cost of your projects.';
+  static const locationNotSet = 'No location yet';
+  static const locationNotSetBody = 'Use your phone’s position, or choose your city.';
+  static const done = 'Done';
   static const address = 'Delivery address';
   static const addressHint = 'House, street, area and a landmark';
   static const addressRequired = 'Enter where the items should be delivered.';

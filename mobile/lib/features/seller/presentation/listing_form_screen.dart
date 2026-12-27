@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/router/app_routes.dart';
 import '../../../core/forms/form_submitter.dart';
 import '../../../core/motion/motion.dart';
 import '../../../core/theme/theme_context.dart';
@@ -22,6 +23,7 @@ import '../../../core/widgets/layout/bottom_action_area.dart';
 import '../../../core/widgets/media/photo_picker.dart';
 import '../../../core/widgets/navigation/app_bars.dart';
 import '../../../core/widgets/selection/choice_pill.dart';
+import '../../account/domain/capabilities.dart';
 import '../../explore/application/explore_providers.dart';
 import '../../explore/domain/common.dart';
 import '../../explore/domain/material.dart';
@@ -592,6 +594,11 @@ class _PickupPoint extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              TextButton(
+                onPressed: () => context.push(AppRoutes.providerLocation(ProfileKind.seller)),
+                style: TextButton.styleFrom(foregroundColor: palette.accent),
+                child: Text(known ? SellerStrings.changePickup : SellerStrings.addPickup),
               ),
             ],
           ),

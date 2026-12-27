@@ -76,6 +76,9 @@ class PlanFlow extends Notifier<PlanFlowState?> {
     state = _state.copyWith(spec: spec, clearSaved: true);
   }
 
+  /// The delivery location changed, so a plan saved before it has the wrong delivery cost.
+  void locationChanged() => state = state?.copyWith(clearSaved: true);
+
   /// The saved plan for the current sizes, saving it first if needed.
   Future<SavedPlan> ensureSaved() async {
     final current = _state;

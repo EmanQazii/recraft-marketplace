@@ -14,9 +14,20 @@ import '../../application/delivery_location.dart';
 import '../../purchasing_strings.dart';
 
 /// Where the items should go, set from the phone's position or a city. Without it seller
-/// delivery and ReCraft transport cannot be priced, so it sits above the receiving options.
+/// delivery and ReCraft transport cannot be priced, so it sits above the receiving options,
+/// in a plan, and in Profile & Settings. [emptyTitle] and [emptyBody] say why it is needed
+/// there. [onSaved] runs after a new location reached the account.
 class DeliveryLocationCard extends ConsumerStatefulWidget {
-  const DeliveryLocationCard({super.key});
+  const DeliveryLocationCard({
+    super.key,
+    this.emptyTitle = PurchasingStrings.deliveryLocation,
+    this.emptyBody = PurchasingStrings.noLocationBody,
+    this.onSaved,
+  });
+
+  final String emptyTitle;
+  final String emptyBody;
+  final VoidCallback? onSaved;
 
   @override
   ConsumerState<DeliveryLocationCard> createState() => _DeliveryLocationCardState();
@@ -28,9 +39,11 @@ class _DeliveryLocationCardState extends ConsumerState<DeliveryLocationCard> {
   String? _failure;
 
   Future<void> _save(GeoPin pin, String label, {required bool fromCity}) async {
+    final onSaved = widget.onSaved;
     try {
       await ref.read(deliveryLocationProvider.notifier).set(pin, label);
       if (mounted) setState(() => _fromCity = fromCity);
+      onSaved?.call();
     } on Object {
       if (mounted) setState(() => _failure = PurchasingStrings.locationNotSaved);
     }
@@ -91,13 +104,13 @@ class _DeliveryLocationCardState extends ConsumerState<DeliveryLocationCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      location?.label ?? PurchasingStrings.deliveryLocation,
+                      location?.label ?? widget.emptyTitle,
                       style: type.label.copyWith(fontSize: 15, color: palette.textStrong),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       location == null
-                          ? PurchasingStrings.noLocationBody
+                          ? widget.emptyBody
                           : _fromCity
                           ? PurchasingStrings.cityCentreNote
                           : PurchasingStrings.deliveryLocation,
@@ -109,25 +122,18 @@ class _DeliveryLocationCardState extends ConsumerState<DeliveryLocationCard> {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: AppButton.secondary(
-                  label: _locating ? PurchasingStrings.locating : PurchasingStrings.useMyLocation,
-                  icon: Icons.my_location,
-                  loading: _locating,
-                  onPressed: _useDevice,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AppButton.secondary(
-                  label: PurchasingStrings.chooseCity,
-                  icon: Icons.location_city_outlined,
-                  onPressed: _locating ? null : _chooseCity,
-                ),
-              ),
-            ],
+          // One above the other: side by side, a phone cuts the labels off.
+          AppButton.secondary(
+            label: _locating ? PurchasingStrings.locating : PurchasingStrings.useMyLocation,
+            icon: Icons.my_location,
+            loading: _locating,
+            onPressed: _useDevice,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          AppButton.secondary(
+            label: PurchasingStrings.chooseCity,
+            icon: Icons.location_city_outlined,
+            onPressed: _locating ? null : _chooseCity,
           ),
           Reveal(
             visible: message != null,

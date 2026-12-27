@@ -9,6 +9,7 @@ import '../../features/account/presentation/studio_screen.dart';
 import '../../features/apply/presentation/application_screen.dart';
 import '../../features/apply/presentation/application_status_screen.dart';
 import '../../features/apply/presentation/application_submitted_screen.dart';
+import '../../features/apply/presentation/provider_location_screen.dart';
 import '../../features/auth/application/session_controller.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/sign_up_screen.dart';
@@ -374,6 +375,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.account,
         pageBuilder: (context, state) => PageTransitions.step(state, const ProfileSettingsScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.providerLocationPattern,
+        pageBuilder: (context, state) => PageTransitions.step(
+          state,
+          ProviderLocationScreen(
+            kind: state.pathParameters['kind'] == ProfileKind.craftsman.name
+                ? ProfileKind.craftsman
+                : ProfileKind.seller,
+          ),
+        ),
       ),
     ],
   );

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/location/geo_pin.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/network_providers.dart';
@@ -37,6 +38,39 @@ class ApplicationRepository {
     return exists
         ? _api.put(_base(kind), body: body, decode: decode)
         : _api.post(_base(kind), body: body, decode: decode);
+  }
+
+  /// Moves the pickup or workshop point. The backend replaces the whole profile, so
+  /// everything else is read first and sent back as it was. The status does not change.
+  Future<ProviderProfile> move(
+    ProfileKind kind, {
+    required GeoPin pin,
+    required String city,
+    String? address,
+  }) async {
+    final current = await _api.get(_base(kind), decode: (json) => json! as Json);
+    const delivery = [
+      'offers_delivery',
+      'delivery_radius_km',
+      'delivery_base_fee',
+      'delivery_fee_per_km',
+    ];
+    final own = switch (kind) {
+      ProfileKind.seller => const ['business_name'],
+      ProfileKind.craftsman => const [
+        'display_name',
+        'bio',
+        'years_experience',
+        'is_available',
+        'skill_category_ids',
+      ],
+    };
+    return save(kind, {
+      for (final key in [...own, ...delivery]) key: current[key],
+      'location': pin.toJson(),
+      'city': city,
+      'address_text': address,
+    }, exists: true);
   }
 
   /// Sends the profile for admin review.

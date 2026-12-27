@@ -25,6 +25,11 @@ final applicationSeedProvider = FutureProvider.autoDispose<ApplicationSeed>((ref
   );
 });
 
+/// One of the user's own profiles, or null if it was never started.
+final providerProfileProvider = FutureProvider.autoDispose.family<ProviderProfile?, ProfileKind>(
+  (ref, kind) => ref.watch(applicationRepositoryProvider).profile(kind),
+);
+
 extension ApplicationRefresh on WidgetRef {
   /// After submitting: Studio and the status screen show the new state.
   void refreshApplications() {

@@ -92,6 +92,10 @@ abstract final class AppRoutes {
   static const applicationSubmitted = '/apply/submitted';
   static const applications = '/applications';
 
+  /// Changes an approved seller's pickup point or a craftsman's workshop.
+  static const providerLocationPattern = '/account/location/:kind';
+  static String providerLocation(ProfileKind kind) => '/account/location/${kind.name}';
+
   // Account & communication.
   static const notifications = '/notifications';
   static const saved = '/saved';

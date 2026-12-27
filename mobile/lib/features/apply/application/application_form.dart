@@ -51,6 +51,19 @@ class ApplicationForm extends ChangeNotifier {
     skills = {...?craftsman?.skillIds};
   }
 
+  /// The form for one existing [profile], to change its location after approval.
+  ApplicationForm.forProfile(ProviderProfile profile)
+    : this(
+        ApplicationSeed(
+          capabilities: const Capabilities(
+            isAdmin: false,
+            seller: ProfileAccess(status: ProfileStatus.approved),
+            craftsman: ProfileAccess(status: ProfileStatus.approved),
+          ),
+          profiles: {profile.kind: profile},
+        ),
+      );
+
   final ApplicationSeed seed;
 
   Set<ProfileKind> roles = {};
@@ -106,17 +119,18 @@ class ApplicationForm extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// A known city also fills in its province, and sets the pin at its centre unless a more
-  /// precise pin (device or saved) is already there. A name not in the list is kept as typed.
+  /// A known city also fills in its province, and sets the pin at its centre unless the phone
+  /// just gave a more precise one. The saved pin stays while its city does; in another city it
+  /// would be wrong. A name not in the list is kept as typed, and needs the phone's position.
   void setCity(String name) {
     final known = findCity(name);
-    city.text = known?.name ?? name.trim();
-    if (known != null) {
-      province = known.province;
-      if (pin == null || pinSource == PinSource.city) {
-        pin = known.centre;
-        pinSource = PinSource.city;
-      }
+    final next = known?.name ?? name.trim();
+    final moved = next != city.text.trim();
+    city.text = next;
+    if (known != null) province = known.province;
+    if (pin == null || (moved && pinSource != PinSource.device)) {
+      pin = known?.centre;
+      pinSource = known == null ? null : PinSource.city;
     }
     notifyListeners();
   }
