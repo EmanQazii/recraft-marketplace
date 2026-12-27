@@ -21,8 +21,8 @@ LAHORE = {"lat": 31.5204, "lng": 74.3587}  # about 300 km from the fixture selle
 ORDER = ("feasible", "possible_with_extras")
 
 FEASIBLE = {"wall-shelf", "low-stool", "small-table", "plant-stand", "tile-coasters", "tile-trivet", "tile-tray",
-            "key-holder"}
-WITH_EXTRAS = {"small-bookcase", "storage-box", "picture-frame", "serving-tray", "tile-planter", "wall-cabinet"}
+            "key-holder", "tile-planter", "wall-cabinet"}
+WITH_EXTRAS = {"small-bookcase", "storage-box", "picture-frame", "serving-tray"}
 NEAR_KEYS = {"ply18_half", "kikar25_long", "tile300"}  # the "near" fixture seller's listings
 FAR_KEYS = {"ply12_half", "kikar25_short", "deodar18"}  # about 12 km away
 

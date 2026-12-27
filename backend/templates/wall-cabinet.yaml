@@ -2,17 +2,17 @@ slug: wall-cabinet
 name: Slim wall cabinet
 category: storage
 skill: medium
-hours: 5
+hours: 4
 tags: [cabinet, storage, wall, bathroom, kitchen]
 cover_image: templates/wall-cabinet.jpg
 cover_is_illustration: false
 description: >
-  A narrow wall-hung cabinet with two inner shelves and one door. Face the door with veneer,
-  laminate or bark for a natural look.
+  A narrow wall-hung cabinet with two inner shelves and one door. The back is open, so the
+  wall closes it. Face the door with veneer, laminate or bark for a natural look.
 parameters:
-  - {key: H, label: Height, min: 450, default: 600, max: 800, step: 50}
-  - {key: W, label: Width, min: 250, default: 300, max: 400, step: 25}
-  - {key: D, label: Depth, min: 120, default: 150, max: 200, step: 10}
+  - {key: H, label: Height, min: 400, default: 500, max: 600, step: 50}
+  - {key: W, label: Width, min: 200, default: 250, max: 300, step: 25}
+  - {key: D, label: Depth, min: 100, default: 120, max: 150, step: 10}
 parts:
   - key: side
     name: Side
@@ -36,28 +36,18 @@ parts:
   - key: door
     name: Door
     material: sheet-boards
-    allowed_types: [mdf, particle-board, plywood, blockboard]
+    allowed_types: [plywood, blockboard, mdf, particle-board]
     thickness_mm: 18
     length: H
     width: W
     min_condition: B
-  - key: back
-    name: Back panel
-    material: sheet-boards
-    allowed_types: [mdf, hardboard, plywood]
-    thickness_mm: 10
-    length: H
-    width: W
-    min_condition: C
 steps:
-  - Cut the two sides, the top, bottom and two shelves, the door and the back panel.
+  - Cut the two sides, the top, bottom and two shelves, and the door.
   - Glue and screw the top and bottom between the sides, then fix the shelves level.
-  - Check the case is square and pin the back panel on.
+  - Check the case is square by measuring both diagonals.
   - Hang the door on two hinges so it closes flush with the sides.
-  - Finish all faces, then fix the cabinet to the wall with plugs and screws.
+  - Fix the cabinet to the wall with plugs and screws through the top and bottom.
 extras:
   - {name: Cabinet hinges, baseline: hinges-pair, quantity: 1}
   - {name: Wall plugs and screws, baseline: wall-plugs-pack, quantity: 1}
-  - {name: Wood glue, baseline: wood-glue, quantity: 1}
   - {name: Wood screws, baseline: screws-pack, quantity: 1}
-  - {name: Wood oil or varnish, baseline: wood-finish, quantity: 1}
