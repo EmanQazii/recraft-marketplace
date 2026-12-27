@@ -84,7 +84,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
             children: [
               Text(
                 ReviewsStrings.rateWho(s.providerName),
-                style: type.headline.copyWith(fontSize: 24, color: palette.textStrong),
+                style: type.tabTitle.copyWith(color: palette.textStrong),
               ),
               const SizedBox(height: 4),
               Text(s.title, style: type.bodySmall.copyWith(color: palette.textSubtle)),

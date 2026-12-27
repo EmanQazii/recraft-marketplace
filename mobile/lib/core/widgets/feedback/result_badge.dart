@@ -18,13 +18,20 @@ class ResultBadge extends StatelessWidget {
       child: Container(
         width: 76,
         height: 76,
-        decoration: BoxDecoration(color: palette.sand, shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          color: success ? palette.successTint : palette.accentTint,
+          shape: BoxShape.circle,
+        ),
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
           duration: AppMotion.slow,
           curve: const Interval(0.35, 1, curve: Curves.easeOutCubic),
           builder: (context, t, _) => CustomPaint(
-            painter: _MarkPainter(progress: t, success: success, color: palette.textStrong),
+            painter: _MarkPainter(
+              progress: t,
+              success: success,
+              color: success ? palette.onSuccessTint : palette.onAccentTint,
+            ),
           ),
         ),
       ),

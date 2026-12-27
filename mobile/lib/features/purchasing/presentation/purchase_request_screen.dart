@@ -207,10 +207,7 @@ class _PurchaseRequestScreenState extends ConsumerState<PurchaseRequestScreen> w
         ),
       ),
       bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          color: palette.background,
-          border: Border(top: BorderSide(color: palette.line)),
-        ),
+        decoration: BoxDecoration(color: palette.surface, boxShadow: AppShadows.sheet),
         child: SafeArea(
           top: false,
           child: Padding(
@@ -283,7 +280,10 @@ class _ItemLine extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(Formats.money(item.subtotal), style: type.label.copyWith(color: palette.primary)),
+            Text(
+              Formats.money(item.subtotal),
+              style: type.price.copyWith(fontSize: 15, color: palette.textStrong),
+            ),
             Text('Qty ${item.quantity}', style: type.micro.copyWith(color: palette.textSubtle)),
           ],
         ),

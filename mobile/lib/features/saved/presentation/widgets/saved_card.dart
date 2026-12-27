@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/motion/motion.dart';
 import '../../../../core/theme/theme_context.dart';
+import '../../../../core/theme/tokens/app_dimens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/cards/surface_card.dart';
 import '../../../../core/widgets/feedback/status_badge.dart';
@@ -9,8 +10,8 @@ import '../../../../core/widgets/media/image_thumb.dart';
 import '../../domain/saved_item.dart';
 import '../../saved_strings.dart';
 
-/// Figma "Saved card": photo, name, price and detail line, with View and Remove from
-/// Saved underneath. An item that went away stays, marked, so the user can remove it.
+/// A saved item: photo (round for a craftsman), the kind in its marketplace colour, name,
+/// price and detail line, with View and Remove from Saved underneath. An item that went away stays, marked, so the user can remove it.
 class SavedCard extends StatelessWidget {
   const SavedCard({
     super.key,
@@ -36,42 +37,60 @@ class SavedCard extends StatelessWidget {
     SavedType.craftsman => Icons.person_outline_rounded,
   };
 
+  /// The marketplace's own colour for the small kind label: timber for materials,
+  /// terracotta for products, olive for project ideas and craftsmen.
+  Color _kindColor(BuildContext context) {
+    final palette = context.palette;
+    return switch (item.type) {
+      SavedType.listing => palette.timber,
+      SavedType.product => palette.accent,
+      SavedType.template || SavedType.craftsman => palette.primary,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final base = context.type.label.copyWith(height: 1.23);
+    final type = context.type;
+    final person = item.type == SavedType.craftsman;
     return SurfaceCard(
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ImageThumb(url: item.imageUrl, size: 88, height: 83, icon: _placeholder),
-              const SizedBox(width: 12),
+              ImageThumb(
+                url: item.imageUrl,
+                size: 92,
+                radius: person ? 46 : 14,
+                icon: _placeholder,
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
+                      SavedStrings.kind(item.type),
+                      style: type.micro.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: _kindColor(context),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
                       item.title ?? SavedStrings.deleted,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: base.copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: palette.textStrong,
-                      ),
+                      style: type.cardTitle.copyWith(color: palette.textStrong),
                     ),
                     if (item.price != null) ...[
                       const SizedBox(height: 4),
                       Text(
                         Formats.money(item.price!),
-                        style: base.copyWith(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: palette.primary,
-                        ),
+                        style: type.price.copyWith(fontSize: 16, color: palette.accent),
                       ),
                     ],
                     if (item.subtitle != null) ...[
@@ -80,11 +99,7 @@ class SavedCard extends StatelessWidget {
                         item.subtitle!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: base.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          color: palette.textSubtle,
-                        ),
+                        style: type.micro.copyWith(color: palette.textMuted),
                       ),
                     ],
                     if (!item.available) ...[
@@ -100,7 +115,7 @@ class SavedCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 9),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -124,7 +139,7 @@ class SavedCard extends StatelessWidget {
   }
 }
 
-/// The 41 px rounded actions under a saved card: ivory for View, cream for Remove.
+/// The 42 px actions under a saved card: a tonal olive View and a quiet Remove.
 class _CardAction extends StatelessWidget {
   const _CardAction({
     required this.label,
@@ -141,21 +156,18 @@ class _CardAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final radius = BorderRadius.circular(21);
+    final radius = BorderRadius.circular(AppRadii.button);
     return Opacity(
       opacity: onPressed == null && !busy ? 0.5 : 1,
       child: PressScale(
         child: Material(
-          color: filled ? palette.background : palette.field,
-          shape: RoundedRectangleBorder(
-            borderRadius: radius,
-            side: BorderSide(color: palette.line),
-          ),
+          color: filled ? palette.selection : palette.tonal,
+          shape: RoundedRectangleBorder(borderRadius: radius),
           child: InkWell(
             borderRadius: radius,
             onTap: onPressed,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 41),
+              constraints: const BoxConstraints(minHeight: 42),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 child: Row(
@@ -176,7 +188,7 @@ class _CardAction extends StatelessWidget {
                         style: context.type.label.copyWith(
                           fontWeight: FontWeight.w700,
                           height: 1.23,
-                          color: palette.primary,
+                          color: filled ? palette.onSelection : palette.textMuted,
                         ),
                       ),
                     ),

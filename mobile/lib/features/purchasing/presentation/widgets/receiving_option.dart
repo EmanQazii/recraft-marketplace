@@ -49,12 +49,13 @@ class ReceivingOption extends StatelessWidget {
           duration: AppMotion.medium,
           curve: AppMotion.emphasized,
           decoration: BoxDecoration(
-            color: selected ? palette.highlight : palette.field,
+            color: selected ? palette.selection : palette.surface,
             borderRadius: BorderRadius.circular(AppRadii.field),
             border: Border.all(
-              color: selected ? palette.primary : palette.line,
-              width: selected ? AppSizes.focusWidth : AppSizes.borderWidth,
+              color: selected ? palette.primary : Colors.transparent,
+              width: AppSizes.focusWidth,
             ),
+            boxShadow: selected ? null : AppShadows.soft,
           ),
           child: Material(
             type: MaterialType.transparency,

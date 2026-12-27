@@ -49,7 +49,7 @@ class CartItemCard extends StatelessWidget {
                         item.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: type.cardTitle.copyWith(fontSize: 17, color: palette.textStrong),
+                        style: type.cardTitle.copyWith(color: palette.textStrong),
                       ),
                       Text(
                         [item.provider, ?item.city].join(' · '),
@@ -60,7 +60,7 @@ class CartItemCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         Formats.money(item.unitPrice),
-                        style: type.label.copyWith(color: palette.primary),
+                        style: type.price.copyWith(fontSize: 15, color: palette.accent),
                       ),
                       Text(
                         [

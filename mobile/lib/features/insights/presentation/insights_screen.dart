@@ -279,7 +279,7 @@ class _EarningsCard extends StatelessWidget {
             curve: AppMotion.emphasized,
             builder: (context, v, _) => Text(
               insightValue(v, 'rs'),
-              style: type.headline.copyWith(fontSize: 32, color: palette.onPrimary),
+              style: type.price.copyWith(fontSize: 32, height: 38 / 32, color: palette.onPrimary),
             ),
           ),
           if (e != null) _Change(metric: e, color: palette.onPrimary),
@@ -359,7 +359,7 @@ class _MetricTile extends StatelessWidget {
           children: [
             Text(
               insightValue(metric.value, metric.unit),
-              style: type.headline.copyWith(fontSize: 22, color: palette.primary),
+              style: type.price.copyWith(fontSize: 22, height: 28 / 22, color: palette.primary),
             ),
             const SizedBox(height: 2),
             Text(

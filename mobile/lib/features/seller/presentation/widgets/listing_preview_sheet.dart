@@ -79,11 +79,8 @@ Future<bool> showListingPreview(
                   },
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                Text(
-                  p.title,
-                  style: type.headline.copyWith(fontSize: 26, color: palette.textStrong),
-                ),
-                Text(p.price, style: type.headline.copyWith(fontSize: 20, color: palette.primary)),
+                Text(p.title, style: type.title.copyWith(color: palette.textStrong)),
+                Text(p.price, style: type.price.copyWith(fontSize: 20, color: palette.accent)),
                 const SizedBox(height: 6),
                 Text(p.specs, style: type.note.copyWith(color: palette.textSubtle)),
                 if (p.description != null) ...[

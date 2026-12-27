@@ -152,12 +152,12 @@ class _OptionCard extends StatelessWidget {
           IdleMotion(
             child: CircleAvatar(
               radius: 21,
-              backgroundColor: palette.sand,
+              backgroundColor: palette.timberTint,
               child: AppIcon(icon, size: 20, color: palette.textStrong),
             ),
           ),
           const SizedBox(height: 10),
-          Text(title, style: type.headline.copyWith(fontSize: 25, color: palette.textStrong)),
+          Text(title, style: type.title.copyWith(color: palette.textStrong)),
           const SizedBox(height: 6),
           Text(body, style: type.body.copyWith(fontSize: 15, color: palette.textSubtle)),
           if (note != null) ...[

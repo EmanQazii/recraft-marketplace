@@ -25,7 +25,7 @@ class ApplicationSubmittedScreen extends StatelessWidget {
       Text(
         ApplyStrings.submittedTitle,
         textAlign: TextAlign.center,
-        style: type.title.copyWith(fontSize: 28, color: palette.textStrong),
+        style: type.title.copyWith(color: palette.textStrong),
       ),
       const SizedBox(height: 6),
       Text(

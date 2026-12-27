@@ -59,7 +59,7 @@ class _CustomizeSheetState extends State<_CustomizeSheet> {
                 Expanded(
                   child: Text(
                     PlanStrings.customizeTitle,
-                    style: type.headline.copyWith(fontSize: 24, color: palette.textStrong),
+                    style: type.tabTitle.copyWith(color: palette.textStrong),
                   ),
                 ),
                 TextButton(

@@ -166,7 +166,7 @@ class _WorkPhotos extends StatelessWidget {
       children: [
         Text(
           required ? ApplyStrings.workPhotos : ApplyStrings.workPhotosOptional,
-          style: type.headline.copyWith(fontSize: 17, color: palette.textStrong),
+          style: type.headline.copyWith(color: palette.textStrong),
         ),
         const SizedBox(height: 4),
         Text(

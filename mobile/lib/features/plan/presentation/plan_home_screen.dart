@@ -78,17 +78,13 @@ class _StartCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: palette.sand,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: palette.line),
+        color: palette.timberTint,
+        borderRadius: BorderRadius.circular(AppRadii.card),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            PlanStrings.startTitle,
-            style: type.headline.copyWith(fontSize: 25, color: palette.textStrong),
-          ),
+          Text(PlanStrings.startTitle, style: type.title.copyWith(color: palette.textStrong)),
           const SizedBox(height: AppSpacing.xs),
           Text(PlanStrings.startBody, style: type.bodySmall.copyWith(color: palette.textStrong)),
           const SizedBox(height: 10),

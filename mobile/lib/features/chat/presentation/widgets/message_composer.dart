@@ -52,9 +52,9 @@ class _MessageComposerState extends State<MessageComposer> {
                   constraints: const BoxConstraints(minHeight: 43),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                   decoration: BoxDecoration(
-                    color: palette.field,
+                    color: palette.well,
                     borderRadius: BorderRadius.circular(23),
-                    border: Border.all(color: palette.line),
+                    boxShadow: AppShadows.raised,
                   ),
                   alignment: Alignment.centerLeft,
                   child: TextField(
@@ -90,8 +90,8 @@ class _MessageComposerState extends State<MessageComposer> {
                     child: PressScale(
                       pressedScale: 0.9,
                       child: Material(
-                        color: ready ? palette.sand : palette.sand.withValues(alpha: 0.55),
-                        shape: CircleBorder(side: BorderSide(color: palette.line)),
+                        color: ready ? palette.primary : palette.tonal,
+                        shape: const CircleBorder(),
                         child: InkWell(
                           customBorder: const CircleBorder(),
                           onTap: ready ? _send : null,
@@ -103,7 +103,7 @@ class _MessageComposerState extends State<MessageComposer> {
                                 child: AppIcon(
                                   AppAssets.iconSend,
                                   size: 20,
-                                  color: palette.textStrong,
+                                  color: ready ? palette.onPrimary : palette.textMuted,
                                 ),
                               ),
                             ),

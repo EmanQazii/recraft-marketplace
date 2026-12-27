@@ -164,7 +164,7 @@ class _ApplicationCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   ApplyStrings.roleName(kind),
-                  style: type.headline.copyWith(fontSize: 21, color: palette.textStrong),
+                  style: type.headline.copyWith(color: palette.textStrong),
                 ),
               ),
               StatusBadge(
@@ -238,10 +238,10 @@ class _PillButton extends StatelessWidget {
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           foregroundColor: palette.primary,
-          backgroundColor: palette.background,
+          backgroundColor: palette.tonal,
           minimumSize: const Size(0, 44),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          side: BorderSide(color: palette.line),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          side: BorderSide.none,
           shape: const StadiumBorder(),
           textStyle: context.type.note.copyWith(fontSize: 13, fontWeight: FontWeight.w500),
         ),

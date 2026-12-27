@@ -75,10 +75,7 @@ class _ReasonSheetState extends State<_ReasonSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                widget.title,
-                style: type.headline.copyWith(fontSize: 24, color: palette.textStrong),
-              ),
+              Text(widget.title, style: type.tabTitle.copyWith(color: palette.textStrong)),
               const SizedBox(height: 10),
               Text(widget.message, style: type.bodySmall.copyWith(color: palette.textSubtle)),
               const SizedBox(height: AppSpacing.md),

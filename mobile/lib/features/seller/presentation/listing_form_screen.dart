@@ -570,9 +570,9 @@ class _PickupPoint extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: palette.background,
+            color: palette.tonal,
             borderRadius: BorderRadius.circular(AppRadii.field),
-            border: Border.all(color: known ? palette.line : palette.danger),
+            border: known ? null : Border.all(color: palette.danger, width: 1.5),
           ),
           child: Row(
             children: [
@@ -612,9 +612,8 @@ class _PickupTerms extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: palette.background,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: palette.line),
+        color: palette.selection,
+        borderRadius: BorderRadius.circular(AppRadii.field),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

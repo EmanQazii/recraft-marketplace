@@ -96,8 +96,8 @@ class _ReviewTile extends StatelessWidget {
               margin: const EdgeInsets.only(top: 6),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: palette.field,
-                borderRadius: BorderRadius.circular(10),
+                color: palette.tonal,
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

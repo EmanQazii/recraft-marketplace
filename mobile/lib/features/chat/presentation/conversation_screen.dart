@@ -120,8 +120,8 @@ class _ThreadHeader extends StatelessWidget implements PreferredSizeWidget {
                   PressScale(
                     pressedScale: 0.9,
                     child: Material(
-                      color: palette.field,
-                      shape: CircleBorder(side: BorderSide(color: palette.line)),
+                      color: palette.tonal,
+                      shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
                         onTap: () => context.pop(),

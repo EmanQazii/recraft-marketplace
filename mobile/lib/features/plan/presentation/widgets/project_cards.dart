@@ -330,10 +330,7 @@ class PlanHeading extends StatelessWidget {
               header: true,
               child: Text(
                 title,
-                style: context.type.headline.copyWith(
-                  fontSize: 22,
-                  color: context.palette.textStrong,
-                ),
+                style: context.type.headline.copyWith(color: context.palette.textStrong),
               ),
             ),
           ),

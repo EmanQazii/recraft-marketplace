@@ -234,7 +234,7 @@ class _Details extends StatelessWidget {
               ),
               const SizedBox(height: 10),
             ],
-            Text(r.title, style: type.headline.copyWith(fontSize: 22, color: palette.textStrong)),
+            Text(r.title, style: type.title.copyWith(color: palette.textStrong)),
             if (r.sizesLine != null)
               Text(
                 r.sizesLine!,
@@ -317,10 +317,7 @@ class _Card extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: context.type.headline.copyWith(fontSize: 19, color: context.palette.textStrong),
-          ),
+          Text(title, style: context.type.headline.copyWith(color: context.palette.textStrong)),
           const SizedBox(height: 6),
           ...children,
         ],

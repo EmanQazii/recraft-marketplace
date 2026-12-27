@@ -187,7 +187,7 @@ class _Details extends StatelessWidget {
         child: StatusBadge(label: j.status.label, tone: j.status.tone, icon: j.status.icon),
       ),
       const SizedBox(height: 8),
-      Text(j.title, style: type.headline.copyWith(fontSize: 24, color: palette.textStrong)),
+      Text(j.title, style: type.title.copyWith(color: palette.textStrong)),
       Text(j.status.explanation, style: type.body.copyWith(color: palette.textSubtle)),
       _Card(
         title: WorkshopStrings.buyerInfo,
@@ -298,10 +298,7 @@ class _Card extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: context.type.headline.copyWith(fontSize: 19, color: context.palette.textStrong),
-          ),
+          Text(title, style: context.type.headline.copyWith(color: context.palette.textStrong)),
           const SizedBox(height: 6),
           ...children,
         ],

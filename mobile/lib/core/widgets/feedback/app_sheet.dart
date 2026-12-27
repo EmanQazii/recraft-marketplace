@@ -36,7 +36,7 @@ Future<void> showMessageSheet(
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: type.title.copyWith(color: palette.textStrong, fontSize: 24, height: 1.2),
+                style: type.tabTitle.copyWith(color: palette.textStrong),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(

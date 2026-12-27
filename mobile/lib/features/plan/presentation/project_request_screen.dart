@@ -134,7 +134,7 @@ class _ProjectRequestScreenState extends ConsumerState<ProjectRequestScreen> wit
                 Expanded(
                   child: Text(
                     PlanStrings.customizedDimensions,
-                    style: type.headline.copyWith(fontSize: 22, color: palette.textStrong),
+                    style: type.headline.copyWith(color: palette.textStrong),
                   ),
                 ),
                 TextButton(
@@ -278,7 +278,7 @@ class _PublicJobNote extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 16,
-                backgroundColor: palette.sand,
+                backgroundColor: palette.timberTint,
                 child: Icon(Icons.campaign_outlined, size: 18, color: palette.primary),
               ),
               const SizedBox(width: 10),
@@ -332,7 +332,7 @@ class _ProjectHeader extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             flow.project.title,
-            style: context.type.headline.copyWith(fontSize: 24, color: context.palette.textStrong),
+            style: context.type.tabTitle.copyWith(color: context.palette.textStrong),
           ),
         ],
       ),

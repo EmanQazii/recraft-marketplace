@@ -165,10 +165,9 @@ Future<void> showQuoteDetails(BuildContext context, Invitation invitation) {
             ),
             Text(
               Formats.money(amount),
-              style: (strong ? type.label.copyWith(fontSize: 17) : type.bodySmall).copyWith(
-                fontWeight: strong ? FontWeight.w700 : null,
-                color: strong ? palette.primary : palette.textStrong,
-              ),
+              style: strong
+                  ? type.price.copyWith(color: palette.accent)
+                  : type.bodySmall.copyWith(color: palette.textStrong),
             ),
           ],
         ),
@@ -183,7 +182,7 @@ Future<void> showQuoteDetails(BuildContext context, Invitation invitation) {
           children: [
             Text(
               invitation.craftsman.name,
-              style: type.headline.copyWith(fontSize: 24, color: palette.textStrong),
+              style: type.tabTitle.copyWith(color: palette.textStrong),
             ),
             Text(
               '${PlanStrings.days(q.timelineDays)} · ${PlanStrings.validUntil(q.validUntil)}',

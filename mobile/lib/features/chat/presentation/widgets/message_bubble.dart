@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/theme_context.dart';
+import '../../../../core/theme/tokens/app_dimens.dart';
 
 /// Figma "Message bubble": sand on the right for the user's own messages, cream on the
 /// left for the other person's, with the time underneath. [status] replaces the time
@@ -31,11 +32,18 @@ class MessageBubble extends StatelessWidget {
     final style = context.type.label.copyWith(height: 1.24);
     final bubble = Container(
       constraints: const BoxConstraints(maxWidth: 263),
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
       decoration: BoxDecoration(
-        color: mine ? palette.sand : palette.field,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: failed ? palette.accent : palette.line),
+        color: mine ? palette.selection : palette.surface,
+        // Mine leans right, theirs left: the corner nearest the sender stays tight.
+        borderRadius: BorderRadius.only(
+          topLeft: const Radius.circular(18),
+          topRight: const Radius.circular(18),
+          bottomLeft: Radius.circular(mine ? 18 : 6),
+          bottomRight: Radius.circular(mine ? 6 : 18),
+        ),
+        border: failed ? Border.all(color: palette.accent, width: 1.5) : null,
+        boxShadow: mine ? null : AppShadows.soft,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,7 +51,10 @@ class MessageBubble extends StatelessWidget {
         children: [
           Text(
             body,
-            style: style.copyWith(fontWeight: FontWeight.w400, color: palette.textStrong),
+            style: style.copyWith(
+              fontWeight: FontWeight.w400,
+              color: mine ? palette.onSelection : palette.textStrong,
+            ),
           ),
           const SizedBox(height: 4),
           Text(

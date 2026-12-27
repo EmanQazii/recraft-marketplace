@@ -327,10 +327,7 @@ class _Details extends StatelessWidget {
       ),
       if (o.history.isNotEmpty) ...[
         const SizedBox(height: 18),
-        Text(
-          SellerStrings.timeline,
-          style: type.headline.copyWith(fontSize: 20, color: palette.textStrong),
-        ),
+        Text(SellerStrings.timeline, style: type.headline.copyWith(color: palette.textStrong)),
         const SizedBox(height: 8),
         OrderTimeline(events: o.history),
       ],
@@ -365,10 +362,7 @@ class _Card extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: context.type.headline.copyWith(fontSize: 20, color: context.palette.textStrong),
-        ),
+        Text(title, style: context.type.headline.copyWith(color: context.palette.textStrong)),
         const SizedBox(height: 8),
         ...children,
       ],

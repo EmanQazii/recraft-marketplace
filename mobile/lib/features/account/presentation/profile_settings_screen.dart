@@ -167,10 +167,7 @@ class _ProfileHeader extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      user.fullName,
-                      style: type.headline.copyWith(color: palette.textStrong, fontSize: 24),
-                    ),
+                    Text(user.fullName, style: type.tabTitle.copyWith(color: palette.textStrong)),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(user.email, style: type.bodySmall.copyWith(color: palette.textSubtle)),
                   ],
@@ -218,7 +215,7 @@ class _ProfileHeader extends StatelessWidget {
             children: [
               Text(
                 AccountStrings.personalInformation,
-                style: type.headline.copyWith(color: palette.textStrong, fontSize: 24),
+                style: type.tabTitle.copyWith(color: palette.textStrong),
               ),
               const SizedBox(height: AppSpacing.md),
               line(AccountStrings.name, user.fullName),
@@ -245,11 +242,8 @@ class _LogOutButton extends ConsumerWidget {
     final palette = context.palette;
     final radius = BorderRadius.circular(21);
     return Material(
-      color: palette.background,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide(color: palette.line),
-      ),
+      color: palette.tonal,
+      shape: RoundedRectangleBorder(borderRadius: radius),
       child: InkWell(
         borderRadius: radius,
         onTap: () async {

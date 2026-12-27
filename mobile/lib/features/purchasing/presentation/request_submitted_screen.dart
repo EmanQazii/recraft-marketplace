@@ -126,7 +126,7 @@ class RequestSubmittedScreen extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 11,
-                  backgroundColor: palette.sand,
+                  backgroundColor: palette.timberTint,
                   child: Text(
                     '${i + 1}',
                     style: type.micro.copyWith(

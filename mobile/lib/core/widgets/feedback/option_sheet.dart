@@ -164,10 +164,7 @@ class SheetTitle extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(
-              title,
-              style: context.type.headline.copyWith(fontSize: 24, color: palette.textStrong),
-            ),
+            child: Text(title, style: context.type.tabTitle.copyWith(color: palette.textStrong)),
           ),
         ),
         IconButton(

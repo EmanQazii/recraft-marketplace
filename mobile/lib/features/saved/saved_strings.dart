@@ -15,6 +15,13 @@ abstract final class SavedStrings {
       'Tap the heart on materials, products, project ideas and craftsmen to keep them here.';
   static const explore = 'Explore';
 
+  static String kind(SavedType type) => switch (type) {
+    SavedType.listing => 'Material',
+    SavedType.product => 'Product',
+    SavedType.template => 'Project idea',
+    SavedType.craftsman => 'Craftsman',
+  };
+
   static String view(SavedType type) => switch (type) {
     SavedType.listing || SavedType.product => 'View Listing',
     SavedType.template => 'View Project',

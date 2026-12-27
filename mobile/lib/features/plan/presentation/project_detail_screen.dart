@@ -85,10 +85,7 @@ class _Loaded extends ConsumerWidget {
           child: ProjectCover(url: p.coverUrl, radius: 15, illustration: p.coverIsIllustration),
         ),
         const SizedBox(height: AppSpacing.md),
-        Text(
-          p.title,
-          style: type.title.copyWith(fontSize: 30, height: 1.15, color: palette.textStrong),
-        ),
+        Text(p.title, style: type.title.copyWith(color: palette.textStrong)),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -146,7 +143,7 @@ class _Pill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: strong ? palette.sand : palette.highlight,
+        color: strong ? palette.timberTint : palette.tonal,
         borderRadius: BorderRadius.circular(13),
       ),
       child: Text(
@@ -192,7 +189,7 @@ class _DimensionsCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   PlanStrings.dimensions,
-                  style: type.headline.copyWith(fontSize: 22, color: palette.textStrong),
+                  style: type.headline.copyWith(color: palette.textStrong),
                 ),
               ),
               if (onCustomize != null)
@@ -311,7 +308,7 @@ class _StepsState extends State<_Steps> {
                 children: [
                   CircleAvatar(
                     radius: 11,
-                    backgroundColor: palette.sand,
+                    backgroundColor: palette.timberTint,
                     child: Text(
                       '${i + 1}',
                       style: type.micro.copyWith(

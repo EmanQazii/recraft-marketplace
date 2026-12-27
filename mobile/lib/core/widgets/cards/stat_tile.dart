@@ -51,7 +51,11 @@ class StatTile extends StatelessWidget {
                               curve: AppMotion.emphasized,
                               builder: (context, v, _) => Text(
                                 '${v.round()}',
-                                style: type.headline.copyWith(fontSize: 30, color: palette.primary),
+                                style: type.price.copyWith(
+                                  fontSize: 30,
+                                  height: 36 / 30,
+                                  color: palette.primary,
+                                ),
                               ),
                             ),
                     ),

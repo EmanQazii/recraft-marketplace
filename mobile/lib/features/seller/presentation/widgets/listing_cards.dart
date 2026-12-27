@@ -165,10 +165,10 @@ class InventoryCard extends StatelessWidget {
           title,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: type.cardTitle.copyWith(fontSize: 17, color: palette.textStrong),
+          style: type.cardTitle.copyWith(color: palette.textStrong),
         ),
         const SizedBox(height: 4),
-        Text(price, style: type.headline.copyWith(fontSize: 19, color: palette.primary)),
+        Text(price, style: type.price.copyWith(color: palette.accent)),
         const SizedBox(height: 2),
         Text(stock, style: type.micro.copyWith(fontSize: 13, color: palette.textSubtle)),
       ],
@@ -233,7 +233,7 @@ class InventoryCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: note.$1 != null ? palette.sand : palette.highlight,
+                color: note.$1 != null ? palette.accentTint : palette.tonal,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Column(

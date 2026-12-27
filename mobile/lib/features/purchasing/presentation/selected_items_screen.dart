@@ -86,10 +86,7 @@ class _TotalBar extends StatelessWidget {
     final palette = context.palette;
     final type = context.type;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: palette.background,
-        border: Border(top: BorderSide(color: palette.line)),
-      ),
+      decoration: BoxDecoration(color: palette.surface, boxShadow: AppShadows.sheet),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -117,11 +114,7 @@ class _TotalBar extends StatelessWidget {
                     curve: AppMotion.decelerate,
                     builder: (context, value, _) => Text(
                       Formats.money(value.round()),
-                      style: type.label.copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: palette.primary,
-                      ),
+                      style: type.price.copyWith(fontSize: 18, color: palette.accent),
                     ),
                   ),
                 ],

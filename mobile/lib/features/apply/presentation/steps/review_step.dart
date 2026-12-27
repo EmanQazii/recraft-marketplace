@@ -140,10 +140,7 @@ class _ReviewCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  title,
-                  style: type.headline.copyWith(fontSize: 17, color: palette.textStrong),
-                ),
+                child: Text(title, style: type.headline.copyWith(color: palette.textStrong)),
               ),
               TextButton(
                 onPressed: onEdit,

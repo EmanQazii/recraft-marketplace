@@ -50,9 +50,10 @@ class _RuleChip extends StatelessWidget {
         curve: AppMotion.emphasized,
         padding: const EdgeInsets.fromLTRB(6, 3, 10, 3),
         decoration: BoxDecoration(
-          color: met ? palette.highlight : Colors.transparent,
+          color: met
+              ? palette.selection
+              : (missing ? palette.danger.withValues(alpha: 0.08) : palette.tonal),
           borderRadius: BorderRadius.circular(AppRadii.pill),
-          border: Border.all(color: color.withValues(alpha: met ? 0 : 0.5)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

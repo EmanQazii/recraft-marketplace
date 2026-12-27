@@ -144,10 +144,7 @@ class _QuoteFormState extends ConsumerState<_QuoteForm> with FormSubmitter {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    r.title,
-                    style: type.headline.copyWith(fontSize: 20, color: palette.textStrong),
-                  ),
+                  Text(r.title, style: type.headline.copyWith(color: palette.textStrong)),
                   if (r.sizesLine != null)
                     Text(
                       r.sizesLine!,

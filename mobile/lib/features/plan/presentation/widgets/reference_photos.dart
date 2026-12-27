@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/motion/motion.dart';
 import '../../../../core/theme/theme_context.dart';
+import '../../../../core/theme/tokens/app_dimens.dart';
 import '../../plan_strings.dart';
 
 /// Figma "Reference images (optional)": photos picked from the gallery, shown as removable
@@ -80,9 +81,8 @@ class ReferencePhotos extends StatelessWidget {
                   width: paths.isEmpty ? double.infinity : size,
                   height: paths.isEmpty ? 52 : size,
                   decoration: BoxDecoration(
-                    color: palette.field,
-                    borderRadius: BorderRadius.circular(paths.isEmpty ? 16 : 12),
-                    border: Border.all(color: palette.line),
+                    color: palette.tonal,
+                    borderRadius: BorderRadius.circular(paths.isEmpty ? AppRadii.field : 12),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 13),
                   child: Row(

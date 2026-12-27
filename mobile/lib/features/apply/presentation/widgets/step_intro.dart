@@ -18,10 +18,7 @@ class StepIntro extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(
-            title,
-            style: type.title.copyWith(fontSize: 28, height: 1.3, color: palette.textStrong),
-          ),
+          child: Text(title, style: type.title.copyWith(color: palette.textStrong)),
         ),
         const SizedBox(height: 6),
         Text(body, style: type.bodySmall.copyWith(height: 1.3, color: palette.textSubtle)),

@@ -27,7 +27,7 @@ Future<bool> showConfirmSheet(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: type.headline.copyWith(color: palette.textStrong, fontSize: 24)),
+              Text(title, style: type.tabTitle.copyWith(color: palette.textStrong)),
               const SizedBox(height: 10),
               Text(message, style: type.bodySmall.copyWith(color: palette.textSubtle)),
               const SizedBox(height: AppSpacing.md),

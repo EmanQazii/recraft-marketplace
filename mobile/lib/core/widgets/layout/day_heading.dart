@@ -12,10 +12,7 @@ class DayHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       header: true,
-      child: Text(
-        label,
-        style: context.type.headline.copyWith(fontSize: 22, color: context.palette.textStrong),
-      ),
+      child: Text(label, style: context.type.headline.copyWith(color: context.palette.textStrong)),
     );
   }
 }

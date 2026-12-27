@@ -87,7 +87,7 @@ class WorkshopRequestCard extends StatelessWidget {
                           r.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: type.cardTitle.copyWith(fontSize: 17, color: palette.textStrong),
+                          style: type.cardTitle.copyWith(color: palette.textStrong),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -209,7 +209,7 @@ class JobCard extends StatelessWidget {
                           j.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: type.cardTitle.copyWith(fontSize: 17, color: palette.textStrong),
+                          style: type.cardTitle.copyWith(color: palette.textStrong),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -219,7 +219,7 @@ class JobCard extends StatelessWidget {
                         if (showTotal)
                           Text(
                             Formats.money(j.agreedTotal),
-                            style: type.headline.copyWith(fontSize: 18, color: palette.primary),
+                            style: type.price.copyWith(color: palette.accent),
                           ),
                       ],
                     ),
@@ -291,7 +291,7 @@ class OpenJobCard extends StatelessWidget {
                       job.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: type.cardTitle.copyWith(fontSize: 17, color: palette.textStrong),
+                      style: type.cardTitle.copyWith(color: palette.textStrong),
                     ),
                     const SizedBox(height: 2),
                     Text(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/theme_context.dart';
+import '../../../../core/theme/tokens/app_dimens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/buttons/pill_link.dart';
 import '../../../../core/widgets/feedback/unread_dot.dart';
@@ -97,9 +98,8 @@ class _RejectionReason extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: palette.background,
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: palette.line),
+        color: palette.accentTint,
+        borderRadius: BorderRadius.circular(AppRadii.field),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
