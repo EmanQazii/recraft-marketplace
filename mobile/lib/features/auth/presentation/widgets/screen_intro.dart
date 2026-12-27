@@ -4,8 +4,8 @@ import '../../../../core/motion/motion.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/tokens/app_dimens.dart';
 
-/// Centred headline and description at the top of an entry screen ("Authentication
-/// introduction" in Figma), entering one after the other.
+/// Headline and description at the top of an entry screen's sheet, set from the left like
+/// the rest of the form, entering one after the other.
 class ScreenIntro extends StatelessWidget {
   const ScreenIntro({
     super.key,
@@ -19,7 +19,7 @@ class ScreenIntro extends StatelessWidget {
   final String title;
   final String body;
 
-  /// Use the 40 px display size (log in) instead of the 32 px title size.
+  /// Use the display size (log in) instead of the title size.
   final bool large;
 
   /// Use the 14 px body size (onboarding choice screens).
@@ -31,12 +31,13 @@ class ScreenIntro extends StatelessWidget {
     final palette = context.palette;
     final type = context.type;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Entrance(
           delay: AppMotion.staggered(1),
           child: Text(
             title,
-            textAlign: TextAlign.center,
+            textAlign: TextAlign.start,
             style: (large ? type.display : type.title).copyWith(color: palette.textStrong),
           ),
         ),
@@ -45,7 +46,7 @@ class ScreenIntro extends StatelessWidget {
           delay: AppMotion.staggered(2),
           child: Text(
             body,
-            textAlign: TextAlign.center,
+            textAlign: TextAlign.start,
             style: (compact ? type.bodySmall : type.body).copyWith(color: palette.textMuted),
           ),
         ),

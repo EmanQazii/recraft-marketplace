@@ -340,3 +340,31 @@ class _TagBorder extends ShapeBorder {
   @override
   ShapeBorder scale(double t) => this;
 }
+
+/// A cream disc or pill that lifts a control off the wood (back, Skip), so it reads on the
+/// grain without an outline.
+class WoodChip extends StatelessWidget {
+  const WoodChip({super.key, required this.child, this.circle = true});
+
+  final Widget child;
+
+  /// A 44 px disc; otherwise a pill sized to [child].
+  final bool circle;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.palette.surface.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        boxShadow: const [BoxShadow(color: Color(0x385A3A1E), blurRadius: 3, offset: Offset(0, 1))],
+      ),
+      child: circle
+          ? SizedBox.square(
+              dimension: AppSizes.tapTarget,
+              child: Center(child: child),
+            )
+          : Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: child),
+    );
+  }
+}

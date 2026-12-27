@@ -23,10 +23,7 @@ class FormSection extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(
-              title,
-              style: type.headline.copyWith(color: palette.textStrong),
-            ),
+            child: Text(title, style: type.headline.copyWith(color: palette.textStrong)),
           ),
           if (note != null) ...[
             const SizedBox(height: 6),

@@ -148,8 +148,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> with FormSubmitter 
     ];
 
     return EntryLayout(
-      header: const BrandHeader(showBack: true),
-      bodyTop: 26,
+      header: const BrandHeader(showBack: true, showLockup: false),
+      hangingTag: true,
+      bodyTop: 28,
       body: Column(
         children: [
           const ScreenIntro(title: AuthStrings.signUpTitle, body: AuthStrings.signUpBody),

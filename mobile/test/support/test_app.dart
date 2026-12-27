@@ -249,5 +249,6 @@ Future<void> fill(WidgetTester tester, String label, String value) async {
   );
   await tester.ensureVisible(field);
   await tester.enterText(field, value);
-  await tester.pump();
+  // Focusing the field scrolls it into view; the page takes taps again once that settles.
+  await play(tester, const Duration(milliseconds: 300));
 }

@@ -10,12 +10,14 @@ import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/buttons/app_text_link.dart';
 import '../../../core/widgets/feedback/step_progress.dart';
 import '../../../core/widgets/layout/brand_header.dart';
+import '../../../core/widgets/surfaces/wood.dart';
 import '../onboarding_strings.dart';
 import 'widgets/intro_art.dart';
 
 /// Figma "Onboarding 1 · Discover", "2 · Plan" and "3 · Create" as one swipeable carousel.
 /// The artwork drifts with the swipe (parallax) while the copy fades, and the progress pills
-/// follow the page. Added to the frames: a Skip link, since the intro is only information.
+/// follow the page. The artwork sits on light-oak wood and the copy and controls on the cream
+/// sheet below it. Added to the frames: a Skip link, since the intro is only information.
 class IntroScreen extends StatefulWidget {
   const IntroScreen({super.key});
 
@@ -56,73 +58,111 @@ class _IntroScreenState extends State<IntroScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
-            child: Column(
-              children: [
-                const SizedBox(height: AppSpacing.xxs),
-                BrandHeader(
-                  trailing: AnimatedOpacity(
-                    opacity: _isLast ? 0 : 1,
-                    duration: AppMotion.fast,
-                    child: IgnorePointer(
-                      ignoring: _isLast,
-                      child: AppTextLink(
-                        label: OnboardingStrings.skip,
-                        onPressed: () => context.push(AppRoutes.onboardingInterests),
+      body: WoodSurface(
+        child: Column(
+          children: [
+            SafeArea(
+              bottom: false,
+              child: Column(
+                children: [
+                  const SizedBox(height: AppSpacing.xxs),
+                  BrandHeader(
+                    trailing: AnimatedOpacity(
+                      opacity: _isLast ? 0 : 1,
+                      duration: AppMotion.fast,
+                      child: IgnorePointer(
+                        ignoring: _isLast,
+                        child: WoodChip(
+                          circle: false,
+                          child: AppTextLink(
+                            label: OnboardingStrings.skip,
+                            onPressed: () => context.push(AppRoutes.onboardingInterests),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, box) => Stack(
+                  children: [
+                    // The sheet starts where each slide's artwork ends.
+                    Positioned(
+                      top: _SlideView.sheetTop(box.maxHeight),
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: const WoodSheet(child: SizedBox.expand()),
+                    ),
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
+                        child: PageView.builder(
+                          controller: _pages,
+                          itemCount: _slides.length,
+                          onPageChanged: (i) => setState(() => _index = i),
+                          itemBuilder: (context, i) =>
+                              _SlideView(slide: _slides[i], index: i, pages: _pages),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            ColoredBox(
+              color: palette.sheet,
+              child: SafeArea(
+                top: false,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.screenGutter,
+                        AppSpacing.sm,
+                        AppSpacing.screenGutter,
+                        AppSpacing.md,
+                      ),
+                      child: Column(
+                        children: [
+                          StepProgress(count: _slides.length, index: _index),
+                          const SizedBox(height: 22),
+                          Entrance(
+                            delay: AppMotion.staggered(6),
+                            child: AppButton.primary(
+                              label: _isLast
+                                  ? OnboardingStrings.getStarted
+                                  : AppStrings.continueLabel,
+                              onPressed: _next,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          // Space is kept on the first page so the layout does not jump.
+                          AnimatedOpacity(
+                            opacity: _index == 0 ? 0 : 1,
+                            duration: AppMotion.medium,
+                            child: IgnorePointer(
+                              ignoring: _index == 0,
+                              child: AppButton.secondary(
+                                label: AppStrings.back,
+                                onPressed: () => _goTo(_index - 1),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
-                Expanded(
-                  child: PageView.builder(
-                    controller: _pages,
-                    itemCount: _slides.length,
-                    onPageChanged: (i) => setState(() => _index = i),
-                    itemBuilder: (context, i) =>
-                        _SlideView(slide: _slides[i], index: i, pages: _pages),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screenGutter,
-                    AppSpacing.sm,
-                    AppSpacing.screenGutter,
-                    AppSpacing.md,
-                  ),
-                  child: Column(
-                    children: [
-                      StepProgress(count: _slides.length, index: _index),
-                      const SizedBox(height: 22),
-                      Entrance(
-                        delay: AppMotion.staggered(6),
-                        child: AppButton.primary(
-                          label: _isLast ? OnboardingStrings.getStarted : AppStrings.continueLabel,
-                          onPressed: _next,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      // Space is kept on the first page so the layout does not jump.
-                      AnimatedOpacity(
-                        opacity: _index == 0 ? 0 : 1,
-                        duration: AppMotion.medium,
-                        child: IgnorePointer(
-                          ignoring: _index == 0,
-                          child: AppButton.secondary(
-                            label: AppStrings.back,
-                            onPressed: () => _goTo(_index - 1),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -142,6 +182,12 @@ class _SlideView extends StatelessWidget {
   /// Height kept for the headline and description below the art.
   static const _copyAllowance = 250.0;
 
+  static double _topGap(double height) => (height * 0.05).clamp(8, 42);
+  static double _artHeight(double height) => (height - _copyAllowance).clamp(110.0, 270.0);
+
+  /// Where the cream sheet starts for a slide area [height] tall: just under the artwork.
+  static double sheetTop(double height) => _topGap(height) + _artHeight(height) + 12;
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -156,11 +202,11 @@ class _SlideView extends StatelessWidget {
           final offset = (page - index).clamp(-1.0, 1.0);
           // Short phones get a smaller picture; if the copy still does not fit (large
           // accessibility text) the slide scrolls rather than clipping.
-          final artHeight = (box.maxHeight - _copyAllowance).clamp(110.0, 270.0);
+          final artHeight = _artHeight(box.maxHeight);
           return SingleChildScrollView(
             child: Column(
               children: [
-                SizedBox(height: (box.maxHeight * 0.05).clamp(8, 42)),
+                SizedBox(height: _topGap(box.maxHeight)),
                 Transform.translate(
                   offset: Offset(offset * box.maxWidth * _parallax, 0),
                   child: SizedBox(
@@ -171,7 +217,7 @@ class _SlideView extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: 12 + 28),
                 Opacity(opacity: 1 - offset.abs(), child: child),
               ],
             ),
@@ -180,18 +226,11 @@ class _SlideView extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenGutter),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                slide.title,
-                textAlign: TextAlign.center,
-                style: type.title.copyWith(color: palette.textStrong, letterSpacing: 0),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                slide.body,
-                textAlign: TextAlign.center,
-                style: type.body.copyWith(color: palette.textMuted),
-              ),
+              Text(slide.title, style: type.title.copyWith(color: palette.textStrong)),
+              const SizedBox(height: 10),
+              Text(slide.body, style: type.body.copyWith(color: palette.textMuted)),
             ],
           ),
         ),

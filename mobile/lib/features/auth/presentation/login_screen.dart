@@ -57,8 +57,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmitter {
   @override
   Widget build(BuildContext context) {
     return EntryLayout(
-      header: const BrandHeader(showBack: true),
-      bodyTop: 74,
+      header: const BrandHeader(showBack: true, showLockup: false),
+      hangingTag: true,
+      bodyTop: 28,
       body: Column(
         children: [
           const ScreenIntro(
@@ -66,7 +67,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmitter {
             body: AuthStrings.logInBody,
             large: true,
           ),
-          const SizedBox(height: 34),
+          const SizedBox(height: AppSpacing.lg),
           Entrance(
             delay: AppMotion.staggered(3),
             child: Shake(
