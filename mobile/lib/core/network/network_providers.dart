@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_config.dart';
 import 'api_client.dart';
 import 'auth_interceptor.dart';
+import 'safe_log_interceptor.dart';
 import 'token_storage.dart';
 
 /// Wiring for the network layer. Tests override [tokenStorageProvider] or [apiClientProvider].
@@ -41,7 +42,8 @@ final dioProvider = Provider<Dio>((ref) {
     ),
   );
   if (!config.isProduction) {
-    dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: true));
+    // Debug builds only, and with passwords, tokens and phone numbers hidden.
+    dio.interceptors.add(SafeLogInterceptor());
   }
   ref.onDispose(dio.close);
   return dio;

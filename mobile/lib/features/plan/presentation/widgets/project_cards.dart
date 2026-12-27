@@ -313,11 +313,14 @@ class ProjectSummaryCard extends StatelessWidget {
 
 /// A section heading (the headline style, 22).
 class PlanHeading extends StatelessWidget {
-  const PlanHeading(this.title, {super.key, this.trailing, this.top = 20});
+  const PlanHeading(this.title, {super.key, this.trailing, this.top = 20, this.leading});
 
   final String title;
   final Widget? trailing;
   final double top;
+
+  /// A small drawing before the title.
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -325,6 +328,7 @@ class PlanHeading extends StatelessWidget {
       padding: EdgeInsets.only(top: top, bottom: 8),
       child: Row(
         children: [
+          if (leading != null) ...[leading!, const SizedBox(width: 8)],
           Expanded(
             child: Semantics(
               header: true,

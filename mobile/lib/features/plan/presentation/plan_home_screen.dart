@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/constants/app_assets.dart';
 import '../../../core/motion/motion.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
@@ -8,6 +10,8 @@ import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/feedback/skeleton.dart';
 import '../../../core/widgets/inputs/search_field.dart';
 import '../../../core/widgets/selection/choice_pill.dart';
+import '../../../core/widgets/surfaces/textures.dart';
+import '../../../core/widgets/surfaces/wood.dart';
 import '../../explore/presentation/widgets/async_parts.dart';
 import '../../shell/presentation/widgets/brand_header_row.dart';
 import '../application/plan_providers.dart';
@@ -18,8 +22,9 @@ import 'resume_plan.dart';
 import 'widgets/plan_navigation.dart';
 import 'widgets/project_cards.dart';
 
-/// Figma "ReCraft · Plan Home" (24:139): search, "Start a New Plan", the buyer's saved
-/// projects with stage filters, and two carousels of ideas. "Discover Project Ideas" is the
+/// Figma "ReCraft · Plan Home" (24:139), in the workshop look: search, "Start a New Plan" on
+/// a light-oak workbench, the buyer's saved projects with stage filters, and two carousels of
+/// ideas standing on wooden shelves (one on a grain band, one on a pegboard). "Discover Project Ideas" is the
 /// for-me ranking (buildable from nearby listings first); "Popular Projects" became "Quick to
 /// Make" as the backend does not track popularity.
 class PlanHomeScreen extends ConsumerWidget {
@@ -35,15 +40,34 @@ class PlanHomeScreen extends ConsumerWidget {
       await ref.read(myPlansProvider.future);
     }
 
+    Widget padded(Widget child) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
+      child: child,
+    );
+
     final sections = <Widget>[
-      const BrandHeaderRow(),
+      padded(const BrandHeaderRow()),
       const SizedBox(height: 10),
-      SearchField(hint: PlanStrings.searchHint, onTap: () => context.browseProjects(search: true)),
+      padded(
+        SearchField(
+          hint: PlanStrings.searchHint,
+          onTap: () => context.browseProjects(search: true),
+        ),
+      ),
       const SizedBox(height: AppSpacing.md),
-      const _StartCard(),
-      const _MyProjects(),
-      _IdeaCarousel(title: PlanStrings.ideasForYou, provider: projectIdeasProvider),
-      _IdeaCarousel(title: PlanStrings.quickToMake, provider: quickProjectsProvider),
+      padded(const _StartCard()),
+      padded(const _MyProjects()),
+      const SizedBox(height: AppSpacing.md),
+      _IdeaCarousel(
+        title: PlanStrings.ideasForYou,
+        provider: projectIdeasProvider,
+        shelf: _Shelf.grain,
+      ),
+      _IdeaCarousel(
+        title: PlanStrings.quickToMake,
+        provider: quickProjectsProvider,
+        shelf: _Shelf.pegboard,
+      ),
       const SizedBox(height: AppSpacing.lg),
     ];
 
@@ -55,7 +79,7 @@ class PlanHomeScreen extends ConsumerWidget {
           backgroundColor: context.palette.field,
           onRefresh: refresh,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageGutter, 14, AppSpacing.pageGutter, 0),
+            padding: const EdgeInsets.only(top: 14),
             children: [
               for (final (i, section) in sections.indexed)
                 Entrance(delay: AppMotion.staggered(i ~/ 2), child: section),
@@ -67,7 +91,8 @@ class PlanHomeScreen extends ConsumerWidget {
   }
 }
 
-/// Figma "Start a New Plan": the sand card with the main call to action.
+/// Figma "Start a New Plan", as a light-oak workbench: the call to action in dark timber
+/// letters with the hand plane resting on a cream disc.
 class _StartCard extends StatelessWidget {
   const _StartCard();
 
@@ -75,21 +100,65 @@ class _StartCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final type = context.type;
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: palette.timberTint,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(PlanStrings.startTitle, style: type.title.copyWith(color: palette.textStrong)),
-          const SizedBox(height: AppSpacing.xs),
-          Text(PlanStrings.startBody, style: type.bodySmall.copyWith(color: palette.textStrong)),
-          const SizedBox(height: 10),
-          AppButton.primary(label: PlanStrings.startPlanning, onPressed: context.browseProjects),
-        ],
+    final radius = BorderRadius.circular(AppRadii.card);
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: AppShadows.raised),
+      child: WoodSurface(
+        cut: WoodCut.band,
+        seed: 11,
+        borderRadius: radius,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          PlanStrings.startTitle,
+                          style: type.title.copyWith(color: palette.burnt),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          PlanStrings.startBody,
+                          style: type.bodySmall.copyWith(color: palette.burnt),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  IdleMotion(
+                    bob: 0,
+                    swayDegrees: 3,
+                    child: Container(
+                      width: 72,
+                      height: 72,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: palette.sheet.withValues(alpha: 0.92),
+                        shape: BoxShape.circle,
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x335A3A1E), blurRadius: 6, offset: Offset(0, 2)),
+                        ],
+                      ),
+                      child: SvgPicture.asset(AppAssets.handPlane, fit: BoxFit.contain),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              AppButton.primary(
+                label: PlanStrings.startPlanning,
+                onPressed: context.browseProjects,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -135,6 +204,7 @@ class _MyProjectsState extends ConsumerState<_MyProjects> {
       children: [
         PlanHeading(
           PlanStrings.myProjects,
+          leading: SvgPicture.asset(AppAssets.tallOffcut, width: 22, height: 22),
           trailing: shown.length > _collapsed
               ? TextButton(
                   onPressed: () => setState(() => _all = !_all),
@@ -196,44 +266,46 @@ class _MyProjectsState extends ConsumerState<_MyProjects> {
   }
 }
 
-/// A titled horizontal row of project ideas. Hidden when there are none.
+/// The backdrop an idea carousel stands in.
+enum _Shelf { grain, pegboard }
+
+/// A titled horizontal row of project ideas on a textured band, the cards standing on a
+/// wooden shelf plank. Hidden when there are none.
 class _IdeaCarousel extends ConsumerWidget {
-  const _IdeaCarousel({required this.title, required this.provider});
+  const _IdeaCarousel({required this.title, required this.provider, required this.shelf});
 
   final String title;
   final FutureProvider<List<ProjectCard>> provider;
+  final _Shelf shelf;
 
   static const _width = 175.0;
   static const _height = 196.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = context.palette;
     final ideas = ref.watch(provider);
-    final Widget body = switch (ideas) {
-      AsyncData(:final value) when value.isEmpty => const SizedBox.shrink(),
-      AsyncData(:final value) => SizedBox(
-        height: _height,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          itemCount: value.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 10),
-          itemBuilder: (context, i) => Entrance(
-            delay: AppMotion.staggered(i),
-            offset: const Offset(32, 0),
-            child: SizedBox(
-              width: _width,
-              child: ProjectIdeaCard(
-                project: value[i],
-                onTap: () => context.openProject(value[i].slug),
-              ),
+    final Widget row = switch (ideas) {
+      AsyncData(:final value) => ListView.separated(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
+        itemCount: value.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemBuilder: (context, i) => Entrance(
+          delay: AppMotion.staggered(i),
+          offset: const Offset(32, 0),
+          child: SizedBox(
+            width: _width,
+            child: ProjectIdeaCard(
+              project: value[i],
+              onTap: () => context.openProject(value[i].slug),
             ),
           ),
         ),
       ),
-      AsyncError() => const SizedBox.shrink(),
-      _ => SizedBox(
-        height: _height,
+      _ => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
         child: Row(
           children: [
             for (var i = 0; i < 2; i++) ...[
@@ -245,10 +317,78 @@ class _IdeaCarousel extends ConsumerWidget {
       ),
     };
     final hidden = ideas.hasError || (ideas.value?.isEmpty ?? false);
-    if (hidden) return body;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [PlanHeading(title), body],
+    if (hidden) return const SizedBox.shrink();
+    final (color, texture, ink, art) = switch (shelf) {
+      _Shelf.grain => (
+        palette.timberTint,
+        SurfaceTexture.grain,
+        palette.timber,
+        AppAssets.furniture,
+      ),
+      _Shelf.pegboard => (
+        palette.selection,
+        SurfaceTexture.pegboard,
+        palette.primary,
+        AppAssets.handPlane,
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: TexturedFill(
+        color: color,
+        texture: texture,
+        ink: ink,
+        strength: 0.8,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
+                child: PlanHeading(
+                  title,
+                  top: 12,
+                  leading: IdleMotion(
+                    bob: 0,
+                    swayDegrees: 4,
+                    child: SvgPicture.asset(art, width: 24, height: 24),
+                  ),
+                ),
+              ),
+              SizedBox(height: _height, child: row),
+              const _ShelfPlank(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The plank the idea cards stand on: a strip of wood with a lip of shadow under it.
+class _ShelfPlank extends StatelessWidget {
+  const _ShelfPlank();
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(4);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: const [
+            BoxShadow(color: Color(0x405A3A1E), blurRadius: 6, offset: Offset(0, 4)),
+          ],
+        ),
+        child: WoodSurface(
+          cut: WoodCut.chip,
+          seed: 5,
+          borderRadius: radius,
+          child: const SizedBox(height: 12, width: double.infinity),
+        ),
+      ),
     );
   }
 }

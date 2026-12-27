@@ -33,8 +33,10 @@ class MarketplaceTag {
 }
 
 /// The Materials / Products / Craftsmen switcher: three oval tags, each in its section's
-/// colour and texture. The selected tag is dark and textured with white text; the others
-/// are light tints with the texture faintly showing.
+/// colour and texture. The selected tag is dark and textured with white text, a little wider
+/// than the others and carrying its drawing; the others are light tints with the texture
+/// faintly showing and just their name. Names are never cut short: on very narrow screens
+/// they shrink a touch instead.
 class MarketplaceTags extends StatelessWidget {
   const MarketplaceTags({
     super.key,
@@ -47,25 +49,39 @@ class MarketplaceTags extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onChanged;
 
+  static const _gap = 6.0;
+
+  /// Share of the row the selected tag takes, against 1 for each of the others.
+  static const _selectedShare = 1.4;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (final (i, tag) in tags.indexed) ...[
-          if (i > 0) const SizedBox(width: 6),
-          Expanded(
-            child: _Tag(
-              tag: tag,
-              selected: i == selected,
-              onTap: () {
-                if (i == selected) return;
-                HapticFeedback.selectionClick();
-                onChanged(i);
-              },
-            ),
-          ),
-        ],
-      ],
+    return LayoutBuilder(
+      builder: (context, box) {
+        final room = box.maxWidth - _gap * (tags.length - 1);
+        final unit = room / (tags.length - 1 + _selectedShare);
+        return Row(
+          children: [
+            for (final (i, tag) in tags.indexed) ...[
+              if (i > 0) const SizedBox(width: _gap),
+              AnimatedContainer(
+                duration: AppMotion.medium,
+                curve: AppMotion.emphasized,
+                width: i == selected ? unit * _selectedShare : unit,
+                child: _Tag(
+                  tag: tag,
+                  selected: i == selected,
+                  onTap: () {
+                    if (i == selected) return;
+                    HapticFeedback.selectionClick();
+                    onChanged(i);
+                  },
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -109,29 +125,42 @@ class _Tag extends StatelessWidget {
                 borderRadius: radius,
                 onTap: onTap,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(7, 7, 10, 7),
+                  padding: EdgeInsets.fromLTRB(selected ? 7 : 10, 7, 10, 7),
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        width: 30,
-                        height: 30,
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: palette.sheet.withValues(alpha: selected ? 1 : 0.85),
-                          shape: BoxShape.circle,
-                        ),
-                        child: SvgPicture.asset(tag.art, fit: BoxFit.contain),
+                      // The drawing rides on the selected tag only, so every name fits.
+                      AnimatedSize(
+                        duration: AppMotion.medium,
+                        curve: AppMotion.emphasized,
+                        child: selected
+                            ? Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: Container(
+                                  width: 30,
+                                  height: 30,
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(
+                                    color: palette.sheet,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: SvgPicture.asset(tag.art, fit: BoxFit.contain),
+                                ),
+                              )
+                            : const SizedBox(height: 30),
                       ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: AnimatedDefaultTextStyle(
-                          duration: AppMotion.fast,
-                          style: context.type.label.copyWith(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: selected ? palette.onPrimary : tag.onTint,
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: AnimatedDefaultTextStyle(
+                            duration: AppMotion.fast,
+                            style: context.type.label.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: selected ? palette.onPrimary : tag.onTint,
+                            ),
+                            child: Text(tag.label, maxLines: 1, softWrap: false),
                           ),
-                          child: Text(tag.label, maxLines: 1, overflow: TextOverflow.ellipsis),
                         ),
                       ),
                     ],
