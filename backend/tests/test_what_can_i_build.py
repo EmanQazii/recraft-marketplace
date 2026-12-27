@@ -22,7 +22,7 @@ ORDER = ("feasible", "possible_with_extras")
 
 FEASIBLE = {"wall-shelf", "low-stool", "small-table", "plant-stand", "tile-coasters", "tile-trivet", "tile-tray",
             "key-holder"}
-WITH_EXTRAS = {"small-bookcase", "storage-box", "picture-frame", "serving-tray"}
+WITH_EXTRAS = {"small-bookcase", "storage-box", "picture-frame", "serving-tray", "tile-planter", "wall-cabinet"}
 NEAR_KEYS = {"ply18_half", "kikar25_long", "tile300"}  # the "near" fixture seller's listings
 FAR_KEYS = {"ply12_half", "kikar25_short", "deodar18"}  # about 12 km away
 
@@ -66,7 +66,7 @@ def test_t30_expected_templates_for_a_buyer(client, db, fx):
     v = verdicts(page)
     assert {s for s, x in v.items() if x == "feasible"} == FEASIBLE
     assert {s for s, x in v.items() if x == "possible_with_extras"} == WITH_EXTRAS
-    assert set(v) == YAML_SLUGS and len(v) == 12  # every template can use some nearby listing
+    assert set(v) == YAML_SLUGS and len(v) == 14  # every template can use some nearby listing
     assert_ranked(page)
     shelf = next(i for i in page["items"] if i["slug"] == "wall-shelf")
     assert shelf["listing_ids"] == [fx["ply18_half"]] and shelf["suggested_price"] is None

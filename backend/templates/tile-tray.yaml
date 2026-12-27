@@ -19,7 +19,7 @@ parts:
     name: Base
     material: sheet-boards
     allowed_types: [plywood]
-    thickness_mm: 12
+    thickness_mm: 18
     length: 3 * T + 10
     width: 2 * T + 10
     min_condition: B

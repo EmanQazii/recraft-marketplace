@@ -233,8 +233,9 @@ def projects_of(client, listing_id, headers=None) -> set[str]:
 
 def test_dev_plywood_links_to_shelf_and_tray(client, db, fx):
     refresh_links(db, fx.values())
-    assert {"wall-shelf", "plant-stand", "small-table"} <= projects_of(client, fx["ply18_half"])
-    assert {"tile-tray", "storage-box"} <= projects_of(client, fx["ply12_half"])
+    assert {"wall-shelf", "plant-stand", "small-table", "tile-tray"} <= projects_of(client, fx["ply18_half"])
+    assert "storage-box" in projects_of(client, fx["ply12_half"])
+    assert "tile-tray" not in projects_of(client, fx["ply12_half"])  # the tray base is 18 mm
     assert "wall-shelf" not in projects_of(client, fx["ply12_half"])  # 12 mm is not 18 mm
     assert {"tile-coasters", "tile-tray"} <= projects_of(client, fx["tile300"])
 

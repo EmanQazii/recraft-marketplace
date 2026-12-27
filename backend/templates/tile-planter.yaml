@@ -1,0 +1,65 @@
+slug: tile-planter
+name: Tile-clad planter box
+category: plant-stands
+skill: medium
+hours: 4
+tags: [planter, plant, tile, plywood, indoor]
+cover_image: templates/tile-planter.jpg
+cover_is_illustration: false
+description: >
+  A square plywood box faced on all four sides with leftover tiles, four to a face. Put a
+  potted plant inside, or line it and plant straight in.
+safety_note: >
+  Not yet reviewed by a professional. Build at your own risk. Wear eye protection and gloves
+  when cutting tiles.
+parameters:
+  - {key: S, label: Side, min: 240, default: 300, max: 360, step: 20}
+  - {key: H, label: Height, min: 240, default: 300, max: 360, step: 20}
+parts:
+  - key: side
+    name: Front and back
+    material: sheet-boards
+    allowed_types: [plywood, blockboard]
+    thickness_mm: 18
+    length: S
+    width: H
+    quantity: 2
+    min_condition: B
+  - key: end
+    name: End
+    material: sheet-boards
+    allowed_types: [plywood, blockboard]
+    thickness_mm: 18
+    length: S - 36
+    width: H
+    quantity: 2
+    min_condition: B
+  - key: base
+    name: Base
+    material: sheet-boards
+    allowed_types: [plywood, blockboard, mdf]
+    thickness_mm: 18
+    length: S - 36
+    width: S - 36
+    min_condition: C
+  - key: tile
+    name: Face tile
+    material: tiles
+    allowed_types: [ceramic-tile, porcelain-tile]
+    thickness_mm: 8
+    length: S / 2
+    width: H / 2
+    quantity: 16
+    min_condition: B
+steps:
+  - Cut the front, back, two ends and the base.
+  - Glue and screw the ends between the front and back, then fix the base inside, 20 mm up.
+  - Drill a few drainage holes in the base and seal the inside with wood finish.
+  - Cut sixteen tiles, four for each face, and set them in adhesive with 2 mm gaps.
+  - Grout the next day, wipe the tiles clean and seal the top edges.
+extras:
+  - {name: Tile adhesive, baseline: tile-adhesive-kg, quantity: 2}
+  - {name: Tile grout, baseline: grout-kg, quantity: 1}
+  - {name: Wood glue, baseline: wood-glue, quantity: 1}
+  - {name: Wood screws, baseline: screws-pack, quantity: 1}
+  - {name: Wood oil or varnish, baseline: wood-finish, quantity: 1}
