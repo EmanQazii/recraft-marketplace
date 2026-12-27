@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:recraft/core/constants/app_strings.dart';
 import 'package:recraft/core/network/api_client.dart';
 import 'package:recraft/features/account/account_strings.dart';
 import 'package:recraft/features/account/domain/capabilities.dart';
@@ -181,7 +182,9 @@ void main() {
     await tapText(tester, WorkshopStrings.viewJob);
     expect(find.text(WorkshopStrings.jobDetails), findsOneWidget);
     expect(find.text('PKR 8,500'), findsOneWidget);
-    expect(find.text('03001112222'), findsOneWidget);
+    // The backend shares the customer's number once the job starts; the app keeps it private.
+    expect(find.text('03001112222'), findsNothing);
+    expect(find.text(AppStrings.phonePrivate), findsOneWidget);
 
     await tapText(tester, WorkshopStrings.recordPayment);
     await fill(tester, WorkshopStrings.amount, '3000');
