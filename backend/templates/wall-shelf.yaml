@@ -4,6 +4,8 @@ category: shelves
 skill: easy
 hours: 2
 tags: [shelf, wall, beginner, plywood]
+cover_image: templates/wall-shelf.jpg
+cover_is_illustration: true
 description: >
   A single board shelf on a hidden wall batten. A good first build for a leftover strip of
   plywood or blockboard.
