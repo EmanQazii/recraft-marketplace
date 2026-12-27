@@ -76,6 +76,9 @@ def _move(db: Session, listing: Listing, to: str, actor_id: int | None, data: di
     if to == "active":  # going live: work out which projects it can become (4.6)
         from app.services.listing_links import refresh_links  # here, as listing_links imports search -> listings
 
+        # The session does not autoflush, and the link search reads only live listings from
+        # the database, so the new status must be written first.
+        db.flush()
         refresh_links(db, [listing.id], commit=False)
 
 

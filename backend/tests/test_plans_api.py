@@ -12,6 +12,7 @@ from app.models import Listing, ListingEvent, PlanRun, SystemSetting
 from app.services.listing_links import refresh_links
 from tests.actors import PIN, make_actor
 from tests.helpers import API
+from tests.listing_helpers import active_listing
 
 SHELF = {"template_slug": "wall-shelf", "params": {"W": 800, "D": 200}}
 LAHORE = {"lat": 31.5204, "lng": 74.3587}  # about 300 km from the fixture sellers
@@ -254,6 +255,15 @@ def test_links_follow_stock_and_visibility(client, db, fx):
         refresh_links(db, [listing.id])
     assert "wall-shelf" in projects_of(client, listing.id)
     assert client.get(f"{API}/listings/999999999/projects").status_code == 404
+
+
+def test_approved_listing_links_without_a_refresh(client, db, fx):
+    """Going live works out the listing's projects straight away, with no refresh job."""
+    seller = make_actor(client, db, "seller")
+    admin = make_actor(client, db, "admin")
+    listing = active_listing(client, seller.headers, admin.headers, db)
+    assert listing["status"] == "active"
+    assert "wall-shelf" in projects_of(client, listing["id"])
 
 
 def test_admin_refresh_job_is_logged(client, db, fx):
