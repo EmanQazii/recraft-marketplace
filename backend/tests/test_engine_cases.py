@@ -20,7 +20,7 @@ from tests.actors import PIN
 
 DEST = Pin(**PIN)
 SHELF = {"W": 800, "D": 200}
-EXTRAS = 550 + 180 + 300 + 350 + 950  # brackets, plugs, screws, sandpaper, finish (dev baseline)
+EXTRAS = 90 + 75 + 88  # half a pack of wall plugs, a quarter of the screws and of the sandpaper (dev baseline)
 
 
 @pytest.fixture

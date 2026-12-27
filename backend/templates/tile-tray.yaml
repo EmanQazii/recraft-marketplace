@@ -54,13 +54,12 @@ parts:
     min_condition: B
 steps:
   - Cut the base, the rim pieces and six square tiles.
-  - Glue and screw the rim around the base so its top stands about 15 mm above the base.
+  - Screw the rim around the base so its top stands about 15 mm above the base.
   - Lay the tiles dry first, then set them in adhesive with even 2 mm gaps.
   - Grout the gaps the next day and wipe the tiles clean.
-  - Finish the wooden rim and add felt pads underneath.
+  - Add felt pads underneath.
 extras:
-  - {name: Tile adhesive, baseline: tile-adhesive-kg, quantity: 1}
-  - {name: Tile grout, baseline: grout-kg, quantity: 0.5}
-  - {name: Wood glue, baseline: wood-glue, quantity: 1}
-  - {name: Wood screws, baseline: screws-pack, quantity: 1}
-  - {name: Felt pads, baseline: felt-pads-pack, quantity: 1}
+  - {name: Tile adhesive, baseline: tile-adhesive-kg, quantity: 0.5}
+  - {name: Tile grout, baseline: grout-kg, quantity: 0.25}
+  - {name: Wood screws, baseline: screws-pack, quantity: 0.5, notes: About 20 screws}
+  - {name: Felt pads, baseline: felt-pads-pack, quantity: 0.25, notes: Four pads}

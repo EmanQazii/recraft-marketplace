@@ -33,12 +33,9 @@ parts:
 steps:
   - Cut the shelf board and the wall batten to size.
   - Sand all faces and break the sharp edges.
-  - Apply oil or varnish and let it dry.
   - Fix the batten to the wall with plugs and screws, checking it is level.
-  - Fit the brackets under the batten, rest the board on top and screw it down from below.
+  - Rest the board on the batten and screw it down into the batten from above.
 extras:
-  - {name: Shelf brackets, baseline: shelf-brackets-pair, quantity: 1}
-  - {name: Wall plugs and screws, baseline: wall-plugs-pack, quantity: 1}
-  - {name: Wood screws, baseline: screws-pack, quantity: 1}
-  - {name: Sandpaper, baseline: sandpaper-pack, quantity: 1}
-  - {name: Wood oil or varnish, baseline: wood-finish, quantity: 1}
+  - {name: Wall plugs and screws, baseline: wall-plugs-pack, quantity: 0.5, notes: Four plugs and screws}
+  - {name: Wood screws, baseline: screws-pack, quantity: 0.25, notes: About 10 screws}
+  - {name: Sandpaper, baseline: sandpaper-pack, quantity: 0.25, notes: A few sheets}

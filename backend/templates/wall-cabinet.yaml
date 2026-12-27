@@ -43,11 +43,11 @@ parts:
     min_condition: B
 steps:
   - Cut the two sides, the top, bottom and two shelves, and the door.
-  - Glue and screw the top and bottom between the sides, then fix the shelves level.
+  - Screw the top and bottom between the sides, then fix the shelves level.
   - Check the case is square by measuring both diagonals.
   - Hang the door on two hinges so it closes flush with the sides.
   - Fix the cabinet to the wall with plugs and screws through the top and bottom.
 extras:
   - {name: Cabinet hinges, baseline: hinges-pair, quantity: 1}
-  - {name: Wall plugs and screws, baseline: wall-plugs-pack, quantity: 1}
-  - {name: Wood screws, baseline: screws-pack, quantity: 1}
+  - {name: Wall plugs and screws, baseline: wall-plugs-pack, quantity: 0.5, notes: Four plugs and screws}
+  - {name: Wood screws, baseline: screws-pack, quantity: 0.5, notes: About 25 screws}

@@ -53,11 +53,11 @@ parts:
     min_condition: B
 steps:
   - Cut the front, back, two ends and the base.
-  - Glue and screw the ends between the front and back, then fix the base inside, 20 mm up.
+  - Screw the ends between the front and back, then fix the base inside, 20 mm up.
   - Drill a few drainage holes in the base.
   - Cut four tiles, one for each face, and set them in tile adhesive.
   - Grout the edges the next day and wipe the tiles clean.
 extras:
-  - {name: Tile adhesive, baseline: tile-adhesive-kg, quantity: 1}
-  - {name: Tile grout, baseline: grout-kg, quantity: 0.5}
-  - {name: Wood screws, baseline: screws-pack, quantity: 1}
+  - {name: Tile adhesive, baseline: tile-adhesive-kg, quantity: 0.5}
+  - {name: Tile grout, baseline: grout-kg, quantity: 0.25}
+  - {name: Wood screws, baseline: screws-pack, quantity: 0.5, notes: About 20 screws}
