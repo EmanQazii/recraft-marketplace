@@ -2,4 +2,6 @@
 <resources>
     <!-- Warm ivory of the Flutter splash, so launch shows no white flash. -->
     <color name="launch_background">#F5F1E5</color>
+    <!-- Dark olive behind the ReCraft R on the adaptive launcher icon. -->
+    <color name="ic_launcher_background">#2F3222</color>
 </resources>
