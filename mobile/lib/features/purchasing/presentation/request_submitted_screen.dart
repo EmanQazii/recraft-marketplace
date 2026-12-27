@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
+import '../../../app/router/tab_return.dart';
 import '../../../core/motion/motion.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/tokens/app_dimens.dart';
@@ -147,35 +147,43 @@ class RequestSubmittedScreen extends StatelessWidget {
       if (sent.isNotEmpty)
         AppButton.primary(
           label: sent.length == 1 ? PurchasingStrings.viewRequest : PurchasingStrings.viewRequests,
-          onPressed: () => sent.length == 1
-              ? context.pushReplacement(AppRoutes.order(sent.first.id))
-              : context.pushReplacement(AppRoutes.orders),
+          onPressed: () => context.returnToTab(
+            then: sent.length == 1 ? AppRoutes.order(sent.first.id) : AppRoutes.orders,
+          ),
         ),
       if (failed.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.sm),
         AppButton.secondary(
           label: PurchasingStrings.backToItems,
-          onPressed: () => context.pushReplacement(AppRoutes.selectedItems),
+          onPressed: () => context.returnToTab(then: AppRoutes.selectedItems),
         ),
       ],
       const SizedBox(height: AppSpacing.sm),
       AppButton.secondary(
-        label: PurchasingStrings.backToExplore,
-        onPressed: () => context.go(AppRoutes.explore),
+        label: PurchasingStrings.backTo(context.underlyingTab.label),
+        onPressed: context.returnToTab,
       ),
       const SizedBox(height: AppSpacing.lg),
     ];
 
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, s) in sections.indexed)
-                Entrance(delay: AppMotion.staggered(2 + i ~/ 2), child: s),
-            ],
+    // The request is sent: Back leaves the finished flow for the tab it started from,
+    // instead of stepping back through the request form and Selected Items.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.returnToTab();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, s) in sections.indexed)
+                  Entrance(delay: AppMotion.staggered(2 + i ~/ 2), child: s),
+              ],
+            ),
           ),
         ),
       ),

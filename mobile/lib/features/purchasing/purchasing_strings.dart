@@ -74,7 +74,7 @@ abstract final class PurchasingStrings {
   static const next3 = 'You and the seller can discuss the details through Chat.';
   static const viewRequest = 'View My Request';
   static const viewRequests = 'View My Requests';
-  static const backToExplore = 'Back to Explore';
+  static String backTo(String tab) => 'Back to $tab';
   static const backToItems = 'Back to Selected Items';
 
   static const submitted = 'Submitted';
