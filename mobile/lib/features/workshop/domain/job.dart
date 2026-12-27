@@ -102,7 +102,6 @@ class Job {
     required this.customerName,
     required this.paidTotal,
     required this.createdAt,
-    this.customerPhone,
     this.agreedDate,
     this.payments = const [],
     this.history = const [],
@@ -123,7 +122,6 @@ class Job {
       timelineDays: json['timeline_days'] as int,
       delivers: json['leg2_method'] == 'craftsman_delivery',
       customerName: customer['name'] as String,
-      customerPhone: customer['phone'] as String?,
       paidTotal: json['paid_total'] as int? ?? 0,
       agreedDate: DateTime.tryParse(json['agreed_date'] as String? ?? ''),
       payments: [
@@ -148,7 +146,6 @@ class Job {
   /// The craftsman delivers the piece; otherwise the buyer collects it.
   final bool delivers;
   final String customerName;
-  final String? customerPhone;
   final int paidTotal;
   final DateTime? agreedDate;
   final List<JobPayment> payments;

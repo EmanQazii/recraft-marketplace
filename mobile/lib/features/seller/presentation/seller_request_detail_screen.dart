@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/motion/motion.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
@@ -265,13 +266,13 @@ class _Details extends StatelessWidget {
           Text(o.contactName, style: type.body.copyWith(color: palette.textStrong)),
           const SizedBox(height: 4),
           Text(Formats.date(o.createdAt), style: type.note.copyWith(color: palette.textSubtle)),
-          if (o.contactPhone != null)
-            _Line(label: SellerStrings.phone, value: o.contactPhone!)
-          else if (o.contactNote != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(o.contactNote!, style: type.micro.copyWith(color: palette.textSubtle)),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              AppStrings.phonePrivate,
+              style: type.micro.copyWith(color: palette.textSubtle),
             ),
+          ),
           if (o.shipToAddress != null) _Line(label: SellerStrings.shipTo, value: o.shipToAddress!),
           if (o.buyerNote != null) _Line(label: SellerStrings.buyerNote, value: o.buyerNote!),
         ],

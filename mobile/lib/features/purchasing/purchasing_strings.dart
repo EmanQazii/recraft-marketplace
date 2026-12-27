@@ -22,8 +22,7 @@ abstract final class PurchasingStrings {
   static const selected = 'Selected items';
   static const yourDetails = 'Your details';
   static const detailsNote =
-      'Sellers see your name now. Your phone number is shared once a seller confirms '
-      'the request; until then, use Chat.';
+      'Sellers see your name. Your phone number stays private; arrange the rest through Chat.';
   static const receiving = 'Receiving preference';
   static const pickupBody = 'Arrange pickup directly with the seller through Chat.';
   static const sellerDeliveryBody = 'The seller delivers to your address.';
@@ -86,7 +85,6 @@ abstract final class PurchasingStrings {
   static const makerInfo = 'Maker information';
   static const receivingLabel = 'Receiving';
   static const shipTo = 'Deliver to';
-  static const phone = 'Phone';
   static const yourNote = 'Your note';
   static const timeline = 'Timeline';
   static const contactSeller = 'Contact Seller';

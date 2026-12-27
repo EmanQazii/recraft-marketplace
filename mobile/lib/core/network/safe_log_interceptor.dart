@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../utils/phone_privacy.dart';
+
 /// Development logging of API traffic that never prints secrets or contact details:
 /// passwords, tokens, the Authorization header and phone numbers are replaced with
 /// `[hidden]`, wherever they sit in a request or response, and phone-like digit runs inside
@@ -29,9 +31,6 @@ class SafeLogInterceptor extends Interceptor {
     'transporter_phone',
   };
 
-  /// Ten or more digits, allowing a leading + and spaces or dashes between them.
-  static final _phoneLike = RegExp(r'\+?\d(?:[\s-]?\d){9,}');
-
   /// [value] with every secret replaced, for printing.
   static Object? redact(Object? value) {
     if (value is Map) {
@@ -43,7 +42,7 @@ class SafeLogInterceptor extends Interceptor {
       };
     }
     if (value is List) return [for (final item in value) redact(item)];
-    if (value is String) return value.replaceAll(_phoneLike, hidden);
+    if (value is String) return value.replaceAll(PhonePrivacy.pattern, hidden);
     if (value is FormData) {
       return '<form data: ${value.fields.length} fields, ${value.files.length} files>';
     }

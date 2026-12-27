@@ -158,7 +158,6 @@ abstract final class SellerStrings {
       'ReCraft does not collect payments.';
   static const shipTo = 'Deliver to';
   static const buyerNote = 'Buyer’s note';
-  static const phone = 'Phone';
   static const itemsTotal = 'Items total';
   static const deliveryFee = 'Delivery fee';
   static const free = 'Free';
@@ -168,8 +167,7 @@ abstract final class SellerStrings {
   static const accept = 'Accept Request';
   static const acceptTitle = 'Accept this request?';
   static const acceptBody =
-      'The buyer is told right away and your phone numbers are shared so you can arrange the '
-      'handover.';
+      'The buyer is told right away, and you can arrange the handover together in Chat.';
   static const notNow = 'Not now';
   static const decline = 'Decline';
   static const declineTitle = 'Decline this request?';

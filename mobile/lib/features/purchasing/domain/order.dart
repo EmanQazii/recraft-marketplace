@@ -116,7 +116,6 @@ class Order {
     this.providerCity,
     this.history = const [],
     this.actions = const [],
-    this.contactPhone,
     this.contactNote,
     this.shipToAddress,
     this.buyerNote,
@@ -144,7 +143,6 @@ class Order {
       actions: List<String>.from(json['actions'] as List? ?? const []),
       createdAt: DateTime.parse(json['created_at'] as String),
       contactName: contact['name'] as String? ?? provider['name'] as String,
-      contactPhone: contact['phone'] as String?,
       contactNote: contact['note'] as String?,
       shipToAddress: json['ship_to_address'] as String?,
       buyerNote: json['buyer_note'] as String?,
@@ -173,7 +171,6 @@ class Order {
   final String contactName;
 
   /// Null until the order is confirmed (backend D4).
-  final String? contactPhone;
   final String? contactNote;
   final String? shipToAddress;
   final String? buyerNote;

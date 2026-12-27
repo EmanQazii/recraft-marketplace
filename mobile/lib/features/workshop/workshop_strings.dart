@@ -127,7 +127,6 @@ abstract final class WorkshopStrings {
   static String dueBy(DateTime when) => 'Due by ${Formats.date(when)}';
   static const collects = 'Buyer collects the piece';
   static const delivers = 'You deliver the piece';
-  static const phone = 'Phone';
   static const payments = 'Payments';
   static const timelineTitle = 'Timeline';
   static const markReady = 'Mark Ready';

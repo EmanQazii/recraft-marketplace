@@ -118,7 +118,8 @@ abstract final class PlanStrings {
   static const postJob = 'Post Job';
   static const jobPosted = 'Job posted. Craftsmen nearby can now quote.';
   static const publicFootnote =
-      'Your phone number stays hidden until you accept a quote. Posting a job does not hire anyone.';
+      'Your phone number stays private; craftsmen reach you through Chat. Posting a job does not '
+      'hire anyone.';
   static const savedToProjects = 'Saved to My Projects';
 
   // Material Selection.
@@ -209,8 +210,8 @@ abstract final class PlanStrings {
   static const confirmCancel = 'Not yet';
   static const acceptedTitle = 'Quote accepted';
   static const acceptedBody =
-      'The job has started. Phone numbers are now shared, and the '
-      'other craftsmen have been told.';
+      'The job has started. Arrange the details with your craftsman in Chat; the other craftsmen '
+      'have been told.';
   static const acceptedAction = 'Done';
   static const cancelRequest = 'Cancel Request';
   static const cancelTitle = 'Cancel this request?';

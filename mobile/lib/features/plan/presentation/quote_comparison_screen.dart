@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/motion/motion.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
@@ -170,7 +171,7 @@ class _QuoteComparisonScreenState extends ConsumerState<QuoteComparisonScreen> {
           style: type.micro.copyWith(fontSize: 13, color: palette.textSubtle),
         ),
       const SizedBox(height: AppSpacing.sm),
-      Text(r.contactNote, style: type.micro.copyWith(color: palette.textSubtle)),
+      Text(AppStrings.phonePrivate, style: type.micro.copyWith(color: palette.textSubtle)),
       const SizedBox(height: AppSpacing.lg),
     ];
 

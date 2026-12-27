@@ -11,6 +11,8 @@ abstract final class AppStrings {
       'Discover materials, plan creative projects, and bring your ideas to life — on your '
       'own or with skilled craftsmen.';
   static const getStarted = 'Get Started';
+  static const phonePrivate =
+      'Phone numbers stay private on ReCraft. Arrange everything through Chat.';
   static const logIn = 'Log In';
 
   // Shared controls.

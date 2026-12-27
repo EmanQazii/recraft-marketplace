@@ -200,12 +200,11 @@ class _Thread extends StatelessWidget {
     // Built oldest first, shown in a reversed list so the newest sits above the composer.
     final rows = <Widget>[
       RelatedItemCard(conversation: conversation, onView: onView),
-      if (conversation.phoneNote != null)
-        Text(
-          conversation.phoneNote!,
-          textAlign: TextAlign.center,
-          style: context.type.micro.copyWith(color: palette.textSubtle),
-        ),
+      Text(
+        AppStrings.phonePrivate,
+        textAlign: TextAlign.center,
+        style: context.type.micro.copyWith(color: palette.textSubtle),
+      ),
       if (state.hasOlder)
         Center(
           child: state.loadingOlder

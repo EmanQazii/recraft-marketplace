@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_assets.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/motion/motion.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
@@ -220,14 +221,11 @@ class _Details extends StatelessWidget {
               pairs: [
                 (PurchasingStrings.receivingLabel, o.deliveryMethod.label),
                 if (o.shipToAddress != null) (PurchasingStrings.shipTo, o.shipToAddress!),
-                (PurchasingStrings.phone, o.contactPhone ?? '—'),
                 if (o.buyerNote != null) (PurchasingStrings.yourNote, o.buyerNote!),
               ],
             ),
-            if (o.contactNote != null && o.contactPhone == null) ...[
-              const SizedBox(height: 6),
-              Text(o.contactNote!, style: type.micro.copyWith(color: palette.textSubtle)),
-            ],
+            const SizedBox(height: 6),
+            Text(AppStrings.phonePrivate, style: type.micro.copyWith(color: palette.textSubtle)),
           ],
         ),
       ),

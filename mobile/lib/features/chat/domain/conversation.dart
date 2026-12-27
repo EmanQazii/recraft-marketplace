@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/utils/phone_privacy.dart';
+
 /// What a thread is about (`context_type`).
 enum ChatContext {
   order,
@@ -22,8 +24,8 @@ enum ChatRole {
       ChatRole.values.where((r) => r.name == value).firstOrNull ?? ChatRole.buyer;
 }
 
-/// One message (`MessageOut`). Phone numbers arrive masked until an order is confirmed or a
-/// quote accepted between the two.
+/// One message (`MessageOut`). The backend masks phone numbers until an order is confirmed or
+/// a quote accepted; the app masks them after that too, so numbers never show in chat.
 @immutable
 class ChatMessage {
   const ChatMessage({
@@ -37,7 +39,7 @@ class ChatMessage {
   factory ChatMessage.fromJson(Map<String, dynamic> json) => ChatMessage(
     id: json['id'] as int,
     mine: json['mine'] as bool? ?? false,
-    body: json['body'] as String,
+    body: PhonePrivacy.hide(json['body'] as String),
     readAt: DateTime.tryParse(json['read_at'] as String? ?? ''),
     createdAt: DateTime.parse(json['created_at'] as String),
   );
@@ -64,7 +66,6 @@ class Conversation {
     this.lastMessage,
     this.lastMessageAt,
     this.unread = 0,
-    this.phoneNote,
   });
 
   factory Conversation.fromJson(Map<String, dynamic> json) {
@@ -80,7 +81,6 @@ class Conversation {
       lastMessage: last == null ? null : ChatMessage.fromJson(last),
       lastMessageAt: DateTime.tryParse(json['last_message_at'] as String? ?? ''),
       unread: (json['unread'] as num?)?.toInt() ?? 0,
-      phoneNote: json['phone_note'] as String?,
     );
   }
 
@@ -95,9 +95,6 @@ class Conversation {
   final ChatMessage? lastMessage;
   final DateTime? lastMessageAt;
   final int unread;
-
-  /// Why phone numbers are hidden, while they are.
-  final String? phoneNote;
 
   /// The user sells or crafts the item: the other side is the buyer.
   bool get iAmProvider => otherRole == ChatRole.buyer;

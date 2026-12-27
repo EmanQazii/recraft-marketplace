@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/motion/motion.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/theme_context.dart';
@@ -193,7 +194,13 @@ class _Details extends StatelessWidget {
         title: WorkshopStrings.buyerInfo,
         children: [
           Text(j.customerName, style: type.label.copyWith(color: palette.textStrong)),
-          if (j.customerPhone != null) _Pair(WorkshopStrings.phone, j.customerPhone!),
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 4),
+            child: Text(
+              AppStrings.phonePrivate,
+              style: type.micro.copyWith(color: palette.textSubtle),
+            ),
+          ),
           _Pair(
             WorkshopStrings.handover,
             j.delivers ? WorkshopStrings.delivers : WorkshopStrings.collects,

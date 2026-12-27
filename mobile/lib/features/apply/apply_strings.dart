@@ -38,8 +38,7 @@ abstract final class ApplyStrings {
       'Check your contact details and set the place buyers collect from or see distances to.';
   static const contact = 'Contact';
   static const contactNote =
-      'From your account. Buyers see your phone number only after an order is confirmed or a '
-      'quote is accepted.';
+      'From your account. Your phone number stays private; buyers reach you through Chat.';
   static const location = 'Location';
   static const locationNote =
       'Your pickup point (seller) or workshop (craftsman). Distances and delivery fees are '
